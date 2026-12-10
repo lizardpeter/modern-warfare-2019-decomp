@@ -158,7 +158,7 @@ quaternion x, y, z, w, translation x, y, z, transWeight.
    CalcSkelNonRootBones (1440A6AC0), CalcSkelRootBonesWithParent (1440A72C0, roots attached to a parent DObj's
    bone), CalcSkelDuplicateBones (1440A6640, bones taken from another model of the same DObj) and probably
    CalcSkelClientBones (1440A68E0); the no-parent root step (CalcSkelRootBonesNoParentOrDuplicate on Xbox) is
-   inlined. CalcSkelNonRootBones(model, skel, minBoneIndex, calcPartBits, controlPartBits, worldControlPartBits)
+   inlined in those two and out of line (1440A71F0) in DObjCalcSkel. CalcSkelNonRootBones(model, skel, minBoneIndex, calcPartBits, controlPartBits, worldControlPartBits)
    takes the model's first non-root bone as minBoneIndex and walks the set calc bits (most significant first, bit
    `0x80000000 >> (bone & 31)` of word `bone >> 5`, cleared as it goes) of bones minBoneIndex to minBoneIndex +
    numBones − numRootBones; k = bone − minBoneIndex indexes the parent list (+0xA0, distance back) and the base
@@ -224,8 +224,9 @@ z = ((lw·qz + lx·qy) − ly·qx) + lz·qw, w = ((lw·qw − lx·qx) − ly·qy
 The translation is unchanged. skin_check.py sets random control bits in both steps (460 non-root poses, half of
 them with control bits): all identical.
 
-The no-parent root step (Xbox CalcSkelRootBonesNoParentOrDuplicate, 1418C7DE0; inlined in TU67) normalises each
-root's rotation the same exact way, sets transWeight 2 and keeps the translation (skin.py `calc_root_bones`).
+The no-parent root step (CalcSkelRootBonesNoParentOrDuplicate, 1440A71F0; Xbox 1418C7DE0) normalises each root's
+rotation the same exact way, sets transWeight 2 and keeps the translation (skin.py `calc_root_bones`; skin_check.py
+runs 1440A71F0 on the roots of all 721 models: all identical).
 
 **The whole base skeleton is checked**: skin_check.py also builds real DObjs in the emulator (one model, and each
 model with the next: two models, neither attached; every part bit set; DObj.duplicateParts a script string whose
@@ -239,8 +240,24 @@ pose a fixed, integer-derived local pose, on its own and attached under a parent
 (calc_root_bones_with_parent) with the control bit on every even bone, and are identical on all 799 models of the
 15 test zones that load.
 
-Still to do: the animated chain (DObjCalcSkel, which needs an
-XAnimTree: the animation onto the model by bone names), and skinning.
+**The animated chain** (DObjCalcSkel, 1440A83B0; Xbox 1418C9CF0), read from the code: when parts are left to
+calculate it runs DObjCalcAnimUseStack (1440A7C90: a 0xCEF0-byte XAnimCalcAnimInfo on the stack, then DObjCalcAnim
+144102B70, which evaluates the DObj's XAnimTree into the local matrices), then for each model in order: the
+duplicate bones (1440A68E0), the roots (1440A71F0 where the model's parent slot is 0xFF, else 1440A72C0 with the
+slot as the parent bone, DObj.offsets[i] and DObj.quats[i] as the attachment, attached when DObj.flags bit 5 is
+set), CalcSkelNonRootBones from the model's first non-root bone, and the client bones (1440A6530) when the DObj has
+any. Its calc bits are the requested parts not yet calculated; control and worldControl come from the DObj.
+
+**Animation bones to model bones** (checked). The tree holds, per animation, an XAnimToXModel built by
+XAnimGetAnimMap (1440ECE40) from the DObj's XModelNameMap (1440EE990). The name map is a 1,024-slot open-address
+table on the bone names' script-string ids (slot (−7·id) & 0x3FF, then the next), filled with every model's bones in
+order and numbered across the DObj; an insert stops at the entry it finds, so **a duplicate name keeps its first
+bone**. Each animation bone takes the bone of the same name, or 0xFF where the DObj has none. skin.py `name_map` /
+`anim_to_model` follow this; skin_check.py builds the game's table for every DObj above and looks up each of their
+3,772 bone names: all as ours.
+
+Still to do: evaluating an XAnimTree (DObjCalcAnim: building one with the game's own XAnimCreateTree /
+XAnimSetGoalWeight in the emulator, then DObjCalcSkel), and skinning.
 
 ## 6. Forge
 
@@ -255,4 +272,5 @@ struct plus the second notify list, so every animation is whole in its zone.
 Still to do:
 
 1. The animation trees that drive the modes and weights.
-2. Applying an animation to a model: as Ghosts (ghosts-decomp docs/assets/animations.md 5), *unverified* for TU67.
+2. Applying an animation to a model: the bone map and every posing step are checked (section 5); the evaluation of
+   the tree between them (DObjCalcAnim) is not yet.

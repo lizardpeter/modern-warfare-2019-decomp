@@ -7,8 +7,10 @@ The rules and their evidence are in docs/assets/animations.md (section 5). A DOb
 - base_pose(model): DObjCalcBaseAnim (1440A7CE0) for one model, every part bit set.
 - normalize_rot_trans(mats): XAnimNormalizeRotTrans (144106640), with an exact 1/sqrt where the game uses rsqrtss
   (an approximation whose low bits depend on the CPU), so equal to the game's only to that precision.
-- calc_root_bones(model, mats, min_bone): CalcSkelRootBonesNoParentOrDuplicate (Xbox 1418C7DE0; inlined in TU67's
-  callers, so not checked on its own): the same exact normalisation as below, transWeight 2, translation as it is.
+- calc_root_bones(model, mats, min_bone): CalcSkelRootBonesNoParentOrDuplicate (1440A71F0; Xbox 1418C7DE0): the same
+  exact normalisation as below, transWeight 2, translation as it is.
+- name_map(models_names), anim_to_model(anim_names, names): the DObj's XModelNameMap (1440EE990) and XAnimGetAnimMap
+  (1440ECE40): animation bones to DObj bones by name, a duplicate name to its first bone, 0xFF where there is none.
 - calc_root_bones_with_parent(model, mats, ...): CalcSkelRootBonesWithParent (1440A72C0): roots attached to a
   bone of a parent DObj, optionally through an attachment offset and rotation; checked bit for bit in the emulator.
 - calc_non_root_bones(model, mats, ...): CalcSkelNonRootBones (1440A6AC0) for one model, in TU67's float32 operation
@@ -45,6 +47,30 @@ def read_model(read, header):
     return Model(nb, nr, F32(struct.unpack_from("<f", h, 0x24)[0]), h[0x58:0x78], get(q(0xA0), n),
                  np.frombuffer(get(q(0xA8), 8 * n), dtype="<i2").reshape(-1, 4),
                  np.frombuffer(get(q(0xB0), 12 * n), dtype="<f4").reshape(-1, 3))
+
+
+def bone_name_ids(read, header):
+    """The model's bone names as script-string ids (+0x98, one u32 per bone)."""
+    h = read(header, 0xA0)
+    nb, at = h[0x14], struct.unpack_from("<Q", h, 0x98)[0]
+    return list(struct.unpack(f"<{nb}I", read(at, 4 * nb))) if nb and at else []
+
+
+def name_map(models_names):
+    """The DObj's bone-name map (1440EE990, XModelNameMap): every model's bones in order, numbered across the DObj;
+    a name maps to its first bone (the hash insert keeps the entry it finds)."""
+    m, index = {}, 0
+    for names in models_names:
+        for n in names:
+            m.setdefault(n, index)
+            index += 1
+    return m
+
+
+def anim_to_model(anim_names, names):
+    """XAnimGetAnimMap (1440ECE40): each animation bone to the DObj bone of the same name, 0xFF where the DObj has
+    none (the evaluation writes such parts to a scratch row)."""
+    return [names.get(n, 0xFF) for n in anim_names]
 
 
 def bit(bits, i):

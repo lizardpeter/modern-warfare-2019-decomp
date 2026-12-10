@@ -32,7 +32,9 @@ from oodle import Oodle  # noqa: E402
 
 CALC_SKEL_NON_ROOT_BONES = 0x1440A6AC0
 CALC_SKEL_ROOT_BONES_WITH_PARENT = 0x1440A72C0
+CALC_SKEL_ROOT_BONES_NO_PARENT = 0x1440A71F0
 DOBJ_CALC_BASE_SKEL = 0x1440A7F20
+XMODEL_NAME_MAP = 0x1440EE990   # builds a DObj's XModelNameMap (models, numModels, map, clientBase, withClientBones)
 SL_TABLE = 0x153C5F608   # the script-string table pointer 143BC0E60 reads (DObjGetDuplicateParts' lookup)
 F32 = np.float32
 
@@ -115,6 +117,29 @@ def main():
                           f"game {want[bad[0]]} ours {got[bad[0]]}")
     print(f"{models} models, {checked} poses, {failed} differ")
 
+    # roots without a parent (CalcSkelRootBonesNoParentOrDuplicate, out of line in DObjCalcSkel)
+    roots_checked = roots_failed = 0
+    for t, h, _ in emu.assets:
+        if emu.types[t][0] != "xmodel":
+            continue
+        model = skin.read_model(read, h)
+        if model.num_roots == 0:
+            continue
+        local = pose(model, rng)
+        mu.mem_write(mats_at, local.tobytes())
+        mu.mem_write(skel_at, b"\0" * 0x88 + struct.pack("<Q", mats_at))
+        mu.mem_write(calc_at, bits(range(model.num_roots)))
+        emu.call(CALC_SKEL_ROOT_BONES_NO_PARENT, h, skel_at, 0, calc_at)
+        want = np.frombuffer(read(mats_at, 0x20 * model.num_bones), dtype=F32).reshape(-1, 8)
+        got = local.copy()
+        skin.calc_root_bones(model, got, 0)
+        roots_checked += 1
+        if want.tobytes() != got.tobytes():
+            roots_failed += 1
+            if roots_failed <= 10:
+                print(f"{emu.name(h)}: roots differ: game {want[0]} ours {got[0]}")
+    print(f"{roots_checked} root sets without a parent, {roots_failed} differ")
+
     # roots attached to a parent bone: bone 0 the DSkel's first matrix (the control path's frame), bone 1 the
     # parent, the model's bones after them
     off_at, rot_at = scratch + 0x10400, scratch + 0x10500
@@ -175,7 +200,8 @@ def main():
     xmodels = [(h, skin.read_model(read, h)) for t, h, _ in emu.assets if emu.types[t][0] == "xmodel"]
     xmodels = [(h, m) for h, m in xmodels if m.num_bones > 0]
     groups = [[x] for x in xmodels] + [[xmodels[i], xmodels[i + 1]] for i in range(len(xmodels) - 1)]
-    objs = obj_failed = 0
+    objs = obj_failed = map_failed = names_checked = 0
+    map_at = scratch + 0x18000
     for g in groups:
         total = sum(m.num_bones for _, m in g)
         if total > 250:
@@ -190,6 +216,21 @@ def main():
         mu.mem_write(obj_at, bytes(obj) + b"\0" * 0x400)
         mu.mem_write(models_at, b"".join(struct.pack("<Q", h) for h, _ in g) + b"\xff" * n)   # no parent slots
         mu.mem_write(base_mats_at, b"\0" * 0x20 * total)
+        # the name map: every bone name of the DObj looked up in the game's table, as XAnimGetAnimMap does
+        emu.call(XMODEL_NAME_MAP, models_at, n, map_at, 0, 0)
+        table = read(map_at, 0x3010)
+        ours = skin.name_map([skin.bone_name_ids(read, h) for h, _ in g])
+        for name, index in ours.items():
+            k = (name * -7) & 0x3FF
+            while struct.unpack_from("<I", table, 4 * k)[0] not in (name, 0):
+                k = (k + 1) & 0x3FF
+            game = struct.unpack_from("<H", table, 0x1000 + 2 * k)[0] \
+                if struct.unpack_from("<I", table, 4 * k)[0] == name else None
+            if game != index:
+                map_failed += 1
+                if map_failed <= 10:
+                    print(f"DObj {[emu.name(h) for h, _ in g]}: bone name {name} maps to {game}, ours {index}")
+        names_checked += len(ours)
         part = bits(range(total))
         mu.mem_write(calc_at, part)
         emu.call(DOBJ_CALC_BASE_SKEL, obj_at, base_mats_at, calc_at)
@@ -207,7 +248,8 @@ def main():
                 print(f"DObj {[emu.name(h) for h, _ in g]}: {len(bad)} of {total} bones differ, first {bad[0]}: "
                       f"game {want[bad[0]]} ours {got[bad[0]]}")
     print(f"{objs} DObjs (single models and pairs), {obj_failed} differ")
-    sys.exit(1 if failed or attached_failed or obj_failed else 0)
+    print(f"name maps: {names_checked} bone names, {map_failed} differ")
+    sys.exit(1 if failed or roots_failed or attached_failed or obj_failed or map_failed else 0)
 
 
 if __name__ == "__main__":
