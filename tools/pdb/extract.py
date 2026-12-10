@@ -30,6 +30,8 @@ Writes:
                                        (split into types.h.part-NN under 90 MB each when larger; cat them in
                                        order to rebuild it)
   analysis/<build>/pdb/types-errors.txt  types resymc could not rebuild
+  analysis/<build>/pdb/params.tsv      each procedure's parameters in order (S_LOCAL `param` records, which optimised
+                                       x64 code uses and Ghidra's PDB loader does not apply): va, index, name, type
   analysis/<build>/pdb/publics.tsv     the PDB's public symbols (S_PUB32), decorated: va, name, flags (f = function),
                                        lib, obj (empty: the PDB does not say). The same table as a linker MAP's
                                        publics, for a build whose MAP is not a linker map (the Xbox One build's)
@@ -220,6 +222,32 @@ def parse_procs(path, mods, va_of):
                 out.append([va, int(sz.group(1)) if sz else "", name, scope, mod, rel_source(src),
                             ty.group(1) if ty else ""])
     return out
+
+
+def parse_params(path, va_of):
+    """Parameters per procedure in order: [va, index, name, type]. Optimised x64 code describes them as S_LOCAL
+    records flagged `param` (with register and stack ranges), which Ghidra's PDB loader does not apply. Records
+    inside an S_INLINESITE belong to the inlined function and are skipped."""
+    rows, cur, depth = [], None, 0
+    for line, nxt in windows(path, 2):
+        m = re.match(r"\s*\d+ \| (\w+) \[size = \d+\](?: `(.*)`)?\s*$", line)
+        if not m:
+            continue
+        kind = m.group(1)
+        if kind in ("S_GPROC32", "S_LPROC32"):
+            a = re.search(r"addr = (\d{4}):(\d+)", nxt)
+            va = va_of(int(a.group(1)), int(a.group(2))) if a else None
+            cur, depth, index = va, 0, 0
+        elif kind == "S_INLINESITE":
+            depth += 1
+        elif kind == "S_INLINESITE_END":
+            depth -= 1
+        elif kind == "S_LOCAL" and cur is not None and depth == 0:
+            f = re.search(r"type=0x[0-9A-F]+ \((.*)\), flags = (.*)$", nxt)
+            if f and "param" in f.group(2):
+                rows.append([cur, index, m.group(2), f.group(1)])
+                index += 1
+    return rows
 
 
 def parse_locals(path, va_of):
@@ -515,6 +543,8 @@ def extract_pdb(out, pdb, base):
     tsv(out / "pdb" / "publics.tsv", ["va", "name", "flags", "lib", "obj"], publics)
 
     locals_ = parse_locals(dumps["symbols"], va_of)
+    params = parse_params(dumps["symbols"], va_of)
+    tsv(out / "pdb" / "params.tsv", ["va", "index", "name", "type"], params)
     tsv(out / "pdb" / "locals.tsv", ["va", "kind", "offset", "name", "type"], sorted(locals_, key=lambda r: (r[0], r[1] != "param", abs(r[2]))))
     tsv(out / "pdb" / "lines.tsv", ["va", "source", "line"],
         [[va, s, ln] for va, (s, ln) in sorted(first_line.items())])

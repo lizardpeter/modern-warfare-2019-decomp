@@ -119,7 +119,8 @@ jobs:
           if [ -n "$drop" ]; then droparg=(-preScript DropBlocks.java $drop); fi
           if [ -f /tmp/in/${{ matrix.build }}.pdb ] && [ "$usepdb" = "True" ]; then
             pdbargs=(-preScript PrepPdb.java /tmp/in/${{ matrix.build }}.pdb
-                     -postScript ApplyPdbNames.java "$GITHUB_WORKSPACE/analysis/${{ matrix.build }}/pdb/locals.tsv")
+                     -postScript ApplyPdbNames.java "$GITHUB_WORKSPACE/analysis/${{ matrix.build }}/pdb/locals.tsv"
+                                                    "$GITHUB_WORKSPACE/analysis/${{ matrix.build }}/pdb/params.tsv")
           fi
           # Every 10 minutes: heap and GC use, and the analysis thread's stack, so a long silent phase can be told
           # apart (GC thrash, or which analyzer and phase); XB1_game_test's PDB import was silent for five hours

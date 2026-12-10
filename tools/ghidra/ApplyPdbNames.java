@@ -1,6 +1,9 @@
 // Apply the PDB's parameter and local-variable names (and local types) to analysed functions.
 // Ghidra's PDB analyzer applies function signatures and types but leaves variables as param_N/local_N.
-// Args: <analysis/<build>/pdb/locals.tsv>   (written by tools/pdb/extract.py; offsets are Ghidra stack offsets)
+// Args: <analysis/<build>/pdb/locals.tsv> [<analysis/<build>/pdb/params.tsv>]   (both written by tools/pdb/extract.py)
+//   locals.tsv: x86 stack records, offsets already Ghidra stack offsets.
+//   params.tsv: each procedure's parameters in order, from the S_LOCAL `param` records optimised x64 code uses; a
+//   function's parameters are renamed by position, only where its parameter count equals the PDB's.
 //@category IW8
 import java.io.BufferedReader;
 import java.io.File;
@@ -106,5 +109,50 @@ public class ApplyPdbNames extends GhidraScript {
 		}
 		println(String.format("PDB names: %d functions (%d not found), %d renamed, %d locals created, %d locals typed, %d skipped",
 			funcs, noFunc, renamed, created, typed, skipped));
+		if (getScriptArgs().length > 1) {
+			applyParams(new File(getScriptArgs()[1]));
+		}
+	}
+
+	private void applyParams(File tsv) throws Exception {
+		Map<String, List<String>> byVa = new LinkedHashMap<>();
+		try (BufferedReader r = new BufferedReader(new FileReader(tsv))) {
+			String line = r.readLine(); // header
+			while ((line = r.readLine()) != null) {
+				String[] c = line.split("\t", -1);
+				byVa.computeIfAbsent(c[0], k -> new ArrayList<>()).add(c[2]);
+			}
+		}
+		int funcs = 0, noFunc = 0, mismatch = 0, renamed = 0, failed = 0;
+		for (Map.Entry<String, List<String>> e : byVa.entrySet()) {
+			monitor.checkCancelled();
+			Function f = getFunctionAt(toAddr(Long.parseLong(e.getKey(), 16)));
+			if (f == null) {
+				noFunc++;
+				continue;
+			}
+			List<String> names = e.getValue();
+			if (f.getParameterCount() != names.size()) {
+				mismatch++;
+				continue;
+			}
+			funcs++;
+			Set<String> used = new HashSet<>();
+			for (int i = 0; i < names.size(); i++) {
+				String name = names.get(i);
+				for (int n = 2; !used.add(name); n++) {
+					name = names.get(i) + "_" + n;
+				}
+				try {
+					f.getParameter(i).setName(name, SourceType.IMPORTED);
+					renamed++;
+				}
+				catch (Exception ex) {
+					failed++;
+				}
+			}
+		}
+		println(String.format("PDB parameters: %d functions (%d not found, %d with another parameter count), %d renamed, %d failed",
+			funcs, noFunc, mismatch, renamed, failed));
 	}
 }
