@@ -1446,7 +1446,7 @@ xbox::services::leaderboard::leaderboard_service::get_leaderboard_for_social_gro
 _Func_impl_no_alloc<<lambda_2b9acc180d7789ddc78408ffee0f2117>,xbox::services::xbox_live_result<xbox::services::leaderboard::leaderboard_result>,std::shared_ptr<xbox::services::http_call_response>_>
 * __cdecl std::
           _Global_new<std::_Func_impl_no_alloc<<lambda_2b9acc180d7789ddc78408ffee0f2117>,xbox::services::xbox_live_result<xbox::services::leaderboard::leaderboard_result>,std::shared_ptr<xbox::services::http_call_response>_>,<lambda_2b9acc180d7789ddc78408ffee0f2117>_const_&>
-                    (<lambda_2b9acc180d7789ddc78408ffee0f2117> *<_Args_0>)
+                    (<lambda_2b9acc180d7789ddc78408ffee0f2117> *_Args_0)
 
 {
   _Func_impl_no_alloc<<lambda_2b9acc180d7789ddc78408ffee0f2117>,xbox::services::xbox_live_result<xbox::services::leaderboard::leaderboard_result>,std::shared_ptr<xbox::services::http_call_response>_>
@@ -1458,7 +1458,7 @@ _Func_impl_no_alloc<<lambda_2b9acc180d7789ddc78408ffee0f2117>,xbox::services::xb
        _Func_impl_no_alloc<<lambda_2b9acc180d7789ddc78408ffee0f2117>,xbox::services::xbox_live_result<xbox::services::leaderboard::leaderboard_result>,std::shared_ptr<xbox::services::http_call_response>_>
        ::vftable;
   <lambda_2b9acc180d7789ddc78408ffee0f2117>::<lambda_2b9acc180d7789ddc78408ffee0f2117>
-            (&p_Var1->_Callee,<_Args_0>);
+            (&p_Var1->_Callee,_Args_0);
   return p_Var1;
 }
 
@@ -1468,7 +1468,7 @@ _Func_impl_no_alloc<<lambda_2b9acc180d7789ddc78408ffee0f2117>,xbox::services::xb
 _Func_impl_no_alloc<<lambda_2b9acc180d7789ddc78408ffee0f2117>,xbox::services::xbox_live_result<xbox::services::leaderboard::leaderboard_result>,std::shared_ptr<xbox::services::http_call_response>_>
 * __cdecl std::
           _Global_new<std::_Func_impl_no_alloc<<lambda_2b9acc180d7789ddc78408ffee0f2117>,xbox::services::xbox_live_result<xbox::services::leaderboard::leaderboard_result>,std::shared_ptr<xbox::services::http_call_response>_>,<lambda_2b9acc180d7789ddc78408ffee0f2117>_>
-                    (<lambda_2b9acc180d7789ddc78408ffee0f2117> *<_Args_0>)
+                    (<lambda_2b9acc180d7789ddc78408ffee0f2117> *_Args_0)
 
 {
   _Func_impl_no_alloc<<lambda_2b9acc180d7789ddc78408ffee0f2117>,xbox::services::xbox_live_result<xbox::services::leaderboard::leaderboard_result>,std::shared_ptr<xbox::services::http_call_response>_>
@@ -1478,7 +1478,7 @@ _Func_impl_no_alloc<<lambda_2b9acc180d7789ddc78408ffee0f2117>,xbox::services::xb
   _Func_impl_no_alloc<<lambda_2b9acc180d7789ddc78408ffee0f2117>,xbox::services::xbox_live_result<xbox::services::leaderboard::leaderboard_result>,std::shared_ptr<xbox::services::http_call_response>_>
   ::
   _Func_impl_no_alloc<<lambda_2b9acc180d7789ddc78408ffee0f2117>,xbox::services::xbox_live_result<xbox::services::leaderboard::leaderboard_result>,std::shared_ptr<xbox::services::http_call_response>_><<lambda_2b9acc180d7789ddc78408ffee0f2117>,void>
-            (this,<_Args_0>);
+            (this,_Args_0);
   return this;
 }
 
@@ -1488,7 +1488,7 @@ _Func_impl_no_alloc<<lambda_2b9acc180d7789ddc78408ffee0f2117>,xbox::services::xb
 _Func_impl_no_alloc<<lambda_40418a57329baaae35e780ea97f547d8>,xbox::services::xbox_live_result<xbox::services::leaderboard::leaderboard_result>,xbox::services::xbox_live_result<xbox::services::leaderboard::leaderboard_result>_>
 * __cdecl std::
           _Global_new<std::_Func_impl_no_alloc<<lambda_40418a57329baaae35e780ea97f547d8>,xbox::services::xbox_live_result<xbox::services::leaderboard::leaderboard_result>,xbox::services::xbox_live_result<xbox::services::leaderboard::leaderboard_result>_>,<lambda_40418a57329baaae35e780ea97f547d8>_const_&>
-                    (<lambda_40418a57329baaae35e780ea97f547d8> *<_Args_0>)
+                    (<lambda_40418a57329baaae35e780ea97f547d8> *_Args_0)
 
 {
   int *piVar1;
@@ -1503,19 +1503,19 @@ _Func_impl_no_alloc<<lambda_40418a57329baaae35e780ea97f547d8>,xbox::services::xb
        ::vftable;
   *(undefined8 *)&(p_Var3->_Callee).query = 0;
   *(undefined8 *)&(p_Var3->_Callee).query.field_0x8 = 0;
-  lVar2 = *(longlong *)&(<_Args_0>->query).field_0x8;
+  lVar2 = *(longlong *)&(_Args_0->query).field_0x8;
   if (lVar2 != 0) {
     LOCK();
     piVar1 = (int *)(lVar2 + 8);
     *piVar1 = *piVar1 + 1;
     UNLOCK();
   }
-  *(undefined8 *)&(p_Var3->_Callee).query = *(undefined8 *)&<_Args_0>->query;
-  *(undefined8 *)&(p_Var3->_Callee).query.field_0x8 = *(undefined8 *)&(<_Args_0>->query).field_0x8;
+  *(undefined8 *)&(p_Var3->_Callee).query = *(undefined8 *)&_Args_0->query;
+  *(undefined8 *)&(p_Var3->_Callee).query.field_0x8 = *(undefined8 *)&(_Args_0->query).field_0x8;
   vector<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::allocator<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>
   ::
   vector<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::allocator<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>
-            (&(p_Var3->_Callee).additionalColumnNames,&<_Args_0>->additionalColumnNames);
+            (&(p_Var3->_Callee).additionalColumnNames,&_Args_0->additionalColumnNames);
   return p_Var3;
 }
 
@@ -1525,7 +1525,7 @@ _Func_impl_no_alloc<<lambda_40418a57329baaae35e780ea97f547d8>,xbox::services::xb
 _Func_impl_no_alloc<<lambda_40418a57329baaae35e780ea97f547d8>,xbox::services::xbox_live_result<xbox::services::leaderboard::leaderboard_result>,xbox::services::xbox_live_result<xbox::services::leaderboard::leaderboard_result>_>
 * __cdecl std::
           _Global_new<std::_Func_impl_no_alloc<<lambda_40418a57329baaae35e780ea97f547d8>,xbox::services::xbox_live_result<xbox::services::leaderboard::leaderboard_result>,xbox::services::xbox_live_result<xbox::services::leaderboard::leaderboard_result>_>,<lambda_40418a57329baaae35e780ea97f547d8>_>
-                    (<lambda_40418a57329baaae35e780ea97f547d8> *<_Args_0>)
+                    (<lambda_40418a57329baaae35e780ea97f547d8> *_Args_0)
 
 {
   _Func_impl_no_alloc<<lambda_40418a57329baaae35e780ea97f547d8>,xbox::services::xbox_live_result<xbox::services::leaderboard::leaderboard_result>,xbox::services::xbox_live_result<xbox::services::leaderboard::leaderboard_result>_>
@@ -1538,14 +1538,14 @@ _Func_impl_no_alloc<<lambda_40418a57329baaae35e780ea97f547d8>,xbox::services::xb
        ::vftable;
   *(undefined8 *)&(p_Var1->_Callee).query = 0;
   *(undefined8 *)&(p_Var1->_Callee).query.field_0x8 = 0;
-  *(undefined8 *)&(p_Var1->_Callee).query = *(undefined8 *)&<_Args_0>->query;
-  *(undefined8 *)&(p_Var1->_Callee).query.field_0x8 = *(undefined8 *)&(<_Args_0>->query).field_0x8;
-  *(undefined8 *)&<_Args_0>->query = 0;
-  *(undefined8 *)&(<_Args_0>->query).field_0x8 = 0;
+  *(undefined8 *)&(p_Var1->_Callee).query = *(undefined8 *)&_Args_0->query;
+  *(undefined8 *)&(p_Var1->_Callee).query.field_0x8 = *(undefined8 *)&(_Args_0->query).field_0x8;
+  *(undefined8 *)&_Args_0->query = 0;
+  *(undefined8 *)&(_Args_0->query).field_0x8 = 0;
   vector<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::allocator<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>
   ::
   vector<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::allocator<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>
-            (&(p_Var1->_Callee).additionalColumnNames,&<_Args_0>->additionalColumnNames);
+            (&(p_Var1->_Callee).additionalColumnNames,&_Args_0->additionalColumnNames);
   return p_Var1;
 }
 
@@ -1555,7 +1555,7 @@ _Func_impl_no_alloc<<lambda_40418a57329baaae35e780ea97f547d8>,xbox::services::xb
 _Func_impl_no_alloc<<lambda_4404f16370b2eb54e40235fcab8eaa8e>,xbox::services::xbox_live_result<xbox::services::leaderboard::leaderboard_result>,std::shared_ptr<xbox::services::http_call_response>_>
 * __cdecl std::
           _Global_new<std::_Func_impl_no_alloc<<lambda_4404f16370b2eb54e40235fcab8eaa8e>,xbox::services::xbox_live_result<xbox::services::leaderboard::leaderboard_result>,std::shared_ptr<xbox::services::http_call_response>_>,<lambda_4404f16370b2eb54e40235fcab8eaa8e>_const_&>
-                    (<lambda_4404f16370b2eb54e40235fcab8eaa8e> *<_Args_0>)
+                    (<lambda_4404f16370b2eb54e40235fcab8eaa8e> *_Args_0)
 
 {
   _Func_impl_no_alloc<<lambda_4404f16370b2eb54e40235fcab8eaa8e>,xbox::services::xbox_live_result<xbox::services::leaderboard::leaderboard_result>,std::shared_ptr<xbox::services::http_call_response>_>
@@ -1567,7 +1567,7 @@ _Func_impl_no_alloc<<lambda_4404f16370b2eb54e40235fcab8eaa8e>,xbox::services::xb
        _Func_impl_no_alloc<<lambda_4404f16370b2eb54e40235fcab8eaa8e>,xbox::services::xbox_live_result<xbox::services::leaderboard::leaderboard_result>,std::shared_ptr<xbox::services::http_call_response>_>
        ::vftable;
   <lambda_4404f16370b2eb54e40235fcab8eaa8e>::<lambda_4404f16370b2eb54e40235fcab8eaa8e>
-            (&p_Var1->_Callee,<_Args_0>);
+            (&p_Var1->_Callee,_Args_0);
   return p_Var1;
 }
 
@@ -1577,7 +1577,7 @@ _Func_impl_no_alloc<<lambda_4404f16370b2eb54e40235fcab8eaa8e>,xbox::services::xb
 _Func_impl_no_alloc<<lambda_4404f16370b2eb54e40235fcab8eaa8e>,xbox::services::xbox_live_result<xbox::services::leaderboard::leaderboard_result>,std::shared_ptr<xbox::services::http_call_response>_>
 * __cdecl std::
           _Global_new<std::_Func_impl_no_alloc<<lambda_4404f16370b2eb54e40235fcab8eaa8e>,xbox::services::xbox_live_result<xbox::services::leaderboard::leaderboard_result>,std::shared_ptr<xbox::services::http_call_response>_>,<lambda_4404f16370b2eb54e40235fcab8eaa8e>_>
-                    (<lambda_4404f16370b2eb54e40235fcab8eaa8e> *<_Args_0>)
+                    (<lambda_4404f16370b2eb54e40235fcab8eaa8e> *_Args_0)
 
 {
   _Func_impl_no_alloc<<lambda_4404f16370b2eb54e40235fcab8eaa8e>,xbox::services::xbox_live_result<xbox::services::leaderboard::leaderboard_result>,std::shared_ptr<xbox::services::http_call_response>_>
@@ -1587,7 +1587,7 @@ _Func_impl_no_alloc<<lambda_4404f16370b2eb54e40235fcab8eaa8e>,xbox::services::xb
   _Func_impl_no_alloc<<lambda_4404f16370b2eb54e40235fcab8eaa8e>,xbox::services::xbox_live_result<xbox::services::leaderboard::leaderboard_result>,std::shared_ptr<xbox::services::http_call_response>_>
   ::
   _Func_impl_no_alloc<<lambda_4404f16370b2eb54e40235fcab8eaa8e>,xbox::services::xbox_live_result<xbox::services::leaderboard::leaderboard_result>,std::shared_ptr<xbox::services::http_call_response>_><<lambda_4404f16370b2eb54e40235fcab8eaa8e>,void>
-            (this,<_Args_0>);
+            (this,_Args_0);
   return this;
 }
 
@@ -5431,7 +5431,7 @@ _Emplace_reallocate<std::shared_ptr<Concurrency::details::_Task_impl<xbox::servi
            *this,shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::leaderboard::leaderboard_result>_>_>
                  *_Whereptr,
           shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::leaderboard::leaderboard_result>_>_>
-          *<_Val_0>)
+          *_Val_0)
 
 {
   ulonglong uVar1;
@@ -5501,14 +5501,14 @@ LAB_1432cbd45:
   puVar3 = (undefined8 *)((longlong)&psVar12->field_0x0 + uVar8);
   *puVar3 = 0;
   puVar3[1] = 0;
-  if (*(longlong *)&<_Val_0>->field_0x8 != 0) {
+  if (*(longlong *)&_Val_0->field_0x8 != 0) {
     LOCK();
-    piVar2 = (int *)(*(longlong *)&<_Val_0>->field_0x8 + 8);
+    piVar2 = (int *)(*(longlong *)&_Val_0->field_0x8 + 8);
     *piVar2 = *piVar2 + 1;
     UNLOCK();
   }
-  *puVar3 = *(undefined8 *)<_Val_0>;
-  puVar3[1] = *(undefined8 *)&<_Val_0>->field_0x8;
+  *puVar3 = *(undefined8 *)_Val_0;
+  puVar3[1] = *(undefined8 *)&_Val_0->field_0x8;
   psVar10 = *(shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::leaderboard::leaderboard_result>_>_>
               **)&this->field_0x8;
   psVar13 = *(shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::leaderboard::leaderboard_result>_>_>
@@ -9495,7 +9495,7 @@ then<<lambda_2b9acc180d7789ddc78408ffee0f2117>_>
   longlong lVar4;
   undefined8 uVar5;
   shared_ptr<Concurrency::scheduler_interface> *psVar6;
-  <lambda_2b9acc180d7789ddc78408ffee0f2117> *<_Args_0>;
+  <lambda_2b9acc180d7789ddc78408ffee0f2117> *_Args_0;
   _Func_impl_no_alloc<<lambda_2b9acc180d7789ddc78408ffee0f2117>,xbox::services::xbox_live_result<xbox::services::leaderboard::leaderboard_result>,std::shared_ptr<xbox::services::http_call_response>_>
   *p_Var7;
   void *pvVar8;
@@ -9604,17 +9604,16 @@ then<<lambda_2b9acc180d7789ddc78408ffee0f2117>_>
         }
       }
     }
-    <_Args_0> = <lambda_2b9acc180d7789ddc78408ffee0f2117>::<lambda_2b9acc180d7789ddc78408ffee0f2117>
-                          (&local_158,param_1);
+    _Args_0 = <lambda_2b9acc180d7789ddc78408ffee0f2117>::<lambda_2b9acc180d7789ddc78408ffee0f2117>
+                        (&local_158,param_1);
     local_50 = (_Func_impl_no_alloc<<lambda_2b9acc180d7789ddc78408ffee0f2117>,xbox::services::xbox_live_result<xbox::services::leaderboard::leaderboard_result>,std::shared_ptr<xbox::services::http_call_response>_>
                 *)0x0;
-    local_278 = <_Args_0>;
+    local_278 = _Args_0;
     p_Var7 = std::
              _Global_new<std::_Func_impl_no_alloc<<lambda_2b9acc180d7789ddc78408ffee0f2117>,xbox::services::xbox_live_result<xbox::services::leaderboard::leaderboard_result>,std::shared_ptr<xbox::services::http_call_response>_>,<lambda_2b9acc180d7789ddc78408ffee0f2117>_>
-                       (<_Args_0>);
+                       (_Args_0);
     local_50 = p_Var7;
-    <lambda_2b9acc180d7789ddc78408ffee0f2117>::~<lambda_2b9acc180d7789ddc78408ffee0f2117>(<_Args_0>)
-    ;
+    <lambda_2b9acc180d7789ddc78408ffee0f2117>::~<lambda_2b9acc180d7789ddc78408ffee0f2117>(_Args_0);
     _ThenImpl<std::shared_ptr<xbox::services::http_call_response>,std::function<xbox::services::xbox_live_result<xbox::services::leaderboard::leaderboard_result>___cdecl(std::shared_ptr<xbox::services::http_call_response>)>_>
               (this,__return_storage_ptr__,
                (function<xbox::services::xbox_live_result<xbox::services::leaderboard::leaderboard_result>___cdecl(std::shared_ptr<xbox::services::http_call_response>)>
@@ -9918,7 +9917,7 @@ then<<lambda_4404f16370b2eb54e40235fcab8eaa8e>_>
   longlong lVar4;
   undefined8 uVar5;
   shared_ptr<Concurrency::scheduler_interface> *psVar6;
-  <lambda_4404f16370b2eb54e40235fcab8eaa8e> *<_Args_0>;
+  <lambda_4404f16370b2eb54e40235fcab8eaa8e> *_Args_0;
   _Func_impl_no_alloc<<lambda_4404f16370b2eb54e40235fcab8eaa8e>,xbox::services::xbox_live_result<xbox::services::leaderboard::leaderboard_result>,std::shared_ptr<xbox::services::http_call_response>_>
   *p_Var7;
   void *pvVar8;
@@ -10027,16 +10026,15 @@ then<<lambda_4404f16370b2eb54e40235fcab8eaa8e>_>
         }
       }
     }
-    <_Args_0> = <lambda_4404f16370b2eb54e40235fcab8eaa8e>::<lambda_4404f16370b2eb54e40235fcab8eaa8e>
-                          (&local_168,param_1);
+    _Args_0 = <lambda_4404f16370b2eb54e40235fcab8eaa8e>::<lambda_4404f16370b2eb54e40235fcab8eaa8e>
+                        (&local_168,param_1);
     local_50._0_8_ = 0;
-    local_288 = <_Args_0>;
+    local_288 = _Args_0;
     p_Var7 = std::
              _Global_new<std::_Func_impl_no_alloc<<lambda_4404f16370b2eb54e40235fcab8eaa8e>,xbox::services::xbox_live_result<xbox::services::leaderboard::leaderboard_result>,std::shared_ptr<xbox::services::http_call_response>_>,<lambda_4404f16370b2eb54e40235fcab8eaa8e>_>
-                       (<_Args_0>);
+                       (_Args_0);
     local_50._0_8_ = p_Var7;
-    <lambda_4404f16370b2eb54e40235fcab8eaa8e>::~<lambda_4404f16370b2eb54e40235fcab8eaa8e>(<_Args_0>)
-    ;
+    <lambda_4404f16370b2eb54e40235fcab8eaa8e>::~<lambda_4404f16370b2eb54e40235fcab8eaa8e>(_Args_0);
     _ThenImpl<std::shared_ptr<xbox::services::http_call_response>,std::function<xbox::services::xbox_live_result<xbox::services::leaderboard::leaderboard_result>___cdecl(std::shared_ptr<xbox::services::http_call_response>)>_>
               (this,__return_storage_ptr__,
                (function<xbox::services::xbox_live_result<xbox::services::leaderboard::leaderboard_result>___cdecl(std::shared_ptr<xbox::services::http_call_response>)>
@@ -14129,13 +14127,13 @@ _scalar_deleting_destructor_
 bool __thiscall
 std::_Func_impl_no_alloc<<lambda_12739565281b46aceb89930bd89b0b0c>,bool,int>::_Do_call
           (_Func_impl_no_alloc<<lambda_12739565281b46aceb89930bd89b0b0c>,bool,int> *this,
-          int *<_Args_0>)
+          int *_Args_0)
 
 {
   uint c;
   bool bVar1;
   
-  c = *<_Args_0>;
+  c = *_Args_0;
   if ((c < 0x3e) && ((0x2800086000000000U >> ((longlong)(int)c & 0x3fU) & 1) != 0)) {
     return true;
   }
@@ -14162,13 +14160,13 @@ std::_Func_impl_no_alloc<<lambda_182a809581591a8cec08d300246b4a37>,void>::_Do_ca
 bool __thiscall
 std::_Func_impl_no_alloc<<lambda_1abc230506a60bafadd8b965e0ff41ae>,bool,int>::_Do_call
           (_Func_impl_no_alloc<<lambda_1abc230506a60bafadd8b965e0ff41ae>,bool,int> *this,
-          int *<_Args_0>)
+          int *_Args_0)
 
 {
   uint c;
   bool bVar1;
   
-  c = *<_Args_0>;
+  c = *_Args_0;
   if ((c < 0x3e) && ((0x2800086000000000U >> ((longlong)(int)c & 0x3fU) & 1) != 0)) {
     return true;
   }

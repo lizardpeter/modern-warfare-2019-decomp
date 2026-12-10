@@ -953,12 +953,12 @@ void __thiscall
 Platform::Details::
 __abi_FunctorCapture<void_(__cdecl*)(Windows::Devices::Input::MouseDevice_^,Windows::Devices::Input::MouseEventArgs_^),void,Windows::Devices::Input::MouseDevice_^,Windows::Devices::Input::MouseEventArgs_^>
 ::Invoke(__abi_FunctorCapture<void_(__cdecl*)(Windows::Devices::Input::MouseDevice__,Windows::Devices::Input::MouseEventArgs__),void,Windows::Devices::Input::MouseDevice__,Windows::Devices::Input::MouseEventArgs__>
-         *this,MouseDevice *<__args_0>,MouseEventArgs *<__args_1>)
+         *this,MouseDevice *__args_0,MouseEventArgs *__args_1)
 
 {
                     /* WARNING: Could not recover jumptable at 0x0001419e1e6c. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  (*this->functor)(<__args_0>,<__args_1>);
+  (*this->functor)(__args_0,__args_1);
   return;
 }
 

@@ -660,8 +660,8 @@ bool __cdecl NmpHit::compareShapeKeys(NmpHit *a,NmpHit *b)
 
 
 // 1430737C0  partitionArray<NmpHit>  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/physics/particles/hknpparticlelandscapecache.cpp:171)
-// decompile failed: 
-Low-level Error: Free varnode has multiple descendants
+// decompile failed: Exception while decompiling 1430737c0: Decompiler process died
+
 
 // 1430723D0  _emplaceBack<hkHandle<unsigned_int,4294967295,hknpShapeKeyDiscriminant>_>  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/container/array/hkarray.inl:462)
 

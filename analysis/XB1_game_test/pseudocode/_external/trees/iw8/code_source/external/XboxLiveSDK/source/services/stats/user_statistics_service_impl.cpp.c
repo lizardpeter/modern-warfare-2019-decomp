@@ -1339,7 +1339,7 @@ _Buynode<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_st
                  *_Next,
           _List_node<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>,void_*>
           *_Prev,pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>
-                 *<_Val_0>)
+                 *_Val_0)
 
 {
   undefined8 *puVar1;
@@ -1350,9 +1350,9 @@ _Buynode<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_st
   p_Var2 = _List_alloc<std::_List_base_types<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>,std::allocator<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>_>
            ::_Buynode0((_List_alloc<std::_List_base_types<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>,std::allocator<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>_>
                         *)this,_Next,_Prev);
-  (p_Var2->_Myval).first = <_Val_0>->first;
+  (p_Var2->_Myval).first = _Val_0->first;
   *(undefined8 *)&(p_Var2->_Myval).second.field_0x38 = 0;
-  puVar1 = *(undefined8 **)&(<_Val_0>->second).field_0x38;
+  puVar1 = *(undefined8 **)&(_Val_0->second).field_0x38;
   if (puVar1 != (undefined8 *)0x0) {
     uVar3 = (**(code **)*puVar1)(puVar1,&(p_Var2->_Myval).second);
     *(undefined8 *)&(p_Var2->_Myval).second.field_0x38 = uVar3;
@@ -1372,7 +1372,7 @@ _List_buy<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_s
            *this,_List_node<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>,void_*>
                  *_Next,
           _List_node<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>,void_*>
-          *_Prev,piecewise_construct_t *<_Val_0>,tuple<int_const_&> *<_Val_1>,tuple<> *<_Val_2>)
+          *_Prev,piecewise_construct_t *_Val_0,tuple<int_const_&> *_Val_1,tuple<> *_Val_2)
 
 {
   _List_node<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>,void_*>
@@ -1381,7 +1381,7 @@ _List_buy<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_s
   p_Var1 = _List_alloc<std::_List_base_types<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>,std::allocator<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>_>
            ::_Buynode0((_List_alloc<std::_List_base_types<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>,std::allocator<std::pair<int_const_,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args_const_&)>_>_>_>_>
                         *)this,_Next,_Prev);
-  (p_Var1->_Myval).first = *(<_Val_1>->_Myfirst)._Val;
+  (p_Var1->_Myval).first = *(_Val_1->_Myfirst)._Val;
   *(undefined8 *)&(p_Var1->_Myval).second.field_0x38 = 0;
   return p_Var1;
 }
@@ -3192,7 +3192,7 @@ void __thiscall
 std::
 _Func_impl_no_alloc<<lambda_53f40bd8cb8191487040b480c19c7266>,void,xbox::services::real_time_activity::real_time_activity_subscription_error_event_args_const_&>
 ::_Do_call(_Func_impl_no_alloc<<lambda_53f40bd8cb8191487040b480c19c7266>,void,xbox::services::real_time_activity::real_time_activity_subscription_error_event_args_const_&>
-           *this,real_time_activity_subscription_error_event_args *<_Args_0>)
+           *this,real_time_activity_subscription_error_event_args *_Args_0)
 
 {
   longlong *plVar1;
@@ -3229,26 +3229,26 @@ LAB_143407c43:
   if (local_f8 != 0) {
     local_e0.m_subscription._padding_ =
          (longlong)xbox::services::real_time_activity::real_time_activity_subscription::vftable;
-    local_e0.m_subscription.m_state = (<_Args_0>->m_subscription).m_state;
+    local_e0.m_subscription.m_state = (_Args_0->m_subscription).m_state;
     basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
     basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-              (&local_e0.m_subscription.m_resourceUri,&(<_Args_0>->m_subscription).m_resourceUri);
-    local_e0.m_subscription.m_subscriptionId = (<_Args_0>->m_subscription).m_subscriptionId;
+              (&local_e0.m_subscription.m_resourceUri,&(_Args_0->m_subscription).m_resourceUri);
+    local_e0.m_subscription.m_subscriptionId = (_Args_0->m_subscription).m_subscriptionId;
     local_e0.m_subscription.m_subscriptionErrorHandler._56_8_ = 0;
-    puVar5 = *(undefined8 **)&(<_Args_0>->m_subscription).m_subscriptionErrorHandler.field_0x38;
+    puVar5 = *(undefined8 **)&(_Args_0->m_subscription).m_subscriptionErrorHandler.field_0x38;
     if (puVar5 != (undefined8 *)0x0) {
       local_e0.m_subscription.m_subscriptionErrorHandler._56_8_ =
            (**(code **)*puVar5)(puVar5,&local_e0.m_subscription.m_subscriptionErrorHandler);
     }
     basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
     basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-              (&local_e0.m_subscription.m_guid,&(<_Args_0>->m_subscription).m_guid);
-    local_e0.m_err._Myval = (<_Args_0>->m_err)._Myval;
-    local_e0.m_err._4_4_ = *(undefined4 *)&(<_Args_0>->m_err).field_0x4;
-    local_e0.m_err._Mycat = (<_Args_0>->m_err)._Mycat;
+              (&local_e0.m_subscription.m_guid,&(_Args_0->m_subscription).m_guid);
+    local_e0.m_err._Myval = (_Args_0->m_err)._Myval;
+    local_e0.m_err._4_4_ = *(undefined4 *)&(_Args_0->m_err).field_0x4;
+    local_e0.m_err._Mycat = (_Args_0->m_err)._Mycat;
     basic_string<char,std::char_traits<char>,std::allocator<char>_>::
     basic_string<char,std::char_traits<char>,std::allocator<char>_>
-              (&local_e0.m_errorMessage,&<_Args_0>->m_errorMessage);
+              (&local_e0.m_errorMessage,&_Args_0->m_errorMessage);
     xbox::services::real_time_activity::real_time_activity_service::_Trigger_subscription_error
               (*(real_time_activity_service **)(local_f8 + 0x60),&local_e0);
   }
@@ -3280,7 +3280,7 @@ void __thiscall
 std::
 _Func_impl_no_alloc<<lambda_e27be38b0efe566826f0b078b4f74a44>,void,xbox::services::user_statistics::statistic_change_event_args_const_&>
 ::_Do_call(_Func_impl_no_alloc<<lambda_e27be38b0efe566826f0b078b4f74a44>,void,xbox::services::user_statistics::statistic_change_event_args_const_&>
-           *this,statistic_change_event_args *<_Args_0>)
+           *this,statistic_change_event_args *_Args_0)
 
 {
   longlong *plVar1;
@@ -3314,7 +3314,7 @@ _Func_impl_no_alloc<<lambda_e27be38b0efe566826f0b078b4f74a44>,void,xbox::service
 LAB_143407dfd:
   if (local_20 != (user_statistics_service_impl *)0x0) {
     xbox::services::user_statistics::user_statistics_service_impl::statistic_changed
-              (local_20,<_Args_0>);
+              (local_20,_Args_0);
   }
   if (plStack_18 != (longlong *)0x0) {
     LOCK();

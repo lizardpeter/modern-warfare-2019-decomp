@@ -1376,10 +1376,10 @@ void __thiscall
 Platform::Details::
 __abi_FunctorCapture<<lambda_1f51c14025d124511eddf5fae4dd6bb8>,void,Windows::ApplicationModel::Core::CoreApplicationView_^,Windows::ApplicationModel::Activation::IActivatedEventArgs_^>
 ::Invoke(__abi_FunctorCapture<<lambda_1f51c14025d124511eddf5fae4dd6bb8>,void,Windows::ApplicationModel::Core::CoreApplicationView__,Windows::ApplicationModel::Activation::IActivatedEventArgs__>
-         *this,CoreApplicationView *<__args_0>,IActivatedEventArgs *<__args_1>)
+         *this,CoreApplicationView *__args_0,IActivatedEventArgs *__args_1)
 
 {
-  <lambda_1f51c14025d124511eddf5fae4dd6bb8>::operator()(&this->functor,<__args_0>,<__args_1>);
+  <lambda_1f51c14025d124511eddf5fae4dd6bb8>::operator()(&this->functor,__args_0,__args_1);
   return;
 }
 

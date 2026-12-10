@@ -2702,8 +2702,8 @@ void __thiscall
 std::
 _Func_impl_no_alloc<<lambda_7d35abf2a87ba97f7396b66ccec12042>,void,unsigned_short,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>
 ::_Do_call(_Func_impl_no_alloc<<lambda_7d35abf2a87ba97f7396b66ccec12042>,void,unsigned_short,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>
-           *this,ushort *<_Args_0>,
-          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *<_Args_1>)
+           *this,ushort *_Args_0,
+          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *_Args_1)
 
 {
   longlong *plVar1;
@@ -2721,14 +2721,14 @@ _Func_impl_no_alloc<<lambda_7d35abf2a87ba97f7396b66ccec12042>,void,unsigned_shor
   ulonglong uStack_38;
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> local_30;
   
-  local_50[0] = *(void **)<_Args_1>;
-  local_50[1] = *(void **)&<_Args_1>->field_0x8;
-  local_50[2] = *(void **)&<_Args_1>->field_0x10;
-  uStack_38 = *(ulonglong *)&<_Args_1>->field_0x18;
-  *(undefined8 *)&<_Args_1>->field_0x10 = 0;
-  *(undefined8 *)&<_Args_1>->field_0x18 = 7;
-  *(undefined2 *)<_Args_1> = 0;
-  code = *<_Args_0>;
+  local_50[0] = *(void **)_Args_1;
+  local_50[1] = *(void **)&_Args_1->field_0x8;
+  local_50[2] = *(void **)&_Args_1->field_0x10;
+  uStack_38 = *(ulonglong *)&_Args_1->field_0x18;
+  *(undefined8 *)&_Args_1->field_0x10 = 0;
+  *(undefined8 *)&_Args_1->field_0x18 = 7;
+  *(undefined2 *)_Args_1 = 0;
+  code = *_Args_0;
   plStack_58 = (longlong *)0x0;
   lVar4 = *(longlong *)&(this->_Callee).thisWeakPtr2.field_0x8;
   if (lVar4 != 0) {

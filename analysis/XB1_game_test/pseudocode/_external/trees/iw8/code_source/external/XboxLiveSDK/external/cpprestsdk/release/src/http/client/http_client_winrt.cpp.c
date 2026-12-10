@@ -2411,7 +2411,7 @@ vector<std::shared_ptr<Concurrency::details::_Task_impl<web::http::http_response
 _Emplace_reallocate<std::shared_ptr<Concurrency::details::_Task_impl<web::http::http_response>_>_const_&>
           (vector<std::shared_ptr<Concurrency::details::_Task_impl<web::http::http_response>_>,std::allocator<std::shared_ptr<Concurrency::details::_Task_impl<web::http::http_response>_>_>_>
            *this,shared_ptr<Concurrency::details::_Task_impl<web::http::http_response>_> *_Whereptr,
-          shared_ptr<Concurrency::details::_Task_impl<web::http::http_response>_> *<_Val_0>)
+          shared_ptr<Concurrency::details::_Task_impl<web::http::http_response>_> *_Val_0)
 
 {
   ulonglong uVar1;
@@ -2475,14 +2475,14 @@ LAB_143a61075:
   puVar3 = (undefined8 *)((longlong)&psVar12->field_0x0 + uVar8);
   *puVar3 = 0;
   puVar3[1] = 0;
-  if (*(longlong *)&<_Val_0>->field_0x8 != 0) {
+  if (*(longlong *)&_Val_0->field_0x8 != 0) {
     LOCK();
-    piVar2 = (int *)(*(longlong *)&<_Val_0>->field_0x8 + 8);
+    piVar2 = (int *)(*(longlong *)&_Val_0->field_0x8 + 8);
     *piVar2 = *piVar2 + 1;
     UNLOCK();
   }
-  *puVar3 = *(undefined8 *)<_Val_0>;
-  puVar3[1] = *(undefined8 *)&<_Val_0>->field_0x8;
+  *puVar3 = *(undefined8 *)_Val_0;
+  puVar3[1] = *(undefined8 *)&_Val_0->field_0x8;
   psVar10 = *(shared_ptr<Concurrency::details::_Task_impl<web::http::http_response>_> **)
              &this->field_0x8;
   psVar13 = *(shared_ptr<Concurrency::details::_Task_impl<web::http::http_response>_> **)this;
@@ -3110,7 +3110,7 @@ _Ref_count_obj<Concurrency::details::_Task_impl<web::http::http_response>_> * __
 std::_Ref_count_obj<Concurrency::details::_Task_impl<web::http::http_response>_>::
 _Ref_count_obj<Concurrency::details::_Task_impl<web::http::http_response>_><Concurrency::details::_CancellationTokenState_*_&,Concurrency::scheduler_ptr_&>
           (_Ref_count_obj<Concurrency::details::_Task_impl<web::http::http_response>_> *this,
-          _CancellationTokenState **<_Args_0>,scheduler_ptr *<_Args_1>)
+          _CancellationTokenState **_Args_0,scheduler_ptr *_Args_1)
 
 {
   int *piVar1;
@@ -3126,18 +3126,18 @@ _Ref_count_obj<Concurrency::details::_Task_impl<web::http::http_response>_><Conc
   *(undefined4 *)&this->_padding_ = 1;
   *(undefined4 *)((longlong)&this->_padding_ + 4) = 1;
   this->_padding_ = (longlong)vftable;
-  lVar4 = *(longlong *)&(<_Args_1>->_M_sharedScheduler).field_0x8;
+  lVar4 = *(longlong *)&(_Args_1->_M_sharedScheduler).field_0x8;
   plVar5 = (longlong *)0x0;
   if (lVar4 != 0) {
     LOCK();
     piVar1 = (int *)(lVar4 + 8);
     *piVar1 = *piVar1 + 1;
     UNLOCK();
-    plVar5 = *(longlong **)&(<_Args_1>->_M_sharedScheduler).field_0x8;
+    plVar5 = *(longlong **)&(_Args_1->_M_sharedScheduler).field_0x8;
   }
-  local_48._0_8_ = *(undefined8 *)&<_Args_1>->_M_sharedScheduler;
-  local_38 = <_Args_1>->_M_scheduler;
-  _PTokenState = *<_Args_0>;
+  local_48._0_8_ = *(undefined8 *)&_Args_1->_M_sharedScheduler;
+  local_38 = _Args_1->_M_scheduler;
+  _PTokenState = *_Args_0;
   if (plVar5 != (longlong *)0x0) {
     LOCK();
     *(int *)(plVar5 + 1) = (int)plVar5[1] + 1;

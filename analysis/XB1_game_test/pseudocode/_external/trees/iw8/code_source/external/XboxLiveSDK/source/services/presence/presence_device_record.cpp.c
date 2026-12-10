@@ -1626,7 +1626,7 @@ _List_buy<std::pair<unsigned_int_const_,xbox::services::presence::presence_title
            *this,_List_node<std::pair<unsigned_int_const_,xbox::services::presence::presence_title_record>,void_*>
                  *_Next,
           _List_node<std::pair<unsigned_int_const_,xbox::services::presence::presence_title_record>,void_*>
-          *_Prev,piecewise_construct_t *<_Val_0>,tuple<unsigned_int_&&> *<_Val_1>,tuple<> *<_Val_2>)
+          *_Prev,piecewise_construct_t *_Val_0,tuple<unsigned_int_&&> *_Val_1,tuple<> *_Val_2)
 
 {
   _List_node<std::pair<unsigned_int_const_,xbox::services::presence::presence_title_record>,void_*>
@@ -1635,7 +1635,7 @@ _List_buy<std::pair<unsigned_int_const_,xbox::services::presence::presence_title
   p_Var1 = _List_alloc<std::_List_base_types<std::pair<unsigned_int_const_,xbox::services::presence::presence_title_record>,std::allocator<std::pair<unsigned_int_const_,xbox::services::presence::presence_title_record>_>_>_>
            ::_Buynode0((_List_alloc<std::_List_base_types<std::pair<unsigned_int_const_,xbox::services::presence::presence_title_record>,std::allocator<std::pair<unsigned_int_const_,xbox::services::presence::presence_title_record>_>_>_>
                         *)this,_Next,_Prev);
-  (p_Var1->_Myval).first = *(<_Val_1>->_Myfirst)._Val;
+  (p_Var1->_Myval).first = *(_Val_1->_Myfirst)._Val;
   xbox::services::presence::presence_title_record::presence_title_record(&(p_Var1->_Myval).second);
   return p_Var1;
 }
@@ -1652,8 +1652,7 @@ _List_buy<std::pair<unsigned_int_const_,xbox::services::presence::presence_title
            *this,_List_node<std::pair<unsigned_int_const_,xbox::services::presence::presence_title_record>,void_*>
                  *_Next,
           _List_node<std::pair<unsigned_int_const_,xbox::services::presence::presence_title_record>,void_*>
-          *_Prev,piecewise_construct_t *<_Val_0>,tuple<unsigned_int_const_&> *<_Val_1>,
-          tuple<> *<_Val_2>)
+          *_Prev,piecewise_construct_t *_Val_0,tuple<unsigned_int_const_&> *_Val_1,tuple<> *_Val_2)
 
 {
   _List_node<std::pair<unsigned_int_const_,xbox::services::presence::presence_title_record>,void_*>
@@ -1662,7 +1661,7 @@ _List_buy<std::pair<unsigned_int_const_,xbox::services::presence::presence_title
   p_Var1 = _List_alloc<std::_List_base_types<std::pair<unsigned_int_const_,xbox::services::presence::presence_title_record>,std::allocator<std::pair<unsigned_int_const_,xbox::services::presence::presence_title_record>_>_>_>
            ::_Buynode0((_List_alloc<std::_List_base_types<std::pair<unsigned_int_const_,xbox::services::presence::presence_title_record>,std::allocator<std::pair<unsigned_int_const_,xbox::services::presence::presence_title_record>_>_>_>
                         *)this,_Next,_Prev);
-  (p_Var1->_Myval).first = *(<_Val_1>->_Myfirst)._Val;
+  (p_Var1->_Myval).first = *(_Val_1->_Myfirst)._Val;
   xbox::services::presence::presence_title_record::presence_title_record(&(p_Var1->_Myval).second);
   return p_Var1;
 }
@@ -1811,7 +1810,7 @@ std::
 vector<xbox::services::presence::presence_title_record,std::allocator<xbox::services::presence::presence_title_record>_>
 ::_Emplace_reallocate<xbox::services::presence::presence_title_record_const_&>
           (vector<xbox::services::presence::presence_title_record,std::allocator<xbox::services::presence::presence_title_record>_>
-           *this,presence_title_record *_Whereptr,presence_title_record *<_Val_0>)
+           *this,presence_title_record *_Whereptr,presence_title_record *_Val_0)
 
 {
   ulonglong uVar1;
@@ -1842,7 +1841,7 @@ vector<xbox::services::presence::presence_title_record,std::allocator<xbox::serv
   }
   _Dest = allocator<xbox::services::presence::presence_title_record>::allocate
                     ((allocator<xbox::services::presence::presence_title_record> *)this,_Count);
-  xbox::services::presence::presence_title_record::presence_title_record(_Dest + lVar5,<_Val_0>);
+  xbox::services::presence::presence_title_record::presence_title_record(_Dest + lVar5,_Val_0);
   ppVar7 = *(presence_title_record **)&this->field_0x8;
   ppVar6 = *(presence_title_record **)this;
   _Dest_00 = _Dest;

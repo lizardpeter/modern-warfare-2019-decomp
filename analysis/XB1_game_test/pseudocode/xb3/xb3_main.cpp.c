@@ -842,12 +842,12 @@ void __cdecl Sys_Error(ObfuscateErrorText error)
 void __thiscall
 Platform::Details::
 __abi_FunctorCapture<<lambda_2b273fd5dc91215b0a6007102702df9d>,void,Windows::Foundation::IAsyncOperation<Windows::Xbox::Graphics::Display::HdrModeInfo_^>_^,enum_Windows::Foundation::AsyncStatus>
-::Invoke(void *this,IAsyncOperation<Windows::Xbox::Graphics::Display::HdrModeInfo__> *<__args_0>,
-        AsyncStatus <__args_1>)
+::Invoke(void *this,IAsyncOperation<Windows::Xbox::Graphics::Display::HdrModeInfo__> *__args_0,
+        AsyncStatus __args_1)
 
 {
   <lambda_2b273fd5dc91215b0a6007102702df9d>::operator()
-            ((void *)((longlong)this + 8),<__args_0>,<__args_1>);
+            ((void *)((longlong)this + 8),__args_0,__args_1);
   return;
 }
 

@@ -273,10 +273,10 @@ __abi_winrt_ptrto_delegate_dtor<Windows::Foundation::AsyncOperationCompletedHand
 void __thiscall
 Platform::Details::
 __abi_FunctorCapture<<lambda_d10f8755f7fd05ec5dbf2a0579ea4a4b>,void,Windows::Foundation::IAsyncOperation<bool>_^,enum_Windows::Foundation::AsyncStatus>
-::Invoke(void *this,IAsyncOperation<bool> *<__args_0>,AsyncStatus <__args_1>)
+::Invoke(void *this,IAsyncOperation<bool> *__args_0,AsyncStatus __args_1)
 
 {
-  if (<__args_1> != Completed) {
+  if (__args_1 != Completed) {
     UI_ExecuteBrowserCallback(false);
     UI_BrowserStateClear();
     return;

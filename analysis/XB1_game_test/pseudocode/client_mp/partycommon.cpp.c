@@ -948,8 +948,8 @@ bool __cdecl Party_IsHostDedicated(PartyData *party)
 
 bool __cdecl
 DLog_Event<char_const_*,char_const_*,char_const_*,unsigned_char,char_const_*,unsigned_char>
-          (DLogContext *context,char *name,char *<args_0>,char *<args_1>,char *<args_2>,
-          uchar <args_3>,char *<args_4>,uchar <args_5>)
+          (DLogContext *context,char *name,char *args_0,char *args_1,char *args_2,uchar args_3,
+          char *args_4,uchar args_5)
 
 {
   bool bVar1;
@@ -958,9 +958,9 @@ DLog_Event<char_const_*,char_const_*,char_const_*,unsigned_char,char_const_*,uns
   if (bVar1) {
     bVar1 = DLog_BeginEvent(context,name);
     context->autoEndEvent = true;
-    if ((((bVar1) && (bVar1 = DLog_String(context,<args_0>,<args_1>,false), bVar1)) &&
-        (bVar1 = DLog_UInt8(context,<args_2>,<args_3>), bVar1)) &&
-       (bVar1 = DLog_UInt8(context,<args_4>,<args_5>), bVar1)) {
+    if ((((bVar1) && (bVar1 = DLog_String(context,args_0,args_1,false), bVar1)) &&
+        (bVar1 = DLog_UInt8(context,args_2,args_3), bVar1)) &&
+       (bVar1 = DLog_UInt8(context,args_4,args_5), bVar1)) {
       return true;
     }
   }

@@ -1894,7 +1894,7 @@ _List_buy<std::pair<int_const_,std::function<void___cdecl(xbox::services::system
            *this,_List_node<std::pair<int_const_,std::function<void___cdecl(xbox::services::system::xbox_live_wns_event_args_const_&)>_>,void_*>
                  *_Next,
           _List_node<std::pair<int_const_,std::function<void___cdecl(xbox::services::system::xbox_live_wns_event_args_const_&)>_>,void_*>
-          *_Prev,piecewise_construct_t *<_Val_0>,tuple<int_const_&> *<_Val_1>,tuple<> *<_Val_2>)
+          *_Prev,piecewise_construct_t *_Val_0,tuple<int_const_&> *_Val_1,tuple<> *_Val_2)
 
 {
   _List_node<std::pair<int_const_,std::function<void___cdecl(xbox::services::system::xbox_live_wns_event_args_const_&)>_>,void_*>
@@ -1903,7 +1903,7 @@ _List_buy<std::pair<int_const_,std::function<void___cdecl(xbox::services::system
   p_Var1 = _List_alloc<std::_List_base_types<std::pair<int_const_,std::function<void___cdecl(xbox::services::system::xbox_live_wns_event_args_const_&)>_>,std::allocator<std::pair<int_const_,std::function<void___cdecl(xbox::services::system::xbox_live_wns_event_args_const_&)>_>_>_>_>
            ::_Buynode0((_List_alloc<std::_List_base_types<std::pair<int_const_,std::function<void___cdecl(xbox::services::system::xbox_live_wns_event_args_const_&)>_>,std::allocator<std::pair<int_const_,std::function<void___cdecl(xbox::services::system::xbox_live_wns_event_args_const_&)>_>_>_>_>
                         *)this,_Next,_Prev);
-  (p_Var1->_Myval).first = *(<_Val_1>->_Myfirst)._Val;
+  (p_Var1->_Myval).first = *(_Val_1->_Myfirst)._Val;
   *(undefined8 *)&(p_Var1->_Myval).second.field_0x38 = 0;
   return p_Var1;
 }
@@ -1919,8 +1919,7 @@ _List_buy<std::pair<int_const_,std::function<void___cdecl(enum_xbox::services::x
           (void *this,
           _List_node<std::pair<int_const_,std::function<void___cdecl(xbox::services::xbox_services_diagnostics_trace_level,std::basic_string<char,std::char_traits<char>,std::allocator<char>_>_const_&,std::basic_string<char,std::char_traits<char>,std::allocator<char>_>_const_&)>_>,void_*>
           *_Next,_List_node<std::pair<int_const_,std::function<void___cdecl(xbox::services::xbox_services_diagnostics_trace_level,std::basic_string<char,std::char_traits<char>,std::allocator<char>_>_const_&,std::basic_string<char,std::char_traits<char>,std::allocator<char>_>_const_&)>_>,void_*>
-                 *_Prev,piecewise_construct_t *<_Val_0>,tuple<int_const_&> *<_Val_1>,
-          tuple<> *<_Val_2>)
+                 *_Prev,piecewise_construct_t *_Val_0,tuple<int_const_&> *_Val_1,tuple<> *_Val_2)
 
 {
   _List_node<std::pair<int_const_,std::function<void___cdecl(xbox::services::xbox_services_diagnostics_trace_level,std::basic_string<char,std::char_traits<char>,std::allocator<char>_>_const_&,std::basic_string<char,std::char_traits<char>,std::allocator<char>_>_const_&)>_>,void_*>
@@ -1928,7 +1927,7 @@ _List_buy<std::pair<int_const_,std::function<void___cdecl(enum_xbox::services::x
   
   p_Var1 = _List_alloc<std::_List_base_types<std::pair<int_const_,std::function<void___cdecl(enum_xbox::services::xbox_services_diagnostics_trace_level,std::basic_string<char,std::char_traits<char>,std::allocator<char>_>_const_&,std::basic_string<char,std::char_traits<char>,std::allocator<char>_>_const_&)>_>,std::allocator<std::pair<int_const_,std::function<void___cdecl(enum_xbox::services::xbox_services_diagnostics_trace_level,std::basic_string<char,std::char_traits<char>,std::allocator<char>_>_const_&,std::basic_string<char,std::char_traits<char>,std::allocator<char>_>_const_&)>_>_>_>_>
            ::_Buynode0(this,_Next,_Prev);
-  (p_Var1->_Myval).first = *(<_Val_1>->_Myfirst)._Val;
+  (p_Var1->_Myval).first = *(_Val_1->_Myfirst)._Val;
   *(undefined8 *)&(p_Var1->_Myval).second.field_0x38 = 0;
   return p_Var1;
 }

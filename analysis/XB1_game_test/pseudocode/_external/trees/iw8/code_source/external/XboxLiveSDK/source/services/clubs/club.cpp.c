@@ -1970,7 +1970,7 @@ LAB_1434cca9c:
 _Func_impl_no_alloc<<lambda_eb8c7daea9a0e6377ea9adbe19a2d6bc>,xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>,xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club,std::allocator<xbox::services::clubs::club>_>_>_>
 * __cdecl std::
           _Global_new<std::_Func_impl_no_alloc<<lambda_eb8c7daea9a0e6377ea9adbe19a2d6bc>,xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>,xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club,std::allocator<xbox::services::clubs::club>_>_>_>,<lambda_eb8c7daea9a0e6377ea9adbe19a2d6bc>_const_&>
-                    (<lambda_eb8c7daea9a0e6377ea9adbe19a2d6bc> *<_Args_0>)
+                    (<lambda_eb8c7daea9a0e6377ea9adbe19a2d6bc> *_Args_0)
 
 {
   _Func_impl_no_alloc<<lambda_eb8c7daea9a0e6377ea9adbe19a2d6bc>,xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>,xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club,std::allocator<xbox::services::clubs::club>_>_>_>
@@ -1981,10 +1981,10 @@ _Func_impl_no_alloc<<lambda_eb8c7daea9a0e6377ea9adbe19a2d6bc>,xbox::services::xb
        (longlong)
        _Func_impl_no_alloc<<lambda_eb8c7daea9a0e6377ea9adbe19a2d6bc>,xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>,xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club,std::allocator<xbox::services::clubs::club>_>_>_>
        ::vftable;
-  (p_Var1->_Callee).__this = <_Args_0>->__this;
+  (p_Var1->_Callee).__this = _Args_0->__this;
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-            (&(p_Var1->_Callee).xuid,&<_Args_0>->xuid);
+            (&(p_Var1->_Callee).xuid,&_Args_0->xuid);
   return p_Var1;
 }
 
@@ -1994,7 +1994,7 @@ _Func_impl_no_alloc<<lambda_eb8c7daea9a0e6377ea9adbe19a2d6bc>,xbox::services::xb
 _Func_impl_no_alloc<<lambda_eb8c7daea9a0e6377ea9adbe19a2d6bc>,xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>,xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club,std::allocator<xbox::services::clubs::club>_>_>_>
 * __cdecl std::
           _Global_new<std::_Func_impl_no_alloc<<lambda_eb8c7daea9a0e6377ea9adbe19a2d6bc>,xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>,xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club,std::allocator<xbox::services::clubs::club>_>_>_>,<lambda_eb8c7daea9a0e6377ea9adbe19a2d6bc>_>
-                    (<lambda_eb8c7daea9a0e6377ea9adbe19a2d6bc> *<_Args_0>)
+                    (<lambda_eb8c7daea9a0e6377ea9adbe19a2d6bc> *_Args_0)
 
 {
   _Func_impl_no_alloc<<lambda_eb8c7daea9a0e6377ea9adbe19a2d6bc>,xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>,xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club,std::allocator<xbox::services::clubs::club>_>_>_>
@@ -2005,10 +2005,10 @@ _Func_impl_no_alloc<<lambda_eb8c7daea9a0e6377ea9adbe19a2d6bc>,xbox::services::xb
        (longlong)
        _Func_impl_no_alloc<<lambda_eb8c7daea9a0e6377ea9adbe19a2d6bc>,xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>,xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club,std::allocator<xbox::services::clubs::club>_>_>_>
        ::vftable;
-  (p_Var1->_Callee).__this = <_Args_0>->__this;
+  (p_Var1->_Callee).__this = _Args_0->__this;
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-            (&(p_Var1->_Callee).xuid,&<_Args_0>->xuid);
+            (&(p_Var1->_Callee).xuid,&_Args_0->xuid);
   return p_Var1;
 }
 
@@ -4640,7 +4640,7 @@ _Emplace_reallocate<std::shared_ptr<Concurrency::details::_Task_impl<xbox::servi
            *this,shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>_>_>
                  *_Whereptr,
           shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>_>_>
-          *<_Val_0>)
+          *_Val_0)
 
 {
   ulonglong uVar1;
@@ -4710,14 +4710,14 @@ LAB_1434b8305:
   puVar3 = (undefined8 *)((longlong)&psVar12->field_0x0 + uVar8);
   *puVar3 = 0;
   puVar3[1] = 0;
-  if (*(longlong *)&<_Val_0>->field_0x8 != 0) {
+  if (*(longlong *)&_Val_0->field_0x8 != 0) {
     LOCK();
-    piVar2 = (int *)(*(longlong *)&<_Val_0>->field_0x8 + 8);
+    piVar2 = (int *)(*(longlong *)&_Val_0->field_0x8 + 8);
     *piVar2 = *piVar2 + 1;
     UNLOCK();
   }
-  *puVar3 = *(undefined8 *)<_Val_0>;
-  puVar3[1] = *(undefined8 *)&<_Val_0>->field_0x8;
+  *puVar3 = *(undefined8 *)_Val_0;
+  puVar3[1] = *(undefined8 *)&_Val_0->field_0x8;
   psVar10 = *(shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>_>_>
               **)&this->field_0x8;
   psVar13 = *(shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>_>_>
@@ -4830,7 +4830,7 @@ _Emplace_reallocate<std::shared_ptr<Concurrency::details::_Task_impl<xbox::servi
           shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role,std::allocator<xbox::services::clubs::club_role>_>_>_>_>
           *_Whereptr,
           shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role,std::allocator<xbox::services::clubs::club_role>_>_>_>_>
-          *<_Val_0>)
+          *_Val_0)
 
 {
   ulonglong uVar1;
@@ -4900,14 +4900,14 @@ LAB_1434b8665:
   puVar3 = (undefined8 *)((longlong)&psVar12->field_0x0 + uVar8);
   *puVar3 = 0;
   puVar3[1] = 0;
-  if (*(longlong *)&<_Val_0>->field_0x8 != 0) {
+  if (*(longlong *)&_Val_0->field_0x8 != 0) {
     LOCK();
-    piVar2 = (int *)(*(longlong *)&<_Val_0>->field_0x8 + 8);
+    piVar2 = (int *)(*(longlong *)&_Val_0->field_0x8 + 8);
     *piVar2 = *piVar2 + 1;
     UNLOCK();
   }
-  *puVar3 = *(undefined8 *)<_Val_0>;
-  puVar3[1] = *(undefined8 *)&<_Val_0>->field_0x8;
+  *puVar3 = *(undefined8 *)_Val_0;
+  puVar3[1] = *(undefined8 *)&_Val_0->field_0x8;
   psVar10 = *(shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role,std::allocator<xbox::services::clubs::club_role>_>_>_>_>
               **)((longlong)this + 8);
   psVar13 = *(shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::clubs::club_role,std::allocator<xbox::services::clubs::club_role>_>_>_>_>
@@ -5008,7 +5008,7 @@ club_role * __thiscall
 std::
 vector<enum_xbox::services::clubs::club_role,std::allocator<enum_xbox::services::clubs::club_role>_>
 ::_Emplace_reallocate<enum_xbox::services::clubs::club_role>
-          (void *this,club_role *_Whereptr,club_role *<_Val_0>)
+          (void *this,club_role *_Whereptr,club_role *_Val_0)
 
 {
   ulonglong uVar1;
@@ -5040,7 +5040,7 @@ vector<enum_xbox::services::clubs::club_role,std::allocator<enum_xbox::services:
     _Count = uVar1;
   }
   _Dst = allocator<enum_xbox::services::clubs::club_role>::allocate(this,_Count);
-  _Dst[lVar6] = *<_Val_0>;
+  _Dst[lVar6] = *_Val_0;
   _Src = *(club_role **)this;
   if (_Whereptr == *(club_role **)((longlong)this + 8)) {
     _Size = (longlong)*(club_role **)((longlong)this + 8) - (longlong)_Src;

@@ -9018,9 +9018,9 @@ _Buynode<std::piecewise_construct_t_const_&,std::tuple<std::basic_string<wchar_t
            *this,_List_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::vector<xbox::services::clubs::club_search_facet_result,std::allocator<xbox::services::clubs::club_search_facet_result>_>_>,void_*>
                  *_Next,
           _List_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::vector<xbox::services::clubs::club_search_facet_result,std::allocator<xbox::services::clubs::club_search_facet_result>_>_>,void_*>
-          *_Prev,piecewise_construct_t *<_Val_0>,
+          *_Prev,piecewise_construct_t *_Val_0,
           tuple<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_&>
-          *<_Val_1>,tuple<> *<_Val_2>)
+          *_Val_1,tuple<> *_Val_2)
 
 {
   _List_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::vector<xbox::services::clubs::club_search_facet_result,std::allocator<xbox::services::clubs::club_search_facet_result>_>_>,void_*>
@@ -9031,7 +9031,7 @@ _Buynode<std::piecewise_construct_t_const_&,std::tuple<std::basic_string<wchar_t
                         *)this,_Next,_Prev);
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-            (&(p_Var1->_Myval).first,(<_Val_1>->_Myfirst)._Val);
+            (&(p_Var1->_Myval).first,(_Val_1->_Myfirst)._Val);
   *(undefined8 *)&(p_Var1->_Myval).second = 0;
   *(undefined8 *)&(p_Var1->_Myval).second.field_0x8 = 0;
   *(undefined8 *)&(p_Var1->_Myval).second.field_0x10 = 0;
@@ -9364,19 +9364,19 @@ construct<std::pair<xbox::services::clubs::club,std::vector<std::basic_string<wc
            *__formal,
           pair<xbox::services::clubs::club,std::vector<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::allocator<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>_>
           *_Ptr,pair<xbox::services::clubs::club,std::vector<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::allocator<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>_>
-                *<_Args_0>)
+                *_Args_0)
 
 {
-  xbox::services::clubs::club::club(&_Ptr->first,&<_Args_0>->first);
+  xbox::services::clubs::club::club(&_Ptr->first,&_Args_0->first);
   *(undefined8 *)&_Ptr->second = 0;
   *(undefined8 *)&(_Ptr->second).field_0x8 = 0;
   *(undefined8 *)&(_Ptr->second).field_0x10 = 0;
-  *(undefined8 *)&_Ptr->second = *(undefined8 *)&<_Args_0>->second;
-  *(undefined8 *)&(_Ptr->second).field_0x8 = *(undefined8 *)&(<_Args_0>->second).field_0x8;
-  *(undefined8 *)&(_Ptr->second).field_0x10 = *(undefined8 *)&(<_Args_0>->second).field_0x10;
-  *(undefined8 *)&<_Args_0>->second = 0;
-  *(undefined8 *)&(<_Args_0>->second).field_0x8 = 0;
-  *(undefined8 *)&(<_Args_0>->second).field_0x10 = 0;
+  *(undefined8 *)&_Ptr->second = *(undefined8 *)&_Args_0->second;
+  *(undefined8 *)&(_Ptr->second).field_0x8 = *(undefined8 *)&(_Args_0->second).field_0x8;
+  *(undefined8 *)&(_Ptr->second).field_0x10 = *(undefined8 *)&(_Args_0->second).field_0x10;
+  *(undefined8 *)&_Args_0->second = 0;
+  *(undefined8 *)&(_Args_0->second).field_0x8 = 0;
+  *(undefined8 *)&(_Args_0->second).field_0x10 = 0;
   return;
 }
 
@@ -9504,7 +9504,7 @@ club * __thiscall
 std::vector<xbox::services::clubs::club,std::allocator<xbox::services::clubs::club>_>::
 _Emplace_reallocate<xbox::services::clubs::club_const_&>
           (vector<xbox::services::clubs::club,std::allocator<xbox::services::clubs::club>_> *this,
-          club *_Whereptr,club *<_Val_0>)
+          club *_Whereptr,club *_Val_0)
 
 {
   ulonglong uVar1;
@@ -9541,7 +9541,7 @@ _Emplace_reallocate<xbox::services::clubs::club_const_&>
   }
   _Dest = allocator<xbox::services::clubs::club>::allocate
                     ((allocator<xbox::services::clubs::club> *)this,_Count);
-  xbox::services::clubs::club::club(_Dest + lVar5,<_Val_0>);
+  xbox::services::clubs::club::club(_Dest + lVar5,_Val_0);
   pcVar6 = *(club **)&this->field_0x8;
   if (_Whereptr == pcVar6) {
     this_00 = _Dest;
@@ -9592,7 +9592,7 @@ std::
 vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>
 ::_Emplace_reallocate<xbox::services::clubs::club_role_record_const_&>
           (vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>
-           *this,club_role_record *_Whereptr,club_role_record *<_Val_0>)
+           *this,club_role_record *_Whereptr,club_role_record *_Val_0)
 
 {
   ulonglong uVar1;
@@ -9625,14 +9625,14 @@ vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::cl
   _Dest = allocator<xbox::services::clubs::club_role_record>::allocate
                     ((allocator<xbox::services::clubs::club_role_record> *)this,_Count);
   pcVar7 = _Dest + lVar5;
-  pcVar7->m_role = <_Val_0>->m_role;
+  pcVar7->m_role = _Val_0->m_role;
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-            (&pcVar7->m_xuid,&<_Val_0>->m_xuid);
+            (&pcVar7->m_xuid,&_Val_0->m_xuid);
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-            (&pcVar7->m_actorXuid,&<_Val_0>->m_actorXuid);
-  (pcVar7->m_createdDate).m_interval = (<_Val_0>->m_createdDate).m_interval;
+            (&pcVar7->m_actorXuid,&_Val_0->m_actorXuid);
+  (pcVar7->m_createdDate).m_interval = (_Val_0->m_createdDate).m_interval;
   pcVar6 = *(club_role_record **)&this->field_0x8;
   _First = *(club_role_record **)this;
   _Dest_00 = _Dest;
@@ -9682,7 +9682,7 @@ std::
 vector<xbox::services::clubs::club_search_auto_complete,std::allocator<xbox::services::clubs::club_search_auto_complete>_>
 ::_Emplace_reallocate<xbox::services::clubs::club_search_auto_complete_const_&>
           (vector<xbox::services::clubs::club_search_auto_complete,std::allocator<xbox::services::clubs::club_search_auto_complete>_>
-           *this,club_search_auto_complete *_Whereptr,club_search_auto_complete *<_Val_0>)
+           *this,club_search_auto_complete *_Whereptr,club_search_auto_complete *_Val_0)
 
 {
   ulonglong uVar1;
@@ -9714,8 +9714,7 @@ vector<xbox::services::clubs::club_search_auto_complete,std::allocator<xbox::ser
   }
   _Dest = allocator<xbox::services::clubs::club_search_auto_complete>::allocate
                     ((allocator<xbox::services::clubs::club_search_auto_complete> *)this,_Count);
-  xbox::services::clubs::club_search_auto_complete::club_search_auto_complete
-            (_Dest + lVar7,<_Val_0>);
+  xbox::services::clubs::club_search_auto_complete::club_search_auto_complete(_Dest + lVar7,_Val_0);
   pcVar6 = *(club_search_auto_complete **)&this->field_0x8;
   pcVar4 = *(club_search_auto_complete **)this;
   _Dest_00 = _Dest;
@@ -9766,7 +9765,7 @@ std::
 vector<xbox::services::clubs::club_search_facet_result,std::allocator<xbox::services::clubs::club_search_facet_result>_>
 ::_Emplace_reallocate<xbox::services::clubs::club_search_facet_result_const_&>
           (vector<xbox::services::clubs::club_search_facet_result,std::allocator<xbox::services::clubs::club_search_facet_result>_>
-           *this,club_search_facet_result *_Whereptr,club_search_facet_result *<_Val_0>)
+           *this,club_search_facet_result *_Whereptr,club_search_facet_result *_Val_0)
 
 {
   ulonglong uVar1;
@@ -9803,10 +9802,10 @@ vector<xbox::services::clubs::club_search_facet_result,std::allocator<xbox::serv
   pcVar9 = allocator<xbox::services::clubs::club_search_facet_result>::allocate
                      ((allocator<xbox::services::clubs::club_search_facet_result> *)this,_Count);
   pcVar11 = pcVar9 + lVar5;
-  pcVar11->m_count = <_Val_0>->m_count;
+  pcVar11->m_count = _Val_0->m_count;
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-            (&pcVar11->m_value,&<_Val_0>->m_value);
+            (&pcVar11->m_value,&_Val_0->m_value);
   pcVar13 = *(club_search_facet_result **)&this->field_0x8;
   pcVar12 = *(club_search_facet_result **)this;
   if (_Whereptr == pcVar13) {
@@ -9915,7 +9914,7 @@ std::
 vector<xbox::services::clubs::club_user_presence_record,std::allocator<xbox::services::clubs::club_user_presence_record>_>
 ::_Emplace_reallocate<xbox::services::clubs::club_user_presence_record_const_&>
           (vector<xbox::services::clubs::club_user_presence_record,std::allocator<xbox::services::clubs::club_user_presence_record>_>
-           *this,club_user_presence_record *_Whereptr,club_user_presence_record *<_Val_0>)
+           *this,club_user_presence_record *_Whereptr,club_user_presence_record *_Val_0)
 
 {
   ulonglong uVar1;
@@ -9953,9 +9952,9 @@ vector<xbox::services::clubs::club_user_presence_record,std::allocator<xbox::ser
   this_00 = _Dest + lVar6;
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-            (&this_00->m_xuid,&<_Val_0>->m_xuid);
-  (this_00->m_lastSeen).m_interval = (<_Val_0>->m_lastSeen).m_interval;
-  this_00->m_lastSeenState = <_Val_0>->m_lastSeenState;
+            (&this_00->m_xuid,&_Val_0->m_xuid);
+  (this_00->m_lastSeen).m_interval = (_Val_0->m_lastSeen).m_interval;
+  this_00->m_lastSeenState = _Val_0->m_lastSeenState;
   _Last = *(club_user_presence_record **)&this->field_0x8;
   _First = *(club_user_presence_record **)this;
   _Dest_00 = _Dest;
@@ -10000,7 +9999,7 @@ club_role * __thiscall
 std::
 vector<enum_xbox::services::clubs::club_role,std::allocator<enum_xbox::services::clubs::club_role>_>
 ::_Emplace_reallocate<enum_xbox::services::clubs::club_role_const_&>
-          (void *this,club_role *_Whereptr,club_role *<_Val_0>)
+          (void *this,club_role *_Whereptr,club_role *_Val_0)
 
 {
   ulonglong uVar1;
@@ -10032,7 +10031,7 @@ vector<enum_xbox::services::clubs::club_role,std::allocator<enum_xbox::services:
     _Count = uVar1;
   }
   _Dst = allocator<enum_xbox::services::clubs::club_role>::allocate(this,_Count);
-  _Dst[lVar6] = *<_Val_0>;
+  _Dst[lVar6] = *_Val_0;
   _Src = *(club_role **)this;
   if (_Whereptr == *(club_role **)((longlong)this + 8)) {
     _Size = (longlong)*(club_role **)((longlong)this + 8) - (longlong)_Src;
@@ -10078,7 +10077,7 @@ _Emplace_reallocate<std::pair<xbox::services::clubs::club,std::vector<std::basic
            *this,pair<xbox::services::clubs::club,std::vector<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::allocator<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>_>
                  *_Whereptr,
           pair<xbox::services::clubs::club,std::vector<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::allocator<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>_>
-          *<_Val_0>)
+          *_Val_0)
 
 {
   ulonglong uVar1;
@@ -10120,7 +10119,7 @@ _Emplace_reallocate<std::pair<xbox::services::clubs::club,std::vector<std::basic
   ::
   construct<std::pair<xbox::services::clubs::club,std::vector<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::allocator<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>_>,std::pair<xbox::services::clubs::club,std::vector<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::allocator<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>_>_>
             ((allocator<std::pair<xbox::services::clubs::club,std::vector<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::allocator<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>_>_>
-              *)this,_Dest + lVar5,<_Val_0>);
+              *)this,_Dest + lVar5,_Val_0);
   if (_Whereptr ==
       *(pair<xbox::services::clubs::club,std::vector<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::allocator<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>_>
         **)&this->field_0x8) {
@@ -10332,9 +10331,9 @@ _Tree_comp_alloc<std::_Tmap_traits<std::basic_string<wchar_t,std::char_traits<wc
 ::
 _Buynode<std::piecewise_construct_t_const_&,std::tuple<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_&>,std::tuple<>_>
           (_Tree_comp_alloc<std::_Tmap_traits<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>,std::less<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>,std::allocator<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>_>,0>_>
-           *this,piecewise_construct_t *<_Val_0>,
+           *this,piecewise_construct_t *_Val_0,
           tuple<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_&>
-          *<_Val_1>,tuple<> *<_Val_2>)
+          *_Val_1,tuple<> *_Val_2)
 
 {
   _Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::vector<xbox::services::clubs::club_role_record,std::allocator<xbox::services::clubs::club_role_record>_>_>,void_*>
@@ -10345,7 +10344,7 @@ _Buynode<std::piecewise_construct_t_const_&,std::tuple<std::basic_string<wchar_t
   p_Var1->_Isnil = '\0';
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-            (&(p_Var1->_Myval).first,(<_Val_1>->_Myfirst)._Val);
+            (&(p_Var1->_Myval).first,(_Val_1->_Myfirst)._Val);
   *(undefined8 *)&(p_Var1->_Myval).second = 0;
   *(undefined8 *)&(p_Var1->_Myval).second.field_0x8 = 0;
   *(undefined8 *)&(p_Var1->_Myval).second.field_0x10 = 0;

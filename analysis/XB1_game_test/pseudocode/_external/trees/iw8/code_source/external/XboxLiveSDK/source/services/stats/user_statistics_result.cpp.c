@@ -1259,8 +1259,7 @@ std::
 vector<xbox::services::user_statistics::service_configuration_statistic,std::allocator<xbox::services::user_statistics::service_configuration_statistic>_>
 ::_Emplace_reallocate<xbox::services::user_statistics::service_configuration_statistic_const_&>
           (vector<xbox::services::user_statistics::service_configuration_statistic,std::allocator<xbox::services::user_statistics::service_configuration_statistic>_>
-           *this,service_configuration_statistic *_Whereptr,
-          service_configuration_statistic *<_Val_0>)
+           *this,service_configuration_statistic *_Whereptr,service_configuration_statistic *_Val_0)
 
 {
   ulonglong uVar1;
@@ -1296,11 +1295,11 @@ vector<xbox::services::user_statistics::service_configuration_statistic,std::all
   psVar7 = _Dest + lVar5;
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-            (&psVar7->m_serviceConfigurationId,&<_Val_0>->m_serviceConfigurationId);
+            (&psVar7->m_serviceConfigurationId,&_Val_0->m_serviceConfigurationId);
   vector<xbox::services::user_statistics::statistic,std::allocator<xbox::services::user_statistics::statistic>_>
   ::
   vector<xbox::services::user_statistics::statistic,std::allocator<xbox::services::user_statistics::statistic>_>
-            (&psVar7->m_stats,&<_Val_0>->m_stats);
+            (&psVar7->m_stats,&_Val_0->m_stats);
   psVar6 = *(service_configuration_statistic **)&this->field_0x8;
   _First = *(service_configuration_statistic **)this;
   _Dest_00 = _Dest;
@@ -1352,7 +1351,7 @@ std::
 vector<xbox::services::user_statistics::statistic,std::allocator<xbox::services::user_statistics::statistic>_>
 ::_Emplace_reallocate<xbox::services::user_statistics::statistic_const_&>
           (vector<xbox::services::user_statistics::statistic,std::allocator<xbox::services::user_statistics::statistic>_>
-           *this,statistic *_Whereptr,statistic *<_Val_0>)
+           *this,statistic *_Whereptr,statistic *_Val_0)
 
 {
   ulonglong uVar1;
@@ -1388,13 +1387,13 @@ vector<xbox::services::user_statistics::statistic,std::allocator<xbox::services:
   psVar7 = _Dest + lVar6;
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-            (&psVar7->m_statName,&<_Val_0>->m_statName);
+            (&psVar7->m_statName,&_Val_0->m_statName);
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-            (&psVar7->m_statType,&<_Val_0>->m_statType);
+            (&psVar7->m_statType,&_Val_0->m_statType);
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-            (&psVar7->m_value,&<_Val_0>->m_value);
+            (&psVar7->m_value,&_Val_0->m_value);
   psVar5 = *(statistic **)&this->field_0x8;
   _First = *(statistic **)this;
   _Dest_00 = _Dest;

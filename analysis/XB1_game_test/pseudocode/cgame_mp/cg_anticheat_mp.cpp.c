@@ -1221,15 +1221,15 @@ bool __cdecl DLog_Columns<float_*>(DLogContext *context,char *name,float *value,
 
 bool __cdecl
 DLog_Columns<float_*,char_const_*,float_*,int>
-          (DLogContext *context,char *name,float *value,int count,char *<args_0>,float *<args_1>,
-          int <args_2>)
+          (DLogContext *context,char *name,float *value,int count,char *args_0,float *args_1,
+          int args_2)
 
 {
   bool bVar1;
   
   bVar1 = DLog_Float32Array(context,name,value,count);
   if (bVar1) {
-    bVar1 = DLog_Float32Array(context,<args_0>,<args_1>,<args_2>);
+    bVar1 = DLog_Float32Array(context,args_0,args_1,args_2);
     if (bVar1) {
       return true;
     }
@@ -1364,14 +1364,14 @@ CG_ClientAntiCheatMP_DLogRecordTargetDeltas
 
 bool __cdecl
 DLog_Columns<int,char_const_*,int>
-          (DLogContext *context,char *name,int value,char *<args_0>,int <args_1>)
+          (DLogContext *context,char *name,int value,char *args_0,int args_1)
 
 {
   bool bVar1;
   
   bVar1 = DLog_Int32(context,name,value);
   if (bVar1) {
-    bVar1 = DLog_Int32(context,<args_0>,<args_1>);
+    bVar1 = DLog_Int32(context,args_0,args_1);
     if (bVar1) {
       return true;
     }
@@ -1384,17 +1384,17 @@ DLog_Columns<int,char_const_*,int>
 
 bool __cdecl
 DLog_Columns<int,char_const_*,int,char_const_*,int>
-          (DLogContext *context,char *name,int value,char *<args_0>,int <args_1>,char *<args_2>,
-          int <args_3>)
+          (DLogContext *context,char *name,int value,char *args_0,int args_1,char *args_2,int args_3
+          )
 
 {
   bool bVar1;
   
   bVar1 = DLog_Int32(context,name,value);
   if (bVar1) {
-    bVar1 = DLog_Int32(context,<args_0>,<args_1>);
+    bVar1 = DLog_Int32(context,args_0,args_1);
     if (bVar1) {
-      bVar1 = DLog_Int32(context,<args_2>,<args_3>);
+      bVar1 = DLog_Int32(context,args_2,args_3);
       if (bVar1) {
         return true;
       }
@@ -1408,19 +1408,19 @@ DLog_Columns<int,char_const_*,int,char_const_*,int>
 
 bool __cdecl
 DLog_Columns<int,char_const_*,int,char_const_*,float_*,int,char_const_*,float_*,int>
-          (DLogContext *context,char *name,int value,char *<args_0>,int <args_1>,char *<args_2>,
-          float *<args_3>,int <args_4>,char *<args_5>,float *<args_6>,int <args_7>)
+          (DLogContext *context,char *name,int value,char *args_0,int args_1,char *args_2,
+          float *args_3,int args_4,char *args_5,float *args_6,int args_7)
 
 {
   bool bVar1;
   
   bVar1 = DLog_Int32(context,name,value);
   if (bVar1) {
-    bVar1 = DLog_Int32(context,<args_0>,<args_1>);
+    bVar1 = DLog_Int32(context,args_0,args_1);
     if (bVar1) {
-      bVar1 = DLog_Float32Array(context,<args_2>,<args_3>,<args_4>);
+      bVar1 = DLog_Float32Array(context,args_2,args_3,args_4);
       if (bVar1) {
-        bVar1 = DLog_Float32Array(context,<args_5>,<args_6>,<args_7>);
+        bVar1 = DLog_Float32Array(context,args_5,args_6,args_7);
         if (bVar1) {
           return true;
         }
@@ -1435,17 +1435,17 @@ DLog_Columns<int,char_const_*,int,char_const_*,float_*,int,char_const_*,float_*,
 
 bool __cdecl
 DLog_Columns<int,char_const_*,float_*,int,char_const_*,float_*,int>
-          (DLogContext *context,char *name,int value,char *<args_0>,float *<args_1>,int <args_2>,
-          char *<args_3>,float *<args_4>,int <args_5>)
+          (DLogContext *context,char *name,int value,char *args_0,float *args_1,int args_2,
+          char *args_3,float *args_4,int args_5)
 
 {
   bool bVar1;
   
   bVar1 = DLog_Int32(context,name,value);
   if (bVar1) {
-    bVar1 = DLog_Float32Array(context,<args_0>,<args_1>,<args_2>);
+    bVar1 = DLog_Float32Array(context,args_0,args_1,args_2);
     if (bVar1) {
-      bVar1 = DLog_Float32Array(context,<args_3>,<args_4>,<args_5>);
+      bVar1 = DLog_Float32Array(context,args_3,args_4,args_5);
       if (bVar1) {
         return true;
       }
@@ -1459,8 +1459,8 @@ DLog_Columns<int,char_const_*,float_*,int,char_const_*,float_*,int>
 
 bool __cdecl
 DLog_Event<char_const_*,int,char_const_*,int,char_const_*,int>
-          (DLogContext *context,char *name,char *<args_0>,int <args_1>,char *<args_2>,int <args_3>,
-          char *<args_4>,int <args_5>)
+          (DLogContext *context,char *name,char *args_0,int args_1,char *args_2,int args_3,
+          char *args_4,int args_5)
 
 {
   bool bVar1;
@@ -1469,9 +1469,9 @@ DLog_Event<char_const_*,int,char_const_*,int,char_const_*,int>
   if (bVar1) {
     bVar1 = DLog_BeginEvent(context,name);
     context->autoEndEvent = true;
-    if ((((bVar1) && (bVar1 = DLog_Int32(context,<args_0>,<args_1>), bVar1)) &&
-        (bVar1 = DLog_Int32(context,<args_2>,<args_3>), bVar1)) &&
-       (bVar1 = DLog_Int32(context,<args_4>,<args_5>), bVar1)) {
+    if ((((bVar1) && (bVar1 = DLog_Int32(context,args_0,args_1), bVar1)) &&
+        (bVar1 = DLog_Int32(context,args_2,args_3), bVar1)) &&
+       (bVar1 = DLog_Int32(context,args_4,args_5), bVar1)) {
       return true;
     }
   }
@@ -1486,8 +1486,8 @@ DLog_Event<char_const_*,int,char_const_*,int,char_const_*,int>
 
 bool __cdecl
 DLog_Event<char_const_*,int,char_const_*,int,char_const_*,float_*,int,char_const_*,float_*,int>
-          (DLogContext *context,char *name,char *<args_0>,int <args_1>,char *<args_2>,int <args_3>,
-          char *<args_4>,float *<args_5>,int <args_6>,char *<args_7>,float *<args_8>,int <args_9>)
+          (DLogContext *context,char *name,char *args_0,int args_1,char *args_2,int args_3,
+          char *args_4,float *args_5,int args_6,char *args_7,float *args_8,int args_9)
 
 {
   bool bVar1;
@@ -1496,10 +1496,10 @@ DLog_Event<char_const_*,int,char_const_*,int,char_const_*,float_*,int,char_const
   if (bVar1) {
     bVar1 = DLog_BeginEvent(context,name);
     context->autoEndEvent = true;
-    if ((((bVar1) && (bVar1 = DLog_Int32(context,<args_0>,<args_1>), bVar1)) &&
-        (bVar1 = DLog_Int32(context,<args_2>,<args_3>), bVar1)) &&
-       ((bVar1 = DLog_Float32Array(context,<args_4>,<args_5>,<args_6>), bVar1 &&
-        (bVar1 = DLog_Float32Array(context,<args_7>,<args_8>,<args_9>), bVar1)))) {
+    if ((((bVar1) && (bVar1 = DLog_Int32(context,args_0,args_1), bVar1)) &&
+        (bVar1 = DLog_Int32(context,args_2,args_3), bVar1)) &&
+       ((bVar1 = DLog_Float32Array(context,args_4,args_5,args_6), bVar1 &&
+        (bVar1 = DLog_Float32Array(context,args_7,args_8,args_9), bVar1)))) {
       return true;
     }
   }

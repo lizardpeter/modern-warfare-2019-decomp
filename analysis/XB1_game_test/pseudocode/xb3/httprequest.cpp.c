@@ -2277,12 +2277,12 @@ LAB_142825510:
 void __thiscall
 Platform::Details::
 __abi_FunctorCapture<<lambda_d739ad2abf72538a023998f430cc57bb>,void,Windows::Foundation::IAsyncOperation<Windows::Xbox::System::GetTokenAndSignatureResult_^>_^,enum_Windows::Foundation::AsyncStatus>
-::Invoke(void *this,IAsyncOperation<Windows::Xbox::System::GetTokenAndSignatureResult__> *<__args_0>
-        ,AsyncStatus <__args_1>)
+::Invoke(void *this,IAsyncOperation<Windows::Xbox::System::GetTokenAndSignatureResult__> *__args_0,
+        AsyncStatus __args_1)
 
 {
   <lambda_d739ad2abf72538a023998f430cc57bb>::operator()
-            ((void *)((longlong)this + 8),<__args_0>,<__args_1>);
+            ((void *)((longlong)this + 8),__args_0,__args_1);
   return;
 }
 

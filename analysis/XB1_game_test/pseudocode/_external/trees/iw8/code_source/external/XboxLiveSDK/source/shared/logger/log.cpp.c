@@ -128,7 +128,7 @@ vector<std::shared_ptr<xbox::services::log_output>,std::allocator<std::shared_pt
 ::_Emplace_reallocate<std::shared_ptr<xbox::services::log_output>_&>
           (vector<std::shared_ptr<xbox::services::log_output>,std::allocator<std::shared_ptr<xbox::services::log_output>_>_>
            *this,shared_ptr<xbox::services::log_output> *_Whereptr,
-          shared_ptr<xbox::services::log_output> *<_Val_0>)
+          shared_ptr<xbox::services::log_output> *_Val_0)
 
 {
   ulonglong uVar1;
@@ -192,14 +192,14 @@ LAB_14320f695:
   puVar3 = (undefined8 *)((longlong)&psVar12->field_0x0 + uVar8);
   *puVar3 = 0;
   puVar3[1] = 0;
-  if (*(longlong *)&<_Val_0>->field_0x8 != 0) {
+  if (*(longlong *)&_Val_0->field_0x8 != 0) {
     LOCK();
-    piVar2 = (int *)(*(longlong *)&<_Val_0>->field_0x8 + 8);
+    piVar2 = (int *)(*(longlong *)&_Val_0->field_0x8 + 8);
     *piVar2 = *piVar2 + 1;
     UNLOCK();
   }
-  *puVar3 = *(undefined8 *)<_Val_0>;
-  puVar3[1] = *(undefined8 *)&<_Val_0>->field_0x8;
+  *puVar3 = *(undefined8 *)_Val_0;
+  puVar3[1] = *(undefined8 *)&_Val_0->field_0x8;
   psVar10 = *(shared_ptr<xbox::services::log_output> **)&this->field_0x8;
   psVar13 = *(shared_ptr<xbox::services::log_output> **)this;
   if (_Whereptr == psVar10) {

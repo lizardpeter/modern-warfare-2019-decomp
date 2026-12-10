@@ -1745,7 +1745,7 @@ xbox::services::social::social_service_impl::xbox_social_relationship_filter_to_
 _Func_impl_no_alloc<<lambda_829ec8bb1d26090f85a89e9156b30c02>,xbox::services::xbox_live_result<xbox::services::social::xbox_social_relationship_result>,std::shared_ptr<xbox::services::http_call_response>_>
 * __cdecl std::
           _Global_new<std::_Func_impl_no_alloc<<lambda_829ec8bb1d26090f85a89e9156b30c02>,xbox::services::xbox_live_result<xbox::services::social::xbox_social_relationship_result>,std::shared_ptr<xbox::services::http_call_response>_>,<lambda_829ec8bb1d26090f85a89e9156b30c02>_const_&>
-                    (<lambda_829ec8bb1d26090f85a89e9156b30c02> *<_Args_0>)
+                    (<lambda_829ec8bb1d26090f85a89e9156b30c02> *_Args_0)
 
 {
   _Func_impl_no_alloc<<lambda_829ec8bb1d26090f85a89e9156b30c02>,xbox::services::xbox_live_result<xbox::services::social::xbox_social_relationship_result>,std::shared_ptr<xbox::services::http_call_response>_>
@@ -1757,7 +1757,7 @@ _Func_impl_no_alloc<<lambda_829ec8bb1d26090f85a89e9156b30c02>,xbox::services::xb
        _Func_impl_no_alloc<<lambda_829ec8bb1d26090f85a89e9156b30c02>,xbox::services::xbox_live_result<xbox::services::social::xbox_social_relationship_result>,std::shared_ptr<xbox::services::http_call_response>_>
        ::vftable;
   <lambda_829ec8bb1d26090f85a89e9156b30c02>::<lambda_829ec8bb1d26090f85a89e9156b30c02>
-            (&p_Var1->_Callee,<_Args_0>);
+            (&p_Var1->_Callee,_Args_0);
   return p_Var1;
 }
 
@@ -1767,7 +1767,7 @@ _Func_impl_no_alloc<<lambda_829ec8bb1d26090f85a89e9156b30c02>,xbox::services::xb
 _Func_impl_no_alloc<<lambda_829ec8bb1d26090f85a89e9156b30c02>,xbox::services::xbox_live_result<xbox::services::social::xbox_social_relationship_result>,std::shared_ptr<xbox::services::http_call_response>_>
 * __cdecl std::
           _Global_new<std::_Func_impl_no_alloc<<lambda_829ec8bb1d26090f85a89e9156b30c02>,xbox::services::xbox_live_result<xbox::services::social::xbox_social_relationship_result>,std::shared_ptr<xbox::services::http_call_response>_>,<lambda_829ec8bb1d26090f85a89e9156b30c02>_>
-                    (<lambda_829ec8bb1d26090f85a89e9156b30c02> *<_Args_0>)
+                    (<lambda_829ec8bb1d26090f85a89e9156b30c02> *_Args_0)
 
 {
   _Func_impl_no_alloc<<lambda_829ec8bb1d26090f85a89e9156b30c02>,xbox::services::xbox_live_result<xbox::services::social::xbox_social_relationship_result>,std::shared_ptr<xbox::services::http_call_response>_>
@@ -1780,35 +1780,35 @@ _Func_impl_no_alloc<<lambda_829ec8bb1d26090f85a89e9156b30c02>,xbox::services::xb
        ::vftable;
   *(undefined8 *)&(p_Var1->_Callee).thisShared = 0;
   *(undefined8 *)&(p_Var1->_Callee).thisShared.field_0x8 = 0;
-  *(undefined8 *)&(p_Var1->_Callee).thisShared = *(undefined8 *)&<_Args_0>->thisShared;
+  *(undefined8 *)&(p_Var1->_Callee).thisShared = *(undefined8 *)&_Args_0->thisShared;
   *(undefined8 *)&(p_Var1->_Callee).thisShared.field_0x8 =
-       *(undefined8 *)&(<_Args_0>->thisShared).field_0x8;
-  *(undefined8 *)&<_Args_0>->thisShared = 0;
-  *(undefined8 *)&(<_Args_0>->thisShared).field_0x8 = 0;
+       *(undefined8 *)&(_Args_0->thisShared).field_0x8;
+  *(undefined8 *)&_Args_0->thisShared = 0;
+  *(undefined8 *)&(_Args_0->thisShared).field_0x8 = 0;
   *(undefined8 *)&(p_Var1->_Callee).userContext = 0;
   *(undefined8 *)&(p_Var1->_Callee).userContext.field_0x8 = 0;
-  *(undefined8 *)&(p_Var1->_Callee).userContext = *(undefined8 *)&<_Args_0>->userContext;
+  *(undefined8 *)&(p_Var1->_Callee).userContext = *(undefined8 *)&_Args_0->userContext;
   *(undefined8 *)&(p_Var1->_Callee).userContext.field_0x8 =
-       *(undefined8 *)&(<_Args_0>->userContext).field_0x8;
-  *(undefined8 *)&<_Args_0>->userContext = 0;
-  *(undefined8 *)&(<_Args_0>->userContext).field_0x8 = 0;
+       *(undefined8 *)&(_Args_0->userContext).field_0x8;
+  *(undefined8 *)&_Args_0->userContext = 0;
+  *(undefined8 *)&(_Args_0->userContext).field_0x8 = 0;
   *(undefined8 *)&(p_Var1->_Callee).xboxLiveContextSettings = 0;
   *(undefined8 *)&(p_Var1->_Callee).xboxLiveContextSettings.field_0x8 = 0;
   *(undefined8 *)&(p_Var1->_Callee).xboxLiveContextSettings =
-       *(undefined8 *)&<_Args_0>->xboxLiveContextSettings;
+       *(undefined8 *)&_Args_0->xboxLiveContextSettings;
   *(undefined8 *)&(p_Var1->_Callee).xboxLiveContextSettings.field_0x8 =
-       *(undefined8 *)&(<_Args_0>->xboxLiveContextSettings).field_0x8;
-  *(undefined8 *)&<_Args_0>->xboxLiveContextSettings = 0;
-  *(undefined8 *)&(<_Args_0>->xboxLiveContextSettings).field_0x8 = 0;
+       *(undefined8 *)&(_Args_0->xboxLiveContextSettings).field_0x8;
+  *(undefined8 *)&_Args_0->xboxLiveContextSettings = 0;
+  *(undefined8 *)&(_Args_0->xboxLiveContextSettings).field_0x8 = 0;
   *(undefined8 *)&(p_Var1->_Callee).appConfig = 0;
   *(undefined8 *)&(p_Var1->_Callee).appConfig.field_0x8 = 0;
-  *(undefined8 *)&(p_Var1->_Callee).appConfig = *(undefined8 *)&<_Args_0>->appConfig;
+  *(undefined8 *)&(p_Var1->_Callee).appConfig = *(undefined8 *)&_Args_0->appConfig;
   *(undefined8 *)&(p_Var1->_Callee).appConfig.field_0x8 =
-       *(undefined8 *)&(<_Args_0>->appConfig).field_0x8;
-  *(undefined8 *)&<_Args_0>->appConfig = 0;
-  *(undefined8 *)&(<_Args_0>->appConfig).field_0x8 = 0;
-  (p_Var1->_Callee).startIndex = <_Args_0>->startIndex;
-  (p_Var1->_Callee).filter = <_Args_0>->filter;
+       *(undefined8 *)&(_Args_0->appConfig).field_0x8;
+  *(undefined8 *)&_Args_0->appConfig = 0;
+  *(undefined8 *)&(_Args_0->appConfig).field_0x8 = 0;
+  (p_Var1->_Callee).startIndex = _Args_0->startIndex;
+  (p_Var1->_Callee).filter = _Args_0->filter;
   return p_Var1;
 }
 
@@ -1819,7 +1819,7 @@ _Func_impl_no_alloc<std::function<void___cdecl(xbox::services::social::social_re
 * __cdecl std::
           _Global_new<std::_Func_impl_no_alloc<std::function<void___cdecl(xbox::services::social::social_relationship_change_event_args)>,void,xbox::services::social::social_relationship_change_event_args_const_&>,std::function<void___cdecl(xbox::services::social::social_relationship_change_event_args)>_const_&>
                     (function<void___cdecl(xbox::services::social::social_relationship_change_event_args)>
-                     *<_Args_0>)
+                     *_Args_0)
 
 {
   undefined8 *puVar1;
@@ -1836,7 +1836,7 @@ _Func_impl_no_alloc<std::function<void___cdecl(xbox::services::social::social_re
        _Func_impl_no_alloc<std::function<void___cdecl(xbox::services::social::social_relationship_change_event_args)>,void,xbox::services::social::social_relationship_change_event_args_const&___ptr64>
        ::vftable;
   *(undefined8 *)&(p_Var2->_Callee).field_0x38 = 0;
-  puVar1 = *(undefined8 **)&<_Args_0>->field_0x38;
+  puVar1 = *(undefined8 **)&_Args_0->field_0x38;
   if (puVar1 != (undefined8 *)0x0) {
     uVar3 = (**(code **)*puVar1)(puVar1,&p_Var2->_Callee,in_R8,in_R9,uVar3);
     *(undefined8 *)&(p_Var2->_Callee).field_0x38 = uVar3;
@@ -1851,7 +1851,7 @@ _Func_impl_no_alloc<std::function<void___cdecl(xbox::services::social::social_re
 * __cdecl std::
           _Global_new<std::_Func_impl_no_alloc<std::function<void___cdecl(xbox::services::social::social_relationship_change_event_args)>,void,xbox::services::social::social_relationship_change_event_args_const_&>,std::function<void___cdecl(xbox::services::social::social_relationship_change_event_args)>_>
                     (function<void___cdecl(xbox::services::social::social_relationship_change_event_args)>
-                     *<_Args_0>)
+                     *_Args_0)
 
 {
   _Func_impl_no_alloc<std::function<void___cdecl(xbox::services::social::social_relationship_change_event_args)>,void,xbox::services::social::social_relationship_change_event_args_const_&>
@@ -1864,7 +1864,7 @@ _Func_impl_no_alloc<std::function<void___cdecl(xbox::services::social::social_re
        ::vftable;
   function<void___cdecl(xbox::services::social::social_relationship_change_event_args)>::
   function<void___cdecl(xbox::services::social::social_relationship_change_event_args)>
-            (&p_Var1->_Callee,<_Args_0>);
+            (&p_Var1->_Callee,_Args_0);
   return p_Var1;
 }
 
@@ -2556,7 +2556,7 @@ _Buynode<std::pair<unsigned_int_const_,std::function<void___cdecl(xbox::services
                  *_Next,
           _List_node<std::pair<unsigned_int_const_,std::function<void___cdecl(xbox::services::social::social_relationship_change_event_args_const_&)>_>,void_*>
           *_Prev,pair<unsigned_int_const_,std::function<void___cdecl(xbox::services::social::social_relationship_change_event_args_const_&)>_>
-                 *<_Val_0>)
+                 *_Val_0)
 
 {
   undefined8 *puVar1;
@@ -2567,9 +2567,9 @@ _Buynode<std::pair<unsigned_int_const_,std::function<void___cdecl(xbox::services
   p_Var2 = _List_alloc<std::_List_base_types<std::pair<unsigned_int_const_,std::function<void___cdecl(xbox::services::social::social_relationship_change_event_args_const_&)>_>,std::allocator<std::pair<unsigned_int_const_,std::function<void___cdecl(xbox::services::social::social_relationship_change_event_args_const_&)>_>_>_>_>
            ::_Buynode0((_List_alloc<std::_List_base_types<std::pair<unsigned_int_const_,std::function<void___cdecl(xbox::services::social::social_relationship_change_event_args_const_&)>_>,std::allocator<std::pair<unsigned_int_const_,std::function<void___cdecl(xbox::services::social::social_relationship_change_event_args_const_&)>_>_>_>_>
                         *)this,_Next,_Prev);
-  (p_Var2->_Myval).first = <_Val_0>->first;
+  (p_Var2->_Myval).first = _Val_0->first;
   *(undefined8 *)&(p_Var2->_Myval).second.field_0x38 = 0;
-  puVar1 = *(undefined8 **)&(<_Val_0>->second).field_0x38;
+  puVar1 = *(undefined8 **)&(_Val_0->second).field_0x38;
   if (puVar1 != (undefined8 *)0x0) {
     uVar3 = (**(code **)*puVar1)(puVar1,&(p_Var2->_Myval).second);
     *(undefined8 *)&(p_Var2->_Myval).second.field_0x38 = uVar3;
@@ -2589,8 +2589,7 @@ _List_buy<std::pair<unsigned_int_const_,std::function<void___cdecl(xbox::service
            *this,_List_node<std::pair<unsigned_int_const_,std::function<void___cdecl(xbox::services::social::social_relationship_change_event_args_const_&)>_>,void_*>
                  *_Next,
           _List_node<std::pair<unsigned_int_const_,std::function<void___cdecl(xbox::services::social::social_relationship_change_event_args_const_&)>_>,void_*>
-          *_Prev,piecewise_construct_t *<_Val_0>,tuple<unsigned_int_const_&> *<_Val_1>,
-          tuple<> *<_Val_2>)
+          *_Prev,piecewise_construct_t *_Val_0,tuple<unsigned_int_const_&> *_Val_1,tuple<> *_Val_2)
 
 {
   _List_node<std::pair<unsigned_int_const_,std::function<void___cdecl(xbox::services::social::social_relationship_change_event_args_const_&)>_>,void_*>
@@ -2599,7 +2598,7 @@ _List_buy<std::pair<unsigned_int_const_,std::function<void___cdecl(xbox::service
   p_Var1 = _List_alloc<std::_List_base_types<std::pair<unsigned_int_const_,std::function<void___cdecl(xbox::services::social::social_relationship_change_event_args_const_&)>_>,std::allocator<std::pair<unsigned_int_const_,std::function<void___cdecl(xbox::services::social::social_relationship_change_event_args_const_&)>_>_>_>_>
            ::_Buynode0((_List_alloc<std::_List_base_types<std::pair<unsigned_int_const_,std::function<void___cdecl(xbox::services::social::social_relationship_change_event_args_const_&)>_>,std::allocator<std::pair<unsigned_int_const_,std::function<void___cdecl(xbox::services::social::social_relationship_change_event_args_const_&)>_>_>_>_>
                         *)this,_Next,_Prev);
-  (p_Var1->_Myval).first = *(<_Val_1>->_Myfirst)._Val;
+  (p_Var1->_Myval).first = *(_Val_1->_Myfirst)._Val;
   *(undefined8 *)&(p_Var1->_Myval).second.field_0x38 = 0;
   return p_Var1;
 }
@@ -6700,7 +6699,7 @@ then<<lambda_829ec8bb1d26090f85a89e9156b30c02>_>
   longlong lVar4;
   undefined8 uVar5;
   shared_ptr<Concurrency::scheduler_interface> *psVar6;
-  <lambda_829ec8bb1d26090f85a89e9156b30c02> *<_Args_0>;
+  <lambda_829ec8bb1d26090f85a89e9156b30c02> *_Args_0;
   _Func_impl_no_alloc<<lambda_829ec8bb1d26090f85a89e9156b30c02>,xbox::services::xbox_live_result<xbox::services::social::xbox_social_relationship_result>,std::shared_ptr<xbox::services::http_call_response>_>
   *p_Var7;
   void *pvVar8;
@@ -6808,16 +6807,15 @@ then<<lambda_829ec8bb1d26090f85a89e9156b30c02>_>
         }
       }
     }
-    <_Args_0> = <lambda_829ec8bb1d26090f85a89e9156b30c02>::<lambda_829ec8bb1d26090f85a89e9156b30c02>
-                          (&local_d8,param_1);
+    _Args_0 = <lambda_829ec8bb1d26090f85a89e9156b30c02>::<lambda_829ec8bb1d26090f85a89e9156b30c02>
+                        (&local_d8,param_1);
     local_50._0_8_ = 0;
-    local_1f8 = <_Args_0>;
+    local_1f8 = _Args_0;
     p_Var7 = std::
              _Global_new<std::_Func_impl_no_alloc<<lambda_829ec8bb1d26090f85a89e9156b30c02>,xbox::services::xbox_live_result<xbox::services::social::xbox_social_relationship_result>,std::shared_ptr<xbox::services::http_call_response>_>,<lambda_829ec8bb1d26090f85a89e9156b30c02>_>
-                       (<_Args_0>);
+                       (_Args_0);
     local_50._0_8_ = p_Var7;
-    <lambda_829ec8bb1d26090f85a89e9156b30c02>::~<lambda_829ec8bb1d26090f85a89e9156b30c02>(<_Args_0>)
-    ;
+    <lambda_829ec8bb1d26090f85a89e9156b30c02>::~<lambda_829ec8bb1d26090f85a89e9156b30c02>(_Args_0);
     _ThenImpl<std::shared_ptr<xbox::services::http_call_response>,std::function<xbox::services::xbox_live_result<xbox::services::social::xbox_social_relationship_result>___cdecl(std::shared_ptr<xbox::services::http_call_response>)>_>
               (this,__return_storage_ptr__,
                (function<xbox::services::xbox_live_result<xbox::services::social::xbox_social_relationship_result>___cdecl(std::shared_ptr<xbox::services::http_call_response>)>
@@ -8779,7 +8777,7 @@ void __thiscall
 std::
 _Func_impl_no_alloc<<lambda_318852578d60eb9027154724aa1d9651>,void,xbox::services::social::social_relationship_change_event_args_const_&>
 ::_Do_call(_Func_impl_no_alloc<<lambda_318852578d60eb9027154724aa1d9651>,void,xbox::services::social::social_relationship_change_event_args_const_&>
-           *this,social_relationship_change_event_args *<_Args_0>)
+           *this,social_relationship_change_event_args *_Args_0)
 
 {
   longlong *plVar1;
@@ -8797,12 +8795,12 @@ _Func_impl_no_alloc<<lambda_318852578d60eb9027154724aa1d9651>,void,xbox::service
   local_78 = 0xfffffffffffffffe;
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-            (&local_b8.m_callerXboxUserId,&<_Args_0>->m_callerXboxUserId);
-  local_b8.m_notificationType = <_Args_0>->m_notificationType;
+            (&local_b8.m_callerXboxUserId,&_Args_0->m_callerXboxUserId);
+  local_b8.m_notificationType = _Args_0->m_notificationType;
   vector<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::allocator<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>
   ::
   vector<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::allocator<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>
-            (&local_b8.m_xboxUserIds,&<_Args_0>->m_xboxUserIds);
+            (&local_b8.m_xboxUserIds,&_Args_0->m_xboxUserIds);
   lVar4 = *(longlong *)&(this->_Callee).thisWeakPtr.field_0x8;
   if (lVar4 != 0) {
     iVar3 = *(int *)(lVar4 + 8);
@@ -8907,10 +8905,10 @@ void __thiscall
 std::
 _Func_impl_no_alloc<<lambda_dd3108d45f191757a307fe2ef225d1d0>,void,xbox::services::real_time_activity::real_time_activity_subscription_error_event_args_const_&>
 ::_Do_call(_Func_impl_no_alloc<<lambda_dd3108d45f191757a307fe2ef225d1d0>,void,xbox::services::real_time_activity::real_time_activity_subscription_error_event_args_const_&>
-           *this,real_time_activity_subscription_error_event_args *<_Args_0>)
+           *this,real_time_activity_subscription_error_event_args *_Args_0)
 
 {
-  <lambda_dd3108d45f191757a307fe2ef225d1d0>::operator()(&this->_Callee,<_Args_0>);
+  <lambda_dd3108d45f191757a307fe2ef225d1d0>::operator()(&this->_Callee,_Args_0);
   return;
 }
 
@@ -8934,7 +8932,7 @@ void __thiscall
 std::
 _Func_impl_no_alloc<std::function<void___cdecl(xbox::services::social::social_relationship_change_event_args)>,void,xbox::services::social::social_relationship_change_event_args_const_&>
 ::_Do_call(_Func_impl_no_alloc<std::function<void___cdecl(xbox::services::social::social_relationship_change_event_args)>,void,xbox::services::social::social_relationship_change_event_args_const_&>
-           *this,social_relationship_change_event_args *<_Args_0>)
+           *this,social_relationship_change_event_args *_Args_0)
 
 {
   longlong *plVar1;
@@ -8946,12 +8944,12 @@ _Func_impl_no_alloc<std::function<void___cdecl(xbox::services::social::social_re
   uVar2 = 0xfffffffffffffffe;
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-            (&local_50.m_callerXboxUserId,&<_Args_0>->m_callerXboxUserId);
-  local_50.m_notificationType = <_Args_0>->m_notificationType;
+            (&local_50.m_callerXboxUserId,&_Args_0->m_callerXboxUserId);
+  local_50.m_notificationType = _Args_0->m_notificationType;
   vector<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::allocator<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>
   ::
   vector<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::allocator<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>
-            (&local_50.m_xboxUserIds,&<_Args_0>->m_xboxUserIds);
+            (&local_50.m_xboxUserIds,&_Args_0->m_xboxUserIds);
   plVar1 = *(longlong **)&(this->_Callee).field_0x38;
   if (plVar1 != (longlong *)0x0) {
     (**(code **)(*plVar1 + 0x10))(plVar1,&local_50,in_R8,in_R9,uVar2);

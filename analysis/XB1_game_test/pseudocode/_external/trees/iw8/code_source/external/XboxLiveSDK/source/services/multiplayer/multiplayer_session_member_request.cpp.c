@@ -2656,7 +2656,7 @@ _Buynode<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allo
                  *_Next,
           _List_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::tournaments::tournament_team_result>,void_*>
           *_Prev,pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,xbox::services::tournaments::tournament_team_result>
-                 *<_Val_0>)
+                 *_Val_0)
 
 {
   ulong64 uVar1;
@@ -2672,19 +2672,19 @@ _Buynode<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allo
                         *)this,_Next,_Prev);
   *(undefined8 *)&(p_Var6->_Myval).first.field_0x10 = 0;
   *(undefined8 *)&(p_Var6->_Myval).first.field_0x18 = 0;
-  uVar2 = *(undefined8 *)&(<_Val_0>->first).field_0x8;
-  uVar3 = *(undefined8 *)&(<_Val_0>->first).field_0x10;
-  uVar4 = *(undefined8 *)&(<_Val_0>->first).field_0x18;
-  *(undefined8 *)&(p_Var6->_Myval).first = *(undefined8 *)&<_Val_0>->first;
+  uVar2 = *(undefined8 *)&(_Val_0->first).field_0x8;
+  uVar3 = *(undefined8 *)&(_Val_0->first).field_0x10;
+  uVar4 = *(undefined8 *)&(_Val_0->first).field_0x18;
+  *(undefined8 *)&(p_Var6->_Myval).first = *(undefined8 *)&_Val_0->first;
   *(undefined8 *)&(p_Var6->_Myval).first.field_0x8 = uVar2;
   *(undefined8 *)&(p_Var6->_Myval).first.field_0x10 = uVar3;
   *(undefined8 *)&(p_Var6->_Myval).first.field_0x18 = uVar4;
-  *(undefined8 *)&(<_Val_0>->first).field_0x10 = 0;
-  *(undefined8 *)&(<_Val_0>->first).field_0x18 = 7;
-  *(undefined2 *)&<_Val_0>->first = 0;
-  uVar5 = *(undefined4 *)&(<_Val_0>->second).field_0x4;
-  uVar1 = (<_Val_0>->second).m_ranking;
-  (p_Var6->_Myval).second.m_state = (<_Val_0>->second).m_state;
+  *(undefined8 *)&(_Val_0->first).field_0x10 = 0;
+  *(undefined8 *)&(_Val_0->first).field_0x18 = 7;
+  *(undefined2 *)&_Val_0->first = 0;
+  uVar5 = *(undefined4 *)&(_Val_0->second).field_0x4;
+  uVar1 = (_Val_0->second).m_ranking;
+  (p_Var6->_Myval).second.m_state = (_Val_0->second).m_state;
   *(undefined4 *)&(p_Var6->_Myval).second.field_0x4 = uVar5;
   (p_Var6->_Myval).second.m_ranking = uVar1;
   return p_Var6;

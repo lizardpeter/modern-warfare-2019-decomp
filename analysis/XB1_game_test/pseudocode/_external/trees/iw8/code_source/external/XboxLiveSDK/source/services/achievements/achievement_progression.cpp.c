@@ -623,7 +623,7 @@ std::
 vector<xbox::services::achievements::achievement_requirement,std::allocator<xbox::services::achievements::achievement_requirement>_>
 ::_Emplace_reallocate<xbox::services::achievements::achievement_requirement_const_&>
           (vector<xbox::services::achievements::achievement_requirement,std::allocator<xbox::services::achievements::achievement_requirement>_>
-           *this,achievement_requirement *_Whereptr,achievement_requirement *<_Val_0>)
+           *this,achievement_requirement *_Whereptr,achievement_requirement *_Val_0)
 
 {
   ulonglong uVar1;
@@ -660,13 +660,13 @@ vector<xbox::services::achievements::achievement_requirement,std::allocator<xbox
   paVar7 = _Dest + lVar6;
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-            (&paVar7->m_id,&<_Val_0>->m_id);
+            (&paVar7->m_id,&_Val_0->m_id);
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-            (&paVar7->m_currentProgressValue,&<_Val_0>->m_currentProgressValue);
+            (&paVar7->m_currentProgressValue,&_Val_0->m_currentProgressValue);
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-            (&paVar7->m_targetProgressValue,&<_Val_0>->m_targetProgressValue);
+            (&paVar7->m_targetProgressValue,&_Val_0->m_targetProgressValue);
   paVar5 = *(achievement_requirement **)&this->field_0x8;
   _First = *(achievement_requirement **)this;
   _Dest_00 = _Dest;

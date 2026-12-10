@@ -6991,7 +6991,7 @@ _Buynode<std::pair<int_const_,std::function<void___cdecl(xbox::services::presenc
                  *_Next,
           _List_node<std::pair<int_const_,std::function<void___cdecl(xbox::services::presence::device_presence_change_event_args_const_&)>_>,void_*>
           *_Prev,pair<int_const_,std::function<void___cdecl(xbox::services::presence::device_presence_change_event_args_const_&)>_>
-                 *<_Val_0>)
+                 *_Val_0)
 
 {
   undefined8 *puVar1;
@@ -7002,9 +7002,9 @@ _Buynode<std::pair<int_const_,std::function<void___cdecl(xbox::services::presenc
   p_Var2 = _List_alloc<std::_List_base_types<std::pair<int_const_,std::function<void___cdecl(xbox::services::presence::device_presence_change_event_args_const_&)>_>,std::allocator<std::pair<int_const_,std::function<void___cdecl(xbox::services::presence::device_presence_change_event_args_const_&)>_>_>_>_>
            ::_Buynode0((_List_alloc<std::_List_base_types<std::pair<int_const_,std::function<void___cdecl(xbox::services::presence::device_presence_change_event_args_const_&)>_>,std::allocator<std::pair<int_const_,std::function<void___cdecl(xbox::services::presence::device_presence_change_event_args_const_&)>_>_>_>_>
                         *)this,_Next,_Prev);
-  (p_Var2->_Myval).first = <_Val_0>->first;
+  (p_Var2->_Myval).first = _Val_0->first;
   *(undefined8 *)&(p_Var2->_Myval).second.field_0x38 = 0;
-  puVar1 = *(undefined8 **)&(<_Val_0>->second).field_0x38;
+  puVar1 = *(undefined8 **)&(_Val_0->second).field_0x38;
   if (puVar1 != (undefined8 *)0x0) {
     uVar3 = (**(code **)*puVar1)(puVar1,&(p_Var2->_Myval).second);
     *(undefined8 *)&(p_Var2->_Myval).second.field_0x38 = uVar3;
@@ -7026,7 +7026,7 @@ _Buynode<std::pair<int_const_,std::function<void___cdecl(xbox::services::presenc
                  *_Next,
           _List_node<std::pair<int_const_,std::function<void___cdecl(xbox::services::presence::title_presence_change_event_args_const_&)>_>,void_*>
           *_Prev,pair<int_const_,std::function<void___cdecl(xbox::services::presence::title_presence_change_event_args_const_&)>_>
-                 *<_Val_0>)
+                 *_Val_0)
 
 {
   undefined8 *puVar1;
@@ -7037,9 +7037,9 @@ _Buynode<std::pair<int_const_,std::function<void___cdecl(xbox::services::presenc
   p_Var2 = _List_alloc<std::_List_base_types<std::pair<int_const_,std::function<void___cdecl(xbox::services::presence::title_presence_change_event_args_const_&)>_>,std::allocator<std::pair<int_const_,std::function<void___cdecl(xbox::services::presence::title_presence_change_event_args_const_&)>_>_>_>_>
            ::_Buynode0((_List_alloc<std::_List_base_types<std::pair<int_const_,std::function<void___cdecl(xbox::services::presence::title_presence_change_event_args_const_&)>_>,std::allocator<std::pair<int_const_,std::function<void___cdecl(xbox::services::presence::title_presence_change_event_args_const_&)>_>_>_>_>
                         *)this,_Next,_Prev);
-  (p_Var2->_Myval).first = <_Val_0>->first;
+  (p_Var2->_Myval).first = _Val_0->first;
   *(undefined8 *)&(p_Var2->_Myval).second.field_0x38 = 0;
-  puVar1 = *(undefined8 **)&(<_Val_0>->second).field_0x38;
+  puVar1 = *(undefined8 **)&(_Val_0->second).field_0x38;
   if (puVar1 != (undefined8 *)0x0) {
     uVar3 = (**(code **)*puVar1)(puVar1,&(p_Var2->_Myval).second);
     *(undefined8 *)&(p_Var2->_Myval).second.field_0x38 = uVar3;
@@ -7059,7 +7059,7 @@ _List_buy<std::pair<int_const_,std::function<void___cdecl(xbox::services::presen
            *this,_List_node<std::pair<int_const_,std::function<void___cdecl(xbox::services::presence::device_presence_change_event_args_const_&)>_>,void_*>
                  *_Next,
           _List_node<std::pair<int_const_,std::function<void___cdecl(xbox::services::presence::device_presence_change_event_args_const_&)>_>,void_*>
-          *_Prev,piecewise_construct_t *<_Val_0>,tuple<int_const_&> *<_Val_1>,tuple<> *<_Val_2>)
+          *_Prev,piecewise_construct_t *_Val_0,tuple<int_const_&> *_Val_1,tuple<> *_Val_2)
 
 {
   _List_node<std::pair<int_const_,std::function<void___cdecl(xbox::services::presence::device_presence_change_event_args_const_&)>_>,void_*>
@@ -7068,7 +7068,7 @@ _List_buy<std::pair<int_const_,std::function<void___cdecl(xbox::services::presen
   p_Var1 = _List_alloc<std::_List_base_types<std::pair<int_const_,std::function<void___cdecl(xbox::services::presence::device_presence_change_event_args_const_&)>_>,std::allocator<std::pair<int_const_,std::function<void___cdecl(xbox::services::presence::device_presence_change_event_args_const_&)>_>_>_>_>
            ::_Buynode0((_List_alloc<std::_List_base_types<std::pair<int_const_,std::function<void___cdecl(xbox::services::presence::device_presence_change_event_args_const_&)>_>,std::allocator<std::pair<int_const_,std::function<void___cdecl(xbox::services::presence::device_presence_change_event_args_const_&)>_>_>_>_>
                         *)this,_Next,_Prev);
-  (p_Var1->_Myval).first = *(<_Val_1>->_Myfirst)._Val;
+  (p_Var1->_Myval).first = *(_Val_1->_Myfirst)._Val;
   *(undefined8 *)&(p_Var1->_Myval).second.field_0x38 = 0;
   return p_Var1;
 }
@@ -7085,7 +7085,7 @@ _List_buy<std::pair<int_const_,std::function<void___cdecl(xbox::services::presen
            *this,_List_node<std::pair<int_const_,std::function<void___cdecl(xbox::services::presence::title_presence_change_event_args_const_&)>_>,void_*>
                  *_Next,
           _List_node<std::pair<int_const_,std::function<void___cdecl(xbox::services::presence::title_presence_change_event_args_const_&)>_>,void_*>
-          *_Prev,piecewise_construct_t *<_Val_0>,tuple<int_const_&> *<_Val_1>,tuple<> *<_Val_2>)
+          *_Prev,piecewise_construct_t *_Val_0,tuple<int_const_&> *_Val_1,tuple<> *_Val_2)
 
 {
   _List_node<std::pair<int_const_,std::function<void___cdecl(xbox::services::presence::title_presence_change_event_args_const_&)>_>,void_*>
@@ -7094,7 +7094,7 @@ _List_buy<std::pair<int_const_,std::function<void___cdecl(xbox::services::presen
   p_Var1 = _List_alloc<std::_List_base_types<std::pair<int_const_,std::function<void___cdecl(xbox::services::presence::title_presence_change_event_args_const_&)>_>,std::allocator<std::pair<int_const_,std::function<void___cdecl(xbox::services::presence::title_presence_change_event_args_const_&)>_>_>_>_>
            ::_Buynode0((_List_alloc<std::_List_base_types<std::pair<int_const_,std::function<void___cdecl(xbox::services::presence::title_presence_change_event_args_const_&)>_>,std::allocator<std::pair<int_const_,std::function<void___cdecl(xbox::services::presence::title_presence_change_event_args_const_&)>_>_>_>_>
                         *)this,_Next,_Prev);
-  (p_Var1->_Myval).first = *(<_Val_1>->_Myfirst)._Val;
+  (p_Var1->_Myval).first = *(_Val_1->_Myfirst)._Val;
   *(undefined8 *)&(p_Var1->_Myval).second.field_0x38 = 0;
   return p_Var1;
 }
@@ -8498,7 +8498,7 @@ _Emplace_reallocate<std::shared_ptr<Concurrency::details::_Task_impl<xbox::servi
            *this,shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::presence::presence_record,std::allocator<xbox::services::presence::presence_record>_>_>_>_>
                  *_Whereptr,
           shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::presence::presence_record,std::allocator<xbox::services::presence::presence_record>_>_>_>_>
-          *<_Val_0>)
+          *_Val_0)
 
 {
   ulonglong uVar1;
@@ -8568,14 +8568,14 @@ LAB_1433d4575:
   puVar3 = (undefined8 *)((longlong)&psVar12->field_0x0 + uVar8);
   *puVar3 = 0;
   puVar3[1] = 0;
-  if (*(longlong *)&<_Val_0>->field_0x8 != 0) {
+  if (*(longlong *)&_Val_0->field_0x8 != 0) {
     LOCK();
-    piVar2 = (int *)(*(longlong *)&<_Val_0>->field_0x8 + 8);
+    piVar2 = (int *)(*(longlong *)&_Val_0->field_0x8 + 8);
     *piVar2 = *piVar2 + 1;
     UNLOCK();
   }
-  *puVar3 = *(undefined8 *)<_Val_0>;
-  puVar3[1] = *(undefined8 *)&<_Val_0>->field_0x8;
+  *puVar3 = *(undefined8 *)_Val_0;
+  puVar3[1] = *(undefined8 *)&_Val_0->field_0x8;
   psVar10 = *(shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::presence::presence_record,std::allocator<xbox::services::presence::presence_record>_>_>_>_>
               **)&this->field_0x8;
   psVar13 = *(shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::presence::presence_record,std::allocator<xbox::services::presence::presence_record>_>_>_>_>
@@ -8688,7 +8688,7 @@ _Emplace_reallocate<std::shared_ptr<Concurrency::details::_Task_impl<xbox::servi
            *this,shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::presence::presence_record>_>_>
                  *_Whereptr,
           shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::presence::presence_record>_>_>
-          *<_Val_0>)
+          *_Val_0)
 
 {
   ulonglong uVar1;
@@ -8758,14 +8758,14 @@ LAB_1433d48d5:
   puVar3 = (undefined8 *)((longlong)&psVar12->field_0x0 + uVar8);
   *puVar3 = 0;
   puVar3[1] = 0;
-  if (*(longlong *)&<_Val_0>->field_0x8 != 0) {
+  if (*(longlong *)&_Val_0->field_0x8 != 0) {
     LOCK();
-    piVar2 = (int *)(*(longlong *)&<_Val_0>->field_0x8 + 8);
+    piVar2 = (int *)(*(longlong *)&_Val_0->field_0x8 + 8);
     *piVar2 = *piVar2 + 1;
     UNLOCK();
   }
-  *puVar3 = *(undefined8 *)<_Val_0>;
-  puVar3[1] = *(undefined8 *)&<_Val_0>->field_0x8;
+  *puVar3 = *(undefined8 *)_Val_0;
+  puVar3[1] = *(undefined8 *)&_Val_0->field_0x8;
   psVar10 = *(shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::presence::presence_record>_>_>
               **)&this->field_0x8;
   psVar13 = *(shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::presence::presence_record>_>_>
@@ -8873,7 +8873,7 @@ std::
 vector<xbox::services::presence::presence_record,std::allocator<xbox::services::presence::presence_record>_>
 ::_Emplace_reallocate<xbox::services::presence::presence_record_const_&>
           (vector<xbox::services::presence::presence_record,std::allocator<xbox::services::presence::presence_record>_>
-           *this,presence_record *_Whereptr,presence_record *<_Val_0>)
+           *this,presence_record *_Whereptr,presence_record *_Val_0)
 
 {
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *this_00;
@@ -8908,13 +8908,13 @@ vector<xbox::services::presence::presence_record,std::allocator<xbox::services::
             (&(_Dest->m_xboxUserId).field_0x0 + uVar2);
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-            (this_00,&<_Val_0>->m_xboxUserId);
-  *(user_presence_state *)(this_00 + 1) = <_Val_0>->m_userState;
+            (this_00,&_Val_0->m_xboxUserId);
+  *(user_presence_state *)(this_00 + 1) = _Val_0->m_userState;
   vector<xbox::services::presence::presence_device_record,std::allocator<xbox::services::presence::presence_device_record>_>
   ::
   vector<xbox::services::presence::presence_device_record,std::allocator<xbox::services::presence::presence_device_record>_>
             ((vector<xbox::services::presence::presence_device_record,std::allocator<xbox::services::presence::presence_device_record>_>
-              *)&this_00[1].field_0x8,&<_Val_0>->m_presenceDeviceRecords);
+              *)&this_00[1].field_0x8,&_Val_0->m_presenceDeviceRecords);
   ppVar4 = *(presence_record **)&this->field_0x8;
   ppVar3 = *(presence_record **)this;
   _Dest_00 = _Dest;
@@ -26979,10 +26979,10 @@ void __thiscall
 std::
 _Func_impl_no_alloc<<lambda_7eda79740e66302585bbd6a0f6f90d23>,void,xbox::services::real_time_activity::real_time_activity_subscription_error_event_args_const_&>
 ::_Do_call(_Func_impl_no_alloc<<lambda_7eda79740e66302585bbd6a0f6f90d23>,void,xbox::services::real_time_activity::real_time_activity_subscription_error_event_args_const_&>
-           *this,real_time_activity_subscription_error_event_args *<_Args_0>)
+           *this,real_time_activity_subscription_error_event_args *_Args_0)
 
 {
-  <lambda_7eda79740e66302585bbd6a0f6f90d23>::operator()(&this->_Callee,<_Args_0>);
+  <lambda_7eda79740e66302585bbd6a0f6f90d23>::operator()(&this->_Callee,_Args_0);
   return;
 }
 
@@ -27082,10 +27082,10 @@ void __thiscall
 std::
 _Func_impl_no_alloc<<lambda_c4f0b217ea9644be2722af52ade32f8c>,void,xbox::services::real_time_activity::real_time_activity_subscription_error_event_args_const_&>
 ::_Do_call(_Func_impl_no_alloc<<lambda_c4f0b217ea9644be2722af52ade32f8c>,void,xbox::services::real_time_activity::real_time_activity_subscription_error_event_args_const_&>
-           *this,real_time_activity_subscription_error_event_args *<_Args_0>)
+           *this,real_time_activity_subscription_error_event_args *_Args_0)
 
 {
-  <lambda_c4f0b217ea9644be2722af52ade32f8c>::operator()(&this->_Callee,<_Args_0>);
+  <lambda_c4f0b217ea9644be2722af52ade32f8c>::operator()(&this->_Callee,_Args_0);
   return;
 }
 
@@ -27158,7 +27158,7 @@ void __thiscall
 std::
 _Func_impl_no_alloc<<lambda_ccb9e33dea369aefcbcdedf6821fc148>,void,xbox::services::presence::title_presence_change_event_args_const_&>
 ::_Do_call(_Func_impl_no_alloc<<lambda_ccb9e33dea369aefcbcdedf6821fc148>,void,xbox::services::presence::title_presence_change_event_args_const_&>
-           *this,title_presence_change_event_args *<_Args_0>)
+           *this,title_presence_change_event_args *_Args_0)
 
 {
   longlong *plVar1;
@@ -27191,7 +27191,7 @@ _Func_impl_no_alloc<<lambda_ccb9e33dea369aefcbcdedf6821fc148>,void,xbox::service
   local_20 = (presence_service_impl *)0x0;
 LAB_1433e425d:
   if (local_20 != (presence_service_impl *)0x0) {
-    xbox::services::presence::presence_service_impl::title_presence_changed(local_20,<_Args_0>);
+    xbox::services::presence::presence_service_impl::title_presence_changed(local_20,_Args_0);
   }
   if (plStack_18 != (longlong *)0x0) {
     LOCK();
@@ -27221,7 +27221,7 @@ void __thiscall
 std::
 _Func_impl_no_alloc<<lambda_d046ee1902ab1c5586457e5c62a21e85>,void,xbox::services::presence::device_presence_change_event_args_const_&>
 ::_Do_call(_Func_impl_no_alloc<<lambda_d046ee1902ab1c5586457e5c62a21e85>,void,xbox::services::presence::device_presence_change_event_args_const_&>
-           *this,device_presence_change_event_args *<_Args_0>)
+           *this,device_presence_change_event_args *_Args_0)
 
 {
   longlong *plVar1;
@@ -27254,7 +27254,7 @@ _Func_impl_no_alloc<<lambda_d046ee1902ab1c5586457e5c62a21e85>,void,xbox::service
   local_20 = (presence_service_impl *)0x0;
 LAB_1433e435d:
   if (local_20 != (presence_service_impl *)0x0) {
-    xbox::services::presence::presence_service_impl::device_presence_changed(local_20,<_Args_0>);
+    xbox::services::presence::presence_service_impl::device_presence_changed(local_20,_Args_0);
   }
   if (plStack_18 != (longlong *)0x0) {
     LOCK();

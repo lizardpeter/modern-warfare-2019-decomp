@@ -18,7 +18,7 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 // global DCONST_DVARBOOL_bg_weapons_pedantic 14bb313d0 HighGlobal dvar_t * (8)
 
 void __cdecl
-BG_WeaponsSetup_Warn<char_const_(&)[61],char_const_*_&>(char (*<params_0>) [61],char **<params_1>)
+BG_WeaponsSetup_Warn<char_const_(&)[61],char_const_*_&>(char (*params_0) [61],char **params_1)
 
 {
   dvar_t *pdVar1;
@@ -33,9 +33,9 @@ BG_WeaponsSetup_Warn<char_const_(&)[61],char_const_*_&>(char (*<params_0>) [61],
   if ((pdVar1->current).enabled != false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons_setup.cpp",0x61,
-                       ASSERT_TYPE_ASSERT,"",*<params_0>);
+                       ASSERT_TYPE_ASSERT,"",*params_0);
   }
-  Com_PrintWarning(0x11,*<params_0>);
+  Com_PrintWarning(0x11,*params_0);
   return;
 }
 

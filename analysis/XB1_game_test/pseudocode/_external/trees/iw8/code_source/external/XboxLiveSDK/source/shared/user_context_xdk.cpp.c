@@ -1568,12 +1568,12 @@ Concurrency::details::_ScheduleFuncWithAutoInline
 void __thiscall
 Platform::Details::
 __abi_FunctorCapture<<lambda_9c99d0534574be7f22b4e2eea6b42f69>,void,Windows::Foundation::IAsyncOperation<Windows::Xbox::System::GetTokenAndSignatureResult_^>_^,enum_Windows::Foundation::AsyncStatus>
-::Invoke(void *this,IAsyncOperation<Windows::Xbox::System::GetTokenAndSignatureResult__> *<__args_0>
-        ,AsyncStatus <__args_1>)
+::Invoke(void *this,IAsyncOperation<Windows::Xbox::System::GetTokenAndSignatureResult__> *__args_0,
+        AsyncStatus __args_1)
 
 {
   <lambda_9c99d0534574be7f22b4e2eea6b42f69>::operator()
-            ((void *)((longlong)this + 8),<__args_0>,<__args_1>);
+            ((void *)((longlong)this + 8),__args_0,__args_1);
   return;
 }
 

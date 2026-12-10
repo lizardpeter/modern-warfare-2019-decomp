@@ -2314,7 +2314,7 @@ User ** __thiscall
 std::vector<Windows::Xbox::System::User_^,std::allocator<Windows::Xbox::System::User_^>_>::
 _Emplace_reallocate<Windows::Xbox::System::User___const_&>
           (vector<Windows::Xbox::System::User__,std::allocator<Windows::Xbox::System::User__>_>
-           *this,User **_Whereptr,User **<_Val_0>)
+           *this,User **_Whereptr,User **_Val_0)
 
 {
   ulonglong uVar1;
@@ -2346,7 +2346,7 @@ _Emplace_reallocate<Windows::Xbox::System::User___const_&>
   }
   _Dest = allocator<Windows::Xbox::System::User_^>::allocate
                     ((allocator<Windows::Xbox::System::User__> *)this,_Count);
-  pUVar3 = *<_Val_0>;
+  pUVar3 = *_Val_0;
   if (pUVar3 != (User *)0x0) {
     (**(code **)(*(longlong *)pUVar3 + 8))(pUVar3);
   }

@@ -3647,7 +3647,7 @@ web::uri::decode(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<w
   int iVar4;
   int iVar5;
   basic_string<char,std::char_traits<char>,std::allocator<char>_> *pbVar6;
-  char <_Args_0>;
+  char _Args_0;
   basic_string<wchar_t,struct_std::char_traits<wchar_t>,class_std::allocator<wchar_t>_> *pbVar7;
   void *ptr;
   ulong64 size;
@@ -3734,7 +3734,7 @@ web::uri::decode(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<w
       }
       iVar5 = hex_char_digit_to_decimal_char((uint)*(ushort *)pbVar8);
       uVar3 = bStack_78._16_8_;
-      <_Args_0> = (char)iVar5 + (char)(iVar4 << 4);
+      _Args_0 = (char)iVar5 + (char)(iVar4 << 4);
       if ((ulonglong)bStack_78._16_8_ < (ulonglong)bStack_78._24_8_) {
         pbVar6 = &bStack_78;
         if (0xf < (ulonglong)bStack_78._24_8_) {
@@ -3743,7 +3743,7 @@ web::uri::decode(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<w
         }
         pcVar1 = &pbVar6->field_0x0 + bStack_78._16_8_;
         bStack_78._16_8_ = bStack_78._16_8_ + 1;
-        *pcVar1 = <_Args_0>;
+        *pcVar1 = _Args_0;
         (&pbVar6->field_0x1)[uVar3] = 0;
         pbVar9 = pbVar9 + 6;
       }
@@ -3751,11 +3751,11 @@ web::uri::decode(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<w
 LAB_143a20c0c:
         std::basic_string<char,std::char_traits<char>,std::allocator<char>_>::
         _Reallocate_grow_by<<lambda_319d5e083f45f90dcdce5dce53cbb275>,char>
-                  (&bStack_78,1,(<lambda_319d5e083f45f90dcdce5dce53cbb275>)0x0,<_Args_0>);
+                  (&bStack_78,1,(<lambda_319d5e083f45f90dcdce5dce53cbb275>)0x0,_Args_0);
         pbVar9 = pbVar8 + 2;
       }
     }
-    <_Args_0> = (char)*(ushort *)pbVar9;
+    _Args_0 = (char)*(ushort *)pbVar9;
     pbVar8 = pbVar9;
     if ((ulonglong)bStack_78._24_8_ <= (ulonglong)bStack_78._16_8_) goto LAB_143a20c0c;
     pbVar6 = &bStack_78;
@@ -3765,7 +3765,7 @@ LAB_143a20c0c:
     }
     pcVar1 = &pbVar6->field_0x0 + bStack_78._16_8_;
     bStack_78._16_8_ = bStack_78._16_8_ + 1;
-    *pcVar1 = <_Args_0>;
+    *pcVar1 = _Args_0;
     (&pbVar6->field_0x1)[uVar3] = 0;
     pbVar9 = pbVar9 + 2;
   } while( true );

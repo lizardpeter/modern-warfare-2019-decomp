@@ -2174,11 +2174,11 @@ Platform::Details::
 __abi_FunctorCapture<<lambda_4566892f595a03151501b28079b00ae0>,void,Windows::Foundation::IAsyncOperation<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Social::XboxUserProfile_^>_^>_^,enum_Windows::Foundation::AsyncStatus>
 ::Invoke(void *this,
         IAsyncOperation<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Social::XboxUserProfile__>__>
-        *<__args_0>,AsyncStatus <__args_1>)
+        *__args_0,AsyncStatus __args_1)
 
 {
   <lambda_4566892f595a03151501b28079b00ae0>::operator()
-            ((void *)((longlong)this + 8),<__args_0>,<__args_1>);
+            ((void *)((longlong)this + 8),__args_0,__args_1);
   return;
 }
 

@@ -1241,7 +1241,7 @@ std::
 vector<xbox::services::achievements::achievement,std::allocator<xbox::services::achievements::achievement>_>
 ::_Emplace_reallocate<xbox::services::achievements::achievement_const_&>
           (vector<xbox::services::achievements::achievement,std::allocator<xbox::services::achievements::achievement>_>
-           *this,achievement *_Whereptr,achievement *<_Val_0>)
+           *this,achievement *_Whereptr,achievement *_Val_0)
 
 {
   ulonglong uVar1;
@@ -1278,7 +1278,7 @@ vector<xbox::services::achievements::achievement,std::allocator<xbox::services::
   paVar2 = allocator<xbox::services::achievements::achievement>::allocate
                      ((allocator<xbox::services::achievements::achievement> *)this,_Count);
   lVar3 = lVar8 * 0x198;
-  xbox::services::achievements::achievement::achievement(paVar2 + lVar8,<_Val_0>);
+  xbox::services::achievements::achievement::achievement(paVar2 + lVar8,_Val_0);
   paVar6 = *(achievement **)&this->field_0x8;
   if (_Whereptr == paVar6) {
     paVar7 = *(achievement **)this;

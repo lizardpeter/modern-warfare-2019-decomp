@@ -4173,7 +4173,7 @@ _Buynode<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allo
                  *_Next,
           _List_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>,void_*>
           *_Prev,pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>
-                 *<_Val_0>)
+                 *_Val_0)
 
 {
   _List_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>,void_*>
@@ -4184,10 +4184,10 @@ _Buynode<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allo
                         *)this,_Next,_Prev);
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-            (&(p_Var1->_Myval).first,&<_Val_0>->first);
+            (&(p_Var1->_Myval).first,&_Val_0->first);
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-            (&(p_Var1->_Myval).second,&<_Val_0>->second);
+            (&(p_Var1->_Myval).second,&_Val_0->second);
   return p_Var1;
 }
 
@@ -4205,7 +4205,7 @@ _Buynode<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allo
                  *_Next,
           _List_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::multiplayer::multiplayer_role_info>,void_*>
           *_Prev,pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::multiplayer::multiplayer_role_info>
-                 *<_Val_0>)
+                 *_Val_0)
 
 {
   _List_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::multiplayer::multiplayer_role_info>,void_*>
@@ -4216,14 +4216,14 @@ _Buynode<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allo
                         *)this,_Next,_Prev);
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-            (&(p_Var1->_Myval).first,&<_Val_0>->first);
+            (&(p_Var1->_Myval).first,&_Val_0->first);
   vector<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::allocator<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>
   ::
   vector<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::allocator<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>
-            (&(p_Var1->_Myval).second.m_memberXuids,&(<_Val_0>->second).m_memberXuids);
-  (p_Var1->_Myval).second.m_maxMembersCount = (<_Val_0>->second).m_maxMembersCount;
-  (p_Var1->_Myval).second.m_membersCount = (<_Val_0>->second).m_membersCount;
-  (p_Var1->_Myval).second.m_targetCount = (<_Val_0>->second).m_targetCount;
+            (&(p_Var1->_Myval).second.m_memberXuids,&(_Val_0->second).m_memberXuids);
+  (p_Var1->_Myval).second.m_maxMembersCount = (_Val_0->second).m_maxMembersCount;
+  (p_Var1->_Myval).second.m_membersCount = (_Val_0->second).m_membersCount;
+  (p_Var1->_Myval).second.m_targetCount = (_Val_0->second).m_targetCount;
   return p_Var1;
 }
 
@@ -4241,7 +4241,7 @@ _Buynode<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allo
                  *_Next,
           _List_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::multiplayer::multiplayer_role_type>,void_*>
           *_Prev,pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::multiplayer::multiplayer_role_type>
-                 *<_Val_0>)
+                 *_Val_0)
 
 {
   unordered_map<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,xbox::services::multiplayer::multiplayer_role_info,std::hash<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>,std::equal_to<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>,std::allocator<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::multiplayer::multiplayer_role_info>_>_>
@@ -4259,14 +4259,14 @@ _Buynode<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allo
                         *)this,_Next,_Prev);
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-            (&(p_Var1->_Myval).first,&<_Val_0>->first);
-  (p_Var1->_Myval).second.m_ownerManaged = (<_Val_0>->second).m_ownerManaged;
+            (&(p_Var1->_Myval).first,&_Val_0->first);
+  (p_Var1->_Myval).second.m_ownerManaged = (_Val_0->second).m_ownerManaged;
   vector<enum_xbox::services::multiplayer::mutable_role_setting,std::allocator<enum_xbox::services::multiplayer::mutable_role_setting>_>
   ::
   vector<enum_xbox::services::multiplayer::mutable_role_setting,std::allocator<enum_xbox::services::multiplayer::mutable_role_setting>_>
-            (&(p_Var1->_Myval).second.m_mutableRoleSettings,
-             &(<_Val_0>->second).m_mutableRoleSettings);
-  _Right = &(<_Val_0>->second).m_roles;
+            (&(p_Var1->_Myval).second.m_mutableRoleSettings,&(_Val_0->second).m_mutableRoleSettings)
+  ;
+  _Right = &(_Val_0->second).m_roles;
   this_01 = &(p_Var1->_Myval).second.m_roles;
   *(undefined4 *)&this_01->field_0x0 = *(undefined4 *)&_Right->field_0x0;
   this_00 = &(p_Var1->_Myval).second.m_roles.field_0x8;
@@ -4305,7 +4305,7 @@ _Buynode<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allo
                  *_Next,
           _List_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::multiplayer::multiplayer_session_reference>,void_*>
           *_Prev,pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::multiplayer::multiplayer_session_reference>
-                 *<_Val_0>)
+                 *_Val_0)
 
 {
   _List_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::multiplayer::multiplayer_session_reference>,void_*>
@@ -4318,7 +4318,7 @@ _Buynode<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allo
   ::
   construct<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::multiplayer::multiplayer_session_reference>,std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::multiplayer::multiplayer_session_reference>_const_&>
             ((allocator<std::_List_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::multiplayer::multiplayer_session_reference>,void_*>_>
-              *)this,&p_Var1->_Myval,<_Val_0>);
+              *)this,&p_Var1->_Myval,_Val_0);
   return p_Var1;
 }
 
@@ -4336,7 +4336,7 @@ _Buynode<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allo
                  *_Next,
           _List_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::tournaments::tournament_team_result>,void_*>
           *_Prev,pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::tournaments::tournament_team_result>
-                 *<_Val_0>)
+                 *_Val_0)
 
 {
   ulong64 uVar1;
@@ -4349,10 +4349,10 @@ _Buynode<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allo
                         *)this,_Next,_Prev);
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-            (&(p_Var3->_Myval).first,&<_Val_0>->first);
-  uVar2 = *(undefined4 *)&(<_Val_0>->second).field_0x4;
-  uVar1 = (<_Val_0>->second).m_ranking;
-  (p_Var3->_Myval).second.m_state = (<_Val_0>->second).m_state;
+            (&(p_Var3->_Myval).first,&_Val_0->first);
+  uVar2 = *(undefined4 *)&(_Val_0->second).field_0x4;
+  uVar1 = (_Val_0->second).m_ranking;
+  (p_Var3->_Myval).second.m_state = (_Val_0->second).m_state;
   *(undefined4 *)&(p_Var3->_Myval).second.field_0x4 = uVar2;
   (p_Var3->_Myval).second.m_ranking = uVar1;
   return p_Var3;
@@ -4371,9 +4371,9 @@ _Buynode<std::piecewise_construct_t_const_&,std::tuple<std::basic_string<wchar_t
            *this,_List_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::multiplayer::multiplayer_session_reference>,void_*>
                  *_Next,
           _List_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::multiplayer::multiplayer_session_reference>,void_*>
-          *_Prev,piecewise_construct_t *<_Val_0>,
+          *_Prev,piecewise_construct_t *_Val_0,
           tuple<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_&>
-          *<_Val_1>,tuple<> *<_Val_2>)
+          *_Val_1,tuple<> *_Val_2)
 
 {
   _List_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::multiplayer::multiplayer_session_reference>,void_*>
@@ -4384,7 +4384,7 @@ _Buynode<std::piecewise_construct_t_const_&,std::tuple<std::basic_string<wchar_t
                         *)this,_Next,_Prev);
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-            (&(p_Var1->_Myval).first,(<_Val_1>->_Myfirst)._Val);
+            (&(p_Var1->_Myval).first,(_Val_1->_Myfirst)._Val);
   xbox::services::multiplayer::multiplayer_session_reference::multiplayer_session_reference
             (&(p_Var1->_Myval).second);
   return p_Var1;
@@ -5355,22 +5355,21 @@ construct<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::all
            *__formal,
           pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::multiplayer::multiplayer_session_reference>
           *_Ptr,pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::multiplayer::multiplayer_session_reference>
-                *<_Args_0>)
+                *_Args_0)
 
 {
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-            (&_Ptr->first,&<_Args_0>->first);
+            (&_Ptr->first,&_Args_0->first);
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-            (&(_Ptr->second).m_serviceConfigurationId,&(<_Args_0>->second).m_serviceConfigurationId)
-  ;
+            (&(_Ptr->second).m_serviceConfigurationId,&(_Args_0->second).m_serviceConfigurationId);
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-            (&(_Ptr->second).m_sessionTemplateName,&(<_Args_0>->second).m_sessionTemplateName);
+            (&(_Ptr->second).m_sessionTemplateName,&(_Args_0->second).m_sessionTemplateName);
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-            (&(_Ptr->second).m_sessionName,&(<_Args_0>->second).m_sessionName);
+            (&(_Ptr->second).m_sessionName,&(_Args_0->second).m_sessionName);
   return;
 }
 

@@ -196,7 +196,7 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_RBT_Fidelity_FX_Sharpening__(v
 
 uint __cdecl
 cRBT_Fidelity_FX_Sharpening<R_TG_Handle,R_TG_Handle>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1)
 
 {
   uint uVar1;
@@ -207,14 +207,14 @@ cRBT_Fidelity_FX_Sharpening<R_TG_Handle,R_TG_Handle>
   local_18 = __security_cookie ^ (ulonglong)auStackY_168;
   memset(&local_138,0,0x118);
   local_138.handleArgCount = local_138.handleArgCount + 1;
-  local_138.handleArgs[0] = &<args_0>->index;
+  local_138.handleArgs[0] = &args_0->index;
   if (0x1d < local_138.handleArgCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.h",0x7a,
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_138.handleArgs[local_138.handleArgCount] = &<args_1>->index;
+  local_138.handleArgs[local_138.handleArgCount] = &args_1->index;
   local_138.handleArgCount = local_138.handleArgCount + 1;
   uVar1 = R_TG_AddTask(context,g_R_TG_Def_RBT_Fidelity_FX_Sharpening.m_index,&local_138);
   return uVar1;
@@ -683,8 +683,8 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_RBT_VRS_CreateResources__(void
 
 uint __cdecl
 cRBT_VRS_CreateResources<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>,R_TG_Handle *<args_2>,
-          R_TG_Handle *<args_3>,R_TG_Handle *<args_4>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1,R_TG_Handle *args_2,
+          R_TG_Handle *args_3,R_TG_Handle *args_4)
 
 {
   uint uVar1;
@@ -695,14 +695,14 @@ cRBT_VRS_CreateResources<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Ha
   local_38 = __security_cookie ^ (ulonglong)auStackY_188;
   memset(&local_158,0,0x118);
   local_158.handleArgCount = local_158.handleArgCount + 1;
-  local_158.handleArgs[0] = &<args_0>->index;
+  local_158.handleArgs[0] = &args_0->index;
   if (0x1d < local_158.handleArgCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.h",0x7a,
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[local_158.handleArgCount] = &<args_1>->index;
+  local_158.handleArgs[local_158.handleArgCount] = &args_1->index;
   local_158.handleArgCount = local_158.handleArgCount + 1;
   if (0x1d < local_158.handleArgCount) {
                     /* WARNING: Subroutine does not return */
@@ -710,7 +710,7 @@ cRBT_VRS_CreateResources<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Ha
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[local_158.handleArgCount] = &<args_2>->index;
+  local_158.handleArgs[local_158.handleArgCount] = &args_2->index;
   uVar1 = local_158.handleArgCount + 1;
   if (0x1d < uVar1) {
     local_158.handleArgCount = uVar1;
@@ -719,7 +719,7 @@ cRBT_VRS_CreateResources<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Ha
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[uVar1] = &<args_3>->index;
+  local_158.handleArgs[uVar1] = &args_3->index;
   uVar1 = local_158.handleArgCount + 2;
   if (0x1d < uVar1) {
     local_158.handleArgCount = uVar1;
@@ -728,7 +728,7 @@ cRBT_VRS_CreateResources<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Ha
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[uVar1] = &<args_4>->index;
+  local_158.handleArgs[uVar1] = &args_4->index;
   local_158.handleArgCount = local_158.handleArgCount + 3;
   uVar1 = R_TG_AddTask(context,g_R_TG_Def_RBT_VRS_CreateResources.m_index,&local_158);
   return uVar1;
@@ -1905,7 +1905,7 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_Util_CreateSSSColor__(void)
 
 uint __cdecl
 cUtil_CreateSSSColor<R_TG_Handle,unsigned_int>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,uint *<args_1>)
+          (R_TG_Script *context,R_TG_Handle *args_0,uint *args_1)
 
 {
   uint uVar1;
@@ -1916,14 +1916,14 @@ cUtil_CreateSSSColor<R_TG_Handle,unsigned_int>
   local_18 = __security_cookie ^ (ulonglong)auStackY_168;
   memset(&local_138,0,0x118);
   local_138.handleArgCount = local_138.handleArgCount + 1;
-  local_138.handleArgs[0] = &<args_0>->index;
+  local_138.handleArgs[0] = &args_0->index;
   if (0x1d < local_138.handleArgCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.h",0x83,
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_138.paramArgs[local_138.paramArgCount] = *<args_1>;
+  local_138.paramArgs[local_138.paramArgCount] = *args_1;
   local_138.paramArgCount = local_138.paramArgCount + 1;
   uVar1 = R_TG_AddTask(context,g_R_TG_Def_Util_CreateSSSColor.m_index,&local_138);
   return uVar1;
@@ -2804,7 +2804,7 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_RBT_Resolve_StencilMaskCreateC
 
 uint __cdecl
 cRBT_EffectLighting_CreateTextures<R_TG_Handle,R_TG_Handle>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1)
 
 {
   uint uVar1;
@@ -2815,14 +2815,14 @@ cRBT_EffectLighting_CreateTextures<R_TG_Handle,R_TG_Handle>
   local_18 = __security_cookie ^ (ulonglong)auStackY_168;
   memset(&local_138,0,0x118);
   local_138.handleArgCount = local_138.handleArgCount + 1;
-  local_138.handleArgs[0] = &<args_0>->index;
+  local_138.handleArgs[0] = &args_0->index;
   if (0x1d < local_138.handleArgCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.h",0x7a,
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_138.handleArgs[local_138.handleArgCount] = &<args_1>->index;
+  local_138.handleArgs[local_138.handleArgCount] = &args_1->index;
   local_138.handleArgCount = local_138.handleArgCount + 1;
   uVar1 = R_TG_AddTask(context,g_R_TG_Def_RBT_EffectLighting_CreateTextures.m_index,&local_138);
   return uVar1;
@@ -2849,7 +2849,7 @@ cRBT_EffectLighting_CreateTextures<R_TG_Handle,R_TG_Handle>
 /* WARNING: Enum "D3D12_RESOURCE_STATES": Some values do not have unique names */
 
 uint __cdecl
-cRBT_Resolve_StencilMaskCreateClear<R_TG_Handle>(R_TG_Script *context,R_TG_Handle *<args_0>)
+cRBT_Resolve_StencilMaskCreateClear<R_TG_Handle>(R_TG_Script *context,R_TG_Handle *args_0)
 
 {
   uint uVar1;
@@ -2860,7 +2860,7 @@ cRBT_Resolve_StencilMaskCreateClear<R_TG_Handle>(R_TG_Script *context,R_TG_Handl
   local_18 = __security_cookie ^ (ulonglong)auStack_158;
   memset(&local_138,0,0x118);
   local_138.handleArgCount = local_138.handleArgCount + 1;
-  local_138.handleArgs[0] = &<args_0>->index;
+  local_138.handleArgs[0] = &args_0->index;
   uVar1 = R_TG_AddTask(context,g_R_TG_Def_RBT_Resolve_StencilMaskCreateClear.m_index,&local_138);
   return uVar1;
 }
@@ -3348,7 +3348,7 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_RBT_MayhemSelfVis_UpdateAnimBu
 /* WARNING: Enum "D3D12_RESOURCE_STATES": Some values do not have unique names */
 
 uint __cdecl
-cRBT_MayhemSelfVis_UpdateAnimBuffer<R_TG_Handle>(R_TG_Script *context,R_TG_Handle *<args_0>)
+cRBT_MayhemSelfVis_UpdateAnimBuffer<R_TG_Handle>(R_TG_Script *context,R_TG_Handle *args_0)
 
 {
   uint uVar1;
@@ -3359,7 +3359,7 @@ cRBT_MayhemSelfVis_UpdateAnimBuffer<R_TG_Handle>(R_TG_Script *context,R_TG_Handl
   local_18 = __security_cookie ^ (ulonglong)auStack_158;
   memset(&local_138,0,0x118);
   local_138.handleArgCount = local_138.handleArgCount + 1;
-  local_138.handleArgs[0] = &<args_0>->index;
+  local_138.handleArgs[0] = &args_0->index;
   uVar1 = R_TG_AddTask(context,g_R_TG_Def_RBT_MayhemSelfVis_UpdateAnimBuffer.m_index,&local_138);
   return uVar1;
 }
@@ -3581,7 +3581,7 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_RBT_Perceptual_Upsample__(void
 /* WARNING: Enum "D3D12_RESOURCE_STATES": Some values do not have unique names */
 
 uint __cdecl
-cRBT_EffectLighting_CreateFogTextures<R_TG_Handle>(R_TG_Script *context,R_TG_Handle *<args_0>)
+cRBT_EffectLighting_CreateFogTextures<R_TG_Handle>(R_TG_Script *context,R_TG_Handle *args_0)
 
 {
   uint uVar1;
@@ -3592,7 +3592,7 @@ cRBT_EffectLighting_CreateFogTextures<R_TG_Handle>(R_TG_Script *context,R_TG_Han
   local_18 = __security_cookie ^ (ulonglong)auStack_158;
   memset(&local_138,0,0x118);
   local_138.handleArgCount = local_138.handleArgCount + 1;
-  local_138.handleArgs[0] = &<args_0>->index;
+  local_138.handleArgs[0] = &args_0->index;
   uVar1 = R_TG_AddTask(context,g_R_TG_Def_RBT_EffectLighting_CreateFogTextures.m_index,&local_138);
   return uVar1;
 }
@@ -3619,7 +3619,7 @@ cRBT_EffectLighting_CreateFogTextures<R_TG_Handle>(R_TG_Script *context,R_TG_Han
 
 uint __cdecl
 cRBT_FL_TileCreateClear<R_TG_Handle,unsigned_int>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,uint *<args_1>)
+          (R_TG_Script *context,R_TG_Handle *args_0,uint *args_1)
 
 {
   uint uVar1;
@@ -3630,14 +3630,14 @@ cRBT_FL_TileCreateClear<R_TG_Handle,unsigned_int>
   local_18 = __security_cookie ^ (ulonglong)auStackY_168;
   memset(&local_138,0,0x118);
   local_138.handleArgCount = local_138.handleArgCount + 1;
-  local_138.handleArgs[0] = &<args_0>->index;
+  local_138.handleArgs[0] = &args_0->index;
   if (0x1d < local_138.handleArgCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.h",0x83,
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_138.paramArgs[local_138.paramArgCount] = *<args_1>;
+  local_138.paramArgs[local_138.paramArgCount] = *args_1;
   local_138.paramArgCount = local_138.paramArgCount + 1;
   uVar1 = R_TG_AddTask(context,g_R_TG_Def_RBT_FL_TileCreateClear.m_index,&local_138);
   return uVar1;
@@ -3665,7 +3665,7 @@ cRBT_FL_TileCreateClear<R_TG_Handle,unsigned_int>
 
 uint __cdecl
 cRBT_MDAO_ComputeTileBoundingBoxes<R_TG_Handle,R_TG_Handle>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1)
 
 {
   uint uVar1;
@@ -3676,14 +3676,14 @@ cRBT_MDAO_ComputeTileBoundingBoxes<R_TG_Handle,R_TG_Handle>
   local_18 = __security_cookie ^ (ulonglong)auStackY_168;
   memset(&local_138,0,0x118);
   local_138.handleArgCount = local_138.handleArgCount + 1;
-  local_138.handleArgs[0] = &<args_0>->index;
+  local_138.handleArgs[0] = &args_0->index;
   if (0x1d < local_138.handleArgCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.h",0x7a,
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_138.handleArgs[local_138.handleArgCount] = &<args_1>->index;
+  local_138.handleArgs[local_138.handleArgCount] = &args_1->index;
   local_138.handleArgCount = local_138.handleArgCount + 1;
   uVar1 = R_TG_AddTask(context,g_R_TG_Def_RBT_MDAO_ComputeTileBoundingBoxes.m_index,&local_138);
   return uVar1;
@@ -3807,7 +3807,7 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_RBT_VOL_WriteClusterBuffer__(v
 
 uint __cdecl
 cRBT_RP_ProcessView<R_TG_Handle,unsigned_int,R_TG_Handle>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,uint *<args_1>,R_TG_Handle *<args_2>)
+          (R_TG_Script *context,R_TG_Handle *args_0,uint *args_1,R_TG_Handle *args_2)
 
 {
   uint uVar1;
@@ -3818,14 +3818,14 @@ cRBT_RP_ProcessView<R_TG_Handle,unsigned_int,R_TG_Handle>
   local_28 = __security_cookie ^ (ulonglong)auStackY_178;
   memset(&local_148,0,0x118);
   local_148.handleArgCount = local_148.handleArgCount + 1;
-  local_148.handleArgs[0] = &<args_0>->index;
+  local_148.handleArgs[0] = &args_0->index;
   if (0x1d < local_148.handleArgCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.h",0x83,
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_148.paramArgs[local_148.paramArgCount] = *<args_1>;
+  local_148.paramArgs[local_148.paramArgCount] = *args_1;
   local_148.paramArgCount = local_148.paramArgCount + 1;
   if (0x1d < local_148.handleArgCount) {
                     /* WARNING: Subroutine does not return */
@@ -3833,7 +3833,7 @@ cRBT_RP_ProcessView<R_TG_Handle,unsigned_int,R_TG_Handle>
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_148.handleArgs[local_148.handleArgCount] = &<args_2>->index;
+  local_148.handleArgs[local_148.handleArgCount] = &args_2->index;
   local_148.handleArgCount = local_148.handleArgCount + 1;
   uVar1 = R_TG_AddTask(context,g_R_TG_Def_RBT_RP_ProcessView.m_index,&local_148);
   return uVar1;
@@ -3861,8 +3861,8 @@ cRBT_RP_ProcessView<R_TG_Handle,unsigned_int,R_TG_Handle>
 
 uint __cdecl
 cRBT_VOL_WriteClusterBuffer<R_TG_Handle,R_TG_Handle,unsigned_int,unsigned_int,R_TG_Handle>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>,uint *<args_2>,
-          uint *<args_3>,R_TG_Handle *<args_4>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1,uint *args_2,uint *args_3,
+          R_TG_Handle *args_4)
 
 {
   uint uVar1;
@@ -3873,8 +3873,8 @@ cRBT_VOL_WriteClusterBuffer<R_TG_Handle,R_TG_Handle,unsigned_int,unsigned_int,R_
   local_18 = __security_cookie ^ (ulonglong)auStackY_178;
   memset(&local_138,0,0x118);
   uVar1 = R_TG_AddTask<R_TG_Handle,unsigned_int,unsigned_int,R_TG_Handle>
-                    (context,g_R_TG_Def_RBT_VOL_WriteClusterBuffer.m_index,&local_138,<args_0>,
-                     <args_1>,<args_2>,<args_3>,<args_4>);
+                    (context,g_R_TG_Def_RBT_VOL_WriteClusterBuffer.m_index,&local_138,args_0,args_1,
+                     args_2,args_3,args_4);
   return uVar1;
 }
 
@@ -5251,7 +5251,7 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_RBT_MBlur_VelocityTileDownsamp
 
 uint __cdecl
 cRBT_MBlur_VelocityTileDownsampleHorizontal<unsigned_int,R_TG_Handle,R_TG_Handle>
-          (R_TG_Script *context,uint *<args_0>,R_TG_Handle *<args_1>,R_TG_Handle *<args_2>)
+          (R_TG_Script *context,uint *args_0,R_TG_Handle *args_1,R_TG_Handle *args_2)
 
 {
   uint uVar1;
@@ -5261,7 +5261,7 @@ cRBT_MBlur_VelocityTileDownsampleHorizontal<unsigned_int,R_TG_Handle,R_TG_Handle
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_178;
   memset(&local_148,0,0x118);
-  local_148.paramArgs[0] = *<args_0>;
+  local_148.paramArgs[0] = *args_0;
   local_148.paramArgCount = local_148.paramArgCount + 1;
   if (0x1d < local_148.handleArgCount) {
                     /* WARNING: Subroutine does not return */
@@ -5269,7 +5269,7 @@ cRBT_MBlur_VelocityTileDownsampleHorizontal<unsigned_int,R_TG_Handle,R_TG_Handle
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_148.handleArgs[local_148.handleArgCount] = &<args_1>->index;
+  local_148.handleArgs[local_148.handleArgCount] = &args_1->index;
   local_148.handleArgCount = local_148.handleArgCount + 1;
   if (0x1d < local_148.handleArgCount) {
                     /* WARNING: Subroutine does not return */
@@ -5277,7 +5277,7 @@ cRBT_MBlur_VelocityTileDownsampleHorizontal<unsigned_int,R_TG_Handle,R_TG_Handle
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_148.handleArgs[local_148.handleArgCount] = &<args_2>->index;
+  local_148.handleArgs[local_148.handleArgCount] = &args_2->index;
   local_148.handleArgCount = local_148.handleArgCount + 1;
   uVar1 = R_TG_AddTask(context,g_R_TG_Def_RBT_MBlur_VelocityTileDownsampleHorizontal.m_index,
                        &local_148);
@@ -5355,7 +5355,7 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_RBT_DOF_DownsampleTile_Horizon
 
 uint __cdecl
 cRBT_DOF_DownsampleTile_Horizontal<R_TG_Handle,R_TG_Handle,R_TG_Handle>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>,R_TG_Handle *<args_2>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1,R_TG_Handle *args_2)
 
 {
   uint uVar1;
@@ -5366,14 +5366,14 @@ cRBT_DOF_DownsampleTile_Horizontal<R_TG_Handle,R_TG_Handle,R_TG_Handle>
   local_28 = __security_cookie ^ (ulonglong)auStackY_178;
   memset(&local_148,0,0x118);
   local_148.handleArgCount = local_148.handleArgCount + 1;
-  local_148.handleArgs[0] = &<args_0>->index;
+  local_148.handleArgs[0] = &args_0->index;
   if (0x1d < local_148.handleArgCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.h",0x7a,
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_148.handleArgs[local_148.handleArgCount] = &<args_1>->index;
+  local_148.handleArgs[local_148.handleArgCount] = &args_1->index;
   local_148.handleArgCount = local_148.handleArgCount + 1;
   if (0x1d < local_148.handleArgCount) {
                     /* WARNING: Subroutine does not return */
@@ -5381,7 +5381,7 @@ cRBT_DOF_DownsampleTile_Horizontal<R_TG_Handle,R_TG_Handle,R_TG_Handle>
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_148.handleArgs[local_148.handleArgCount] = &<args_2>->index;
+  local_148.handleArgs[local_148.handleArgCount] = &args_2->index;
   local_148.handleArgCount = local_148.handleArgCount + 1;
   uVar1 = R_TG_AddTask(context,g_R_TG_Def_RBT_DOF_DownsampleTile_Horizontal.m_index,&local_148);
   return uVar1;
@@ -6174,7 +6174,7 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_Util_SunShadow_CreateCascade__
 
 uint __cdecl
 cUtil_SunShadow_CreateCascade<R_TG_Handle,unsigned_int,unsigned_int>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,uint *<args_1>,uint *<args_2>)
+          (R_TG_Script *context,R_TG_Handle *args_0,uint *args_1,uint *args_2)
 
 {
   uint uVar1;
@@ -6185,14 +6185,14 @@ cUtil_SunShadow_CreateCascade<R_TG_Handle,unsigned_int,unsigned_int>
   local_28 = __security_cookie ^ (ulonglong)auStackY_178;
   memset(&local_148,0,0x118);
   local_148.handleArgCount = local_148.handleArgCount + 1;
-  local_148.handleArgs[0] = &<args_0>->index;
+  local_148.handleArgs[0] = &args_0->index;
   if (0x1d < local_148.handleArgCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.h",0x83,
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_148.paramArgs[local_148.paramArgCount] = *<args_1>;
+  local_148.paramArgs[local_148.paramArgCount] = *args_1;
   local_148.paramArgCount = local_148.paramArgCount + 1;
   if (0x1d < local_148.handleArgCount) {
                     /* WARNING: Subroutine does not return */
@@ -6200,7 +6200,7 @@ cUtil_SunShadow_CreateCascade<R_TG_Handle,unsigned_int,unsigned_int>
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_148.paramArgs[local_148.paramArgCount] = *<args_2>;
+  local_148.paramArgs[local_148.paramArgCount] = *args_2;
   local_148.paramArgCount = local_148.paramArgCount + 1;
   uVar1 = R_TG_AddTask(context,g_R_TG_Def_Util_SunShadow_CreateCascade.m_index,&local_148);
   return uVar1;
@@ -6642,7 +6642,7 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_Util_SunShadow_CreateCascade_N
 
 uint __cdecl
 cRBT_FL_ClusterCreateClear<R_TG_Handle,unsigned_int>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,uint *<args_1>)
+          (R_TG_Script *context,R_TG_Handle *args_0,uint *args_1)
 
 {
   uint uVar1;
@@ -6653,14 +6653,14 @@ cRBT_FL_ClusterCreateClear<R_TG_Handle,unsigned_int>
   local_18 = __security_cookie ^ (ulonglong)auStackY_168;
   memset(&local_138,0,0x118);
   local_138.handleArgCount = local_138.handleArgCount + 1;
-  local_138.handleArgs[0] = &<args_0>->index;
+  local_138.handleArgs[0] = &args_0->index;
   if (0x1d < local_138.handleArgCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.h",0x83,
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_138.paramArgs[local_138.paramArgCount] = *<args_1>;
+  local_138.paramArgs[local_138.paramArgCount] = *args_1;
   local_138.paramArgCount = local_138.paramArgCount + 1;
   uVar1 = R_TG_AddTask(context,g_R_TG_Def_RBT_FL_ClusterCreateClear.m_index,&local_138);
   return uVar1;
@@ -6688,8 +6688,8 @@ cRBT_FL_ClusterCreateClear<R_TG_Handle,unsigned_int>
 
 uint __cdecl
 cRBT_SSAO_GenerateAO<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>,R_TG_Handle *<args_2>,
-          R_TG_Handle *<args_3>,R_TG_Handle *<args_4>,R_TG_Handle *<args_5>,R_TG_Handle *<args_6>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1,R_TG_Handle *args_2,
+          R_TG_Handle *args_3,R_TG_Handle *args_4,R_TG_Handle *args_5,R_TG_Handle *args_6)
 
 {
   uint uVar1;
@@ -6700,8 +6700,8 @@ cRBT_SSAO_GenerateAO<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle
   local_18 = __security_cookie ^ (ulonglong)auStackY_188;
   memset(&local_138,0,0x118);
   uVar1 = R_TG_AddTask<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
-                    (context,g_R_TG_Def_RBT_SSAO_GenerateAO.m_index,&local_138,<args_0>,<args_1>,
-                     <args_2>,<args_3>,<args_4>,<args_5>,<args_6>);
+                    (context,g_R_TG_Def_RBT_SSAO_GenerateAO.m_index,&local_138,args_0,args_1,args_2,
+                     args_3,args_4,args_5,args_6);
   return uVar1;
 }
 
@@ -6727,7 +6727,7 @@ cRBT_SSAO_GenerateAO<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle
 
 uint __cdecl
 cUtil_SunShadow_CreateCascade_NoHtile<R_TG_Handle,unsigned_int,unsigned_int>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,uint *<args_1>,uint *<args_2>)
+          (R_TG_Script *context,R_TG_Handle *args_0,uint *args_1,uint *args_2)
 
 {
   uint uVar1;
@@ -6738,14 +6738,14 @@ cUtil_SunShadow_CreateCascade_NoHtile<R_TG_Handle,unsigned_int,unsigned_int>
   local_28 = __security_cookie ^ (ulonglong)auStackY_178;
   memset(&local_148,0,0x118);
   local_148.handleArgCount = local_148.handleArgCount + 1;
-  local_148.handleArgs[0] = &<args_0>->index;
+  local_148.handleArgs[0] = &args_0->index;
   if (0x1d < local_148.handleArgCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.h",0x83,
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_148.paramArgs[local_148.paramArgCount] = *<args_1>;
+  local_148.paramArgs[local_148.paramArgCount] = *args_1;
   local_148.paramArgCount = local_148.paramArgCount + 1;
   if (0x1d < local_148.handleArgCount) {
                     /* WARNING: Subroutine does not return */
@@ -6753,7 +6753,7 @@ cUtil_SunShadow_CreateCascade_NoHtile<R_TG_Handle,unsigned_int,unsigned_int>
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_148.paramArgs[local_148.paramArgCount] = *<args_2>;
+  local_148.paramArgs[local_148.paramArgCount] = *args_2;
   local_148.paramArgCount = local_148.paramArgCount + 1;
   uVar1 = R_TG_AddTask(context,g_R_TG_Def_Util_SunShadow_CreateCascade_NoHtile.m_index,&local_148);
   return uVar1;
@@ -6829,8 +6829,8 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_RBT_SMAA_EdgeDetection__(void)
 
 uint __cdecl
 cRBT_SMAA_EdgeDetection<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>,R_TG_Handle *<args_2>,
-          R_TG_Handle *<args_3>,R_TG_Handle *<args_4>,R_TG_Handle *<args_5>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1,R_TG_Handle *args_2,
+          R_TG_Handle *args_3,R_TG_Handle *args_4,R_TG_Handle *args_5)
 
 {
   uint uVar1;
@@ -6841,14 +6841,14 @@ cRBT_SMAA_EdgeDetection<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Han
   local_38 = __security_cookie ^ (ulonglong)auStackY_188;
   memset(&local_158,0,0x118);
   local_158.handleArgCount = local_158.handleArgCount + 1;
-  local_158.handleArgs[0] = &<args_0>->index;
+  local_158.handleArgs[0] = &args_0->index;
   if (0x1d < local_158.handleArgCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.h",0x7a,
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[local_158.handleArgCount] = &<args_1>->index;
+  local_158.handleArgs[local_158.handleArgCount] = &args_1->index;
   local_158.handleArgCount = local_158.handleArgCount + 1;
   if (0x1d < local_158.handleArgCount) {
                     /* WARNING: Subroutine does not return */
@@ -6856,7 +6856,7 @@ cRBT_SMAA_EdgeDetection<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Han
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[local_158.handleArgCount] = &<args_2>->index;
+  local_158.handleArgs[local_158.handleArgCount] = &args_2->index;
   uVar1 = local_158.handleArgCount + 1;
   if (0x1d < uVar1) {
     local_158.handleArgCount = uVar1;
@@ -6865,7 +6865,7 @@ cRBT_SMAA_EdgeDetection<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Han
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[uVar1] = &<args_3>->index;
+  local_158.handleArgs[uVar1] = &args_3->index;
   uVar1 = local_158.handleArgCount + 2;
   if (0x1d < uVar1) {
     local_158.handleArgCount = uVar1;
@@ -6874,7 +6874,7 @@ cRBT_SMAA_EdgeDetection<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Han
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[uVar1] = &<args_4>->index;
+  local_158.handleArgs[uVar1] = &args_4->index;
   uVar1 = local_158.handleArgCount + 3;
   if (0x1d < uVar1) {
     local_158.handleArgCount = uVar1;
@@ -6883,7 +6883,7 @@ cRBT_SMAA_EdgeDetection<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Han
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[uVar1] = &<args_5>->index;
+  local_158.handleArgs[uVar1] = &args_5->index;
   local_158.handleArgCount = local_158.handleArgCount + 4;
   uVar1 = R_TG_AddTask(context,g_R_TG_Def_RBT_SMAA_EdgeDetection.m_index,&local_158);
   return uVar1;
@@ -6959,7 +6959,7 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_RBT_MDAO_CullOccluders__(void)
 
 uint __cdecl
 cRBT_MDAO_CullOccluders<R_TG_Handle,R_TG_Handle>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1)
 
 {
   uint uVar1;
@@ -6970,14 +6970,14 @@ cRBT_MDAO_CullOccluders<R_TG_Handle,R_TG_Handle>
   local_18 = __security_cookie ^ (ulonglong)auStackY_168;
   memset(&local_138,0,0x118);
   local_138.handleArgCount = local_138.handleArgCount + 1;
-  local_138.handleArgs[0] = &<args_0>->index;
+  local_138.handleArgs[0] = &args_0->index;
   if (0x1d < local_138.handleArgCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.h",0x7a,
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_138.handleArgs[local_138.handleArgCount] = &<args_1>->index;
+  local_138.handleArgs[local_138.handleArgCount] = &args_1->index;
   local_138.handleArgCount = local_138.handleArgCount + 1;
   uVar1 = R_TG_AddTask(context,g_R_TG_Def_RBT_MDAO_CullOccluders.m_index,&local_138);
   return uVar1;
@@ -7186,11 +7186,10 @@ RBT_MBlur_VelocityTileDownsampleVertical
     uStack_54 = *(undefined4 *)&(taskInfo->rtGroup).m_colorRts[0].field_0x14;
     uStack_50 = *(undefined4 *)&(taskInfo->rtGroup).m_colorRts[0].field_0x18;
     uStack_4c = *(undefined4 *)&(taskInfo->rtGroup).m_colorRts[0].field_0x1c;
-    local_28._4_4_ = local_68._4_4_;
     local_28._0_4_ = local_68._0_4_;
+    local_28._4_4_ = local_68._4_4_;
     local_28._8_4_ = local_68._8_4_;
     local_28._12_4_ = local_68._12_4_;
-    local_28._8_4_ = local_68._8_4_;
     local_28._16_4_ = uStack_58;
     local_28._20_4_ = uStack_54;
     local_28._24_4_ = uStack_50;
@@ -7213,8 +7212,8 @@ RBT_MBlur_VelocityTileDownsampleVertical
                            "%s");
       }
     }
-    local_28._4_4_ = local_68._4_4_;
     local_28._0_4_ = local_68._0_4_;
+    local_28._4_4_ = local_68._4_4_;
     local_68._0_8_ = gfxContext->source;
     local_28._8_4_ = local_68._8_4_;
     local_28._12_4_ = local_68._12_4_;
@@ -7375,8 +7374,8 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_RBT_UniversalClut__(void)
 
 uint __cdecl
 cRBT_Perceptual_UpsampleCS<R_TG_Handle,R_TG_Handle,R_TG_Handle,float,float>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>,R_TG_Handle *<args_2>,
-          float *<args_3>,float *<args_4>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1,R_TG_Handle *args_2,
+          float *args_3,float *args_4)
 
 {
   uint uVar1;
@@ -7387,14 +7386,14 @@ cRBT_Perceptual_UpsampleCS<R_TG_Handle,R_TG_Handle,R_TG_Handle,float,float>
   local_38 = __security_cookie ^ (ulonglong)auStackY_198;
   memset(&local_158,0,0x118);
   local_158.handleArgCount = local_158.handleArgCount + 1;
-  local_158.handleArgs[0] = &<args_0>->index;
+  local_158.handleArgs[0] = &args_0->index;
   if (0x1d < local_158.handleArgCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.h",0x7a,
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[local_158.handleArgCount] = &<args_1>->index;
+  local_158.handleArgs[local_158.handleArgCount] = &args_1->index;
   local_158.handleArgCount = local_158.handleArgCount + 1;
   if (0x1d < local_158.handleArgCount) {
                     /* WARNING: Subroutine does not return */
@@ -7402,7 +7401,7 @@ cRBT_Perceptual_UpsampleCS<R_TG_Handle,R_TG_Handle,R_TG_Handle,float,float>
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[local_158.handleArgCount] = &<args_2>->index;
+  local_158.handleArgs[local_158.handleArgCount] = &args_2->index;
   local_158.handleArgCount = local_158.handleArgCount + 1;
   if (0x1d < local_158.handleArgCount) {
                     /* WARNING: Subroutine does not return */
@@ -7410,7 +7409,7 @@ cRBT_Perceptual_UpsampleCS<R_TG_Handle,R_TG_Handle,R_TG_Handle,float,float>
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.paramArgs[local_158.paramArgCount] = (uint)*<args_3>;
+  local_158.paramArgs[local_158.paramArgCount] = (uint)*args_3;
   local_158.paramArgCount = local_158.paramArgCount + 1;
   if (0x1d < local_158.handleArgCount) {
                     /* WARNING: Subroutine does not return */
@@ -7418,7 +7417,7 @@ cRBT_Perceptual_UpsampleCS<R_TG_Handle,R_TG_Handle,R_TG_Handle,float,float>
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.paramArgs[local_158.paramArgCount] = (uint)*<args_4>;
+  local_158.paramArgs[local_158.paramArgCount] = (uint)*args_4;
   local_158.paramArgCount = local_158.paramArgCount + 1;
   uVar1 = R_TG_AddTask(context,g_R_TG_Def_RBT_Perceptual_UpsampleCS.m_index,&local_158);
   return uVar1;
@@ -7446,7 +7445,7 @@ cRBT_Perceptual_UpsampleCS<R_TG_Handle,R_TG_Handle,R_TG_Handle,float,float>
 
 uint __cdecl
 cRBT_UniversalClut<R_TG_Handle,R_TG_Handle>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1)
 
 {
   uint uVar1;
@@ -7457,14 +7456,14 @@ cRBT_UniversalClut<R_TG_Handle,R_TG_Handle>
   local_18 = __security_cookie ^ (ulonglong)auStackY_168;
   memset(&local_138,0,0x118);
   local_138.handleArgCount = local_138.handleArgCount + 1;
-  local_138.handleArgs[0] = &<args_0>->index;
+  local_138.handleArgs[0] = &args_0->index;
   if (0x1d < local_138.handleArgCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.h",0x7a,
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_138.handleArgs[local_138.handleArgCount] = &<args_1>->index;
+  local_138.handleArgs[local_138.handleArgCount] = &args_1->index;
   local_138.handleArgCount = local_138.handleArgCount + 1;
   uVar1 = R_TG_AddTask(context,g_R_TG_Def_RBT_UniversalClut.m_index,&local_138);
   return uVar1;
@@ -7619,8 +7618,8 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_Util_SunShadow_CreateCascade_C
 
 uint __cdecl
 cRBT_ResolveFloatZ_Full_MSAA<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>,R_TG_Handle *<args_2>,
-          R_TG_Handle *<args_3>,R_TG_Handle *<args_4>,R_TG_Handle *<args_5>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1,R_TG_Handle *args_2,
+          R_TG_Handle *args_3,R_TG_Handle *args_4,R_TG_Handle *args_5)
 
 {
   uint uVar1;
@@ -7631,14 +7630,14 @@ cRBT_ResolveFloatZ_Full_MSAA<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_T
   local_38 = __security_cookie ^ (ulonglong)auStackY_188;
   memset(&local_158,0,0x118);
   local_158.handleArgCount = local_158.handleArgCount + 1;
-  local_158.handleArgs[0] = &<args_0>->index;
+  local_158.handleArgs[0] = &args_0->index;
   if (0x1d < local_158.handleArgCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.h",0x7a,
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[local_158.handleArgCount] = &<args_1>->index;
+  local_158.handleArgs[local_158.handleArgCount] = &args_1->index;
   local_158.handleArgCount = local_158.handleArgCount + 1;
   if (0x1d < local_158.handleArgCount) {
                     /* WARNING: Subroutine does not return */
@@ -7646,7 +7645,7 @@ cRBT_ResolveFloatZ_Full_MSAA<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_T
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[local_158.handleArgCount] = &<args_2>->index;
+  local_158.handleArgs[local_158.handleArgCount] = &args_2->index;
   uVar1 = local_158.handleArgCount + 1;
   if (0x1d < uVar1) {
     local_158.handleArgCount = uVar1;
@@ -7655,7 +7654,7 @@ cRBT_ResolveFloatZ_Full_MSAA<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_T
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[uVar1] = &<args_3>->index;
+  local_158.handleArgs[uVar1] = &args_3->index;
   uVar1 = local_158.handleArgCount + 2;
   if (0x1d < uVar1) {
     local_158.handleArgCount = uVar1;
@@ -7664,7 +7663,7 @@ cRBT_ResolveFloatZ_Full_MSAA<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_T
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[uVar1] = &<args_4>->index;
+  local_158.handleArgs[uVar1] = &args_4->index;
   uVar1 = local_158.handleArgCount + 3;
   if (0x1d < uVar1) {
     local_158.handleArgCount = uVar1;
@@ -7673,7 +7672,7 @@ cRBT_ResolveFloatZ_Full_MSAA<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_T
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[uVar1] = &<args_5>->index;
+  local_158.handleArgs[uVar1] = &args_5->index;
   local_158.handleArgCount = local_158.handleArgCount + 4;
   uVar1 = R_TG_AddTask(context,g_R_TG_Def_RBT_ResolveFloatZ_Full_MSAA.m_index,&local_158);
   return uVar1;
@@ -7701,7 +7700,7 @@ cRBT_ResolveFloatZ_Full_MSAA<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_T
 
 uint __cdecl
 cUtil_SunShadow_CreateCascade_Copy<R_TG_Handle,unsigned_int,unsigned_int>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,uint *<args_1>,uint *<args_2>)
+          (R_TG_Script *context,R_TG_Handle *args_0,uint *args_1,uint *args_2)
 
 {
   uint uVar1;
@@ -7712,14 +7711,14 @@ cUtil_SunShadow_CreateCascade_Copy<R_TG_Handle,unsigned_int,unsigned_int>
   local_28 = __security_cookie ^ (ulonglong)auStackY_178;
   memset(&local_148,0,0x118);
   local_148.handleArgCount = local_148.handleArgCount + 1;
-  local_148.handleArgs[0] = &<args_0>->index;
+  local_148.handleArgs[0] = &args_0->index;
   if (0x1d < local_148.handleArgCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.h",0x83,
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_148.paramArgs[local_148.paramArgCount] = *<args_1>;
+  local_148.paramArgs[local_148.paramArgCount] = *args_1;
   local_148.paramArgCount = local_148.paramArgCount + 1;
   if (0x1d < local_148.handleArgCount) {
                     /* WARNING: Subroutine does not return */
@@ -7727,7 +7726,7 @@ cUtil_SunShadow_CreateCascade_Copy<R_TG_Handle,unsigned_int,unsigned_int>
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_148.paramArgs[local_148.paramArgCount] = *<args_2>;
+  local_148.paramArgs[local_148.paramArgCount] = *args_2;
   local_148.paramArgCount = local_148.paramArgCount + 1;
   uVar1 = R_TG_AddTask(context,g_R_TG_Def_Util_SunShadow_CreateCascade_Copy.m_index,&local_148);
   return uVar1;
@@ -7884,9 +7883,9 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_RBT_DV_CreateClearCountsAndInd
 
 uint __cdecl
 cRBT_DV_CreateClearCountsAndIndices<unsigned_int,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
-          (R_TG_Script *context,uint *<args_0>,R_TG_Handle *<args_1>,R_TG_Handle *<args_2>,
-          R_TG_Handle *<args_3>,R_TG_Handle *<args_4>,R_TG_Handle *<args_5>,R_TG_Handle *<args_6>,
-          R_TG_Handle *<args_7>,R_TG_Handle *<args_8>)
+          (R_TG_Script *context,uint *args_0,R_TG_Handle *args_1,R_TG_Handle *args_2,
+          R_TG_Handle *args_3,R_TG_Handle *args_4,R_TG_Handle *args_5,R_TG_Handle *args_6,
+          R_TG_Handle *args_7,R_TG_Handle *args_8)
 
 {
   uint uVar1;
@@ -7896,11 +7895,11 @@ cRBT_DV_CreateClearCountsAndIndices<unsigned_int,R_TG_Handle,R_TG_Handle,R_TG_Ha
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_198;
   memset(&local_138,0,0x118);
-  local_138.paramArgs[0] = *<args_0>;
+  local_138.paramArgs[0] = *args_0;
   local_138.paramArgCount = local_138.paramArgCount + 1;
   uVar1 = R_TG_AddTask<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
-                    (context,g_R_TG_Def_RBT_DV_CreateClearCountsAndIndices.m_index,&local_138,
-                     <args_1>,<args_2>,<args_3>,<args_4>,<args_5>,<args_6>,<args_7>,<args_8>);
+                    (context,g_R_TG_Def_RBT_DV_CreateClearCountsAndIndices.m_index,&local_138,args_1
+                     ,args_2,args_3,args_4,args_5,args_6,args_7,args_8);
   return uVar1;
 }
 
@@ -8080,7 +8079,7 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_Util_SunShadow_CreateCache__(v
 
 uint __cdecl
 cUtil_SunShadow_CreateCache<R_TG_Handle,unsigned_int,unsigned_int>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,uint *<args_1>,uint *<args_2>)
+          (R_TG_Script *context,R_TG_Handle *args_0,uint *args_1,uint *args_2)
 
 {
   uint uVar1;
@@ -8091,14 +8090,14 @@ cUtil_SunShadow_CreateCache<R_TG_Handle,unsigned_int,unsigned_int>
   local_28 = __security_cookie ^ (ulonglong)auStackY_178;
   memset(&local_148,0,0x118);
   local_148.handleArgCount = local_148.handleArgCount + 1;
-  local_148.handleArgs[0] = &<args_0>->index;
+  local_148.handleArgs[0] = &args_0->index;
   if (0x1d < local_148.handleArgCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.h",0x83,
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_148.paramArgs[local_148.paramArgCount] = *<args_1>;
+  local_148.paramArgs[local_148.paramArgCount] = *args_1;
   local_148.paramArgCount = local_148.paramArgCount + 1;
   if (0x1d < local_148.handleArgCount) {
                     /* WARNING: Subroutine does not return */
@@ -8106,7 +8105,7 @@ cUtil_SunShadow_CreateCache<R_TG_Handle,unsigned_int,unsigned_int>
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_148.paramArgs[local_148.paramArgCount] = *<args_2>;
+  local_148.paramArgs[local_148.paramArgCount] = *args_2;
   local_148.paramArgCount = local_148.paramArgCount + 1;
   uVar1 = R_TG_AddTask(context,g_R_TG_Def_Util_SunShadow_CreateCache.m_index,&local_148);
   return uVar1;
@@ -8614,7 +8613,7 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_RBT_MBlur_VelocityTileDownsamp
 
 uint __cdecl
 cRBT_MBlur_VelocityTileDownsampleVertical<unsigned_int,R_TG_Handle,R_TG_Handle>
-          (R_TG_Script *context,uint *<args_0>,R_TG_Handle *<args_1>,R_TG_Handle *<args_2>)
+          (R_TG_Script *context,uint *args_0,R_TG_Handle *args_1,R_TG_Handle *args_2)
 
 {
   uint uVar1;
@@ -8624,7 +8623,7 @@ cRBT_MBlur_VelocityTileDownsampleVertical<unsigned_int,R_TG_Handle,R_TG_Handle>
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_178;
   memset(&local_148,0,0x118);
-  local_148.paramArgs[0] = *<args_0>;
+  local_148.paramArgs[0] = *args_0;
   local_148.paramArgCount = local_148.paramArgCount + 1;
   if (0x1d < local_148.handleArgCount) {
                     /* WARNING: Subroutine does not return */
@@ -8632,7 +8631,7 @@ cRBT_MBlur_VelocityTileDownsampleVertical<unsigned_int,R_TG_Handle,R_TG_Handle>
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_148.handleArgs[local_148.handleArgCount] = &<args_1>->index;
+  local_148.handleArgs[local_148.handleArgCount] = &args_1->index;
   local_148.handleArgCount = local_148.handleArgCount + 1;
   if (0x1d < local_148.handleArgCount) {
                     /* WARNING: Subroutine does not return */
@@ -8640,7 +8639,7 @@ cRBT_MBlur_VelocityTileDownsampleVertical<unsigned_int,R_TG_Handle,R_TG_Handle>
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_148.handleArgs[local_148.handleArgCount] = &<args_2>->index;
+  local_148.handleArgs[local_148.handleArgCount] = &args_2->index;
   local_148.handleArgCount = local_148.handleArgCount + 1;
   uVar1 = R_TG_AddTask(context,g_R_TG_Def_RBT_MBlur_VelocityTileDownsampleVertical.m_index,
                        &local_148);
@@ -8959,7 +8958,7 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_RBT_FL_TileWrite__(void)
 
 uint __cdecl
 cRBT_FL_TileWrite<R_TG_Handle,R_TG_Handle>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1)
 
 {
   uint uVar1;
@@ -8970,14 +8969,14 @@ cRBT_FL_TileWrite<R_TG_Handle,R_TG_Handle>
   local_18 = __security_cookie ^ (ulonglong)auStackY_168;
   memset(&local_138,0,0x118);
   local_138.handleArgCount = local_138.handleArgCount + 1;
-  local_138.handleArgs[0] = &<args_0>->index;
+  local_138.handleArgs[0] = &args_0->index;
   if (0x1d < local_138.handleArgCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.h",0x7a,
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_138.handleArgs[local_138.handleArgCount] = &<args_1>->index;
+  local_138.handleArgs[local_138.handleArgCount] = &args_1->index;
   local_138.handleArgCount = local_138.handleArgCount + 1;
   uVar1 = R_TG_AddTask(context,g_R_TG_Def_RBT_FL_TileWrite.m_index,&local_138);
   return uVar1;
@@ -9280,9 +9279,9 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_Util_CreateSceneColorVRS__(voi
 
 uint __cdecl
 cRBT_VOL_SampleAmbient<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,unsigned_int,unsigned_int,R_TG_Handle>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>,R_TG_Handle *<args_2>,
-          R_TG_Handle *<args_3>,R_TG_Handle *<args_4>,R_TG_Handle *<args_5>,R_TG_Handle *<args_6>,
-          uint *<args_7>,uint *<args_8>,R_TG_Handle *<args_9>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1,R_TG_Handle *args_2,
+          R_TG_Handle *args_3,R_TG_Handle *args_4,R_TG_Handle *args_5,R_TG_Handle *args_6,
+          uint *args_7,uint *args_8,R_TG_Handle *args_9)
 
 {
   uint uVar1;
@@ -9293,18 +9292,18 @@ cRBT_VOL_SampleAmbient<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Hand
   local_28 = __security_cookie ^ (ulonglong)auStackY_1a8;
   memset(&local_148,0,0x118);
   local_148.handleArgCount = local_148.handleArgCount + 1;
-  local_148.handleArgs[0] = &<args_0>->index;
+  local_148.handleArgs[0] = &args_0->index;
   if (0x1d < local_148.handleArgCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.h",0x7a,
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_148.handleArgs[local_148.handleArgCount] = &<args_1>->index;
+  local_148.handleArgs[local_148.handleArgCount] = &args_1->index;
   local_148.handleArgCount = local_148.handleArgCount + 1;
   uVar1 = R_TG_AddTask<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,unsigned_int,unsigned_int,R_TG_Handle>
-                    (context,g_R_TG_Def_RBT_VOL_SampleAmbient.m_index,&local_148,<args_2>,<args_3>,
-                     <args_4>,<args_5>,<args_6>,<args_7>,<args_8>,<args_9>);
+                    (context,g_R_TG_Def_RBT_VOL_SampleAmbient.m_index,&local_148,args_2,args_3,
+                     args_4,args_5,args_6,args_7,args_8,args_9);
   return uVar1;
 }
 
@@ -9330,7 +9329,7 @@ cRBT_VOL_SampleAmbient<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Hand
 
 uint __cdecl
 cUtil_CreateSceneColorVRS<R_TG_Handle,unsigned_int>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,uint *<args_1>)
+          (R_TG_Script *context,R_TG_Handle *args_0,uint *args_1)
 
 {
   uint uVar1;
@@ -9341,14 +9340,14 @@ cUtil_CreateSceneColorVRS<R_TG_Handle,unsigned_int>
   local_18 = __security_cookie ^ (ulonglong)auStackY_168;
   memset(&local_138,0,0x118);
   local_138.handleArgCount = local_138.handleArgCount + 1;
-  local_138.handleArgs[0] = &<args_0>->index;
+  local_138.handleArgs[0] = &args_0->index;
   if (0x1d < local_138.handleArgCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.h",0x83,
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_138.paramArgs[local_138.paramArgCount] = *<args_1>;
+  local_138.paramArgs[local_138.paramArgCount] = *args_1;
   local_138.paramArgCount = local_138.paramArgCount + 1;
   uVar1 = R_TG_AddTask(context,g_R_TG_Def_Util_CreateSceneColorVRS.m_index,&local_138);
   return uVar1;
@@ -9838,7 +9837,7 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_RBT_LGV_SampleLighting__(void)
 
 uint __cdecl
 cRBT_DOF_DownsampleTile_Vertical<R_TG_Handle,R_TG_Handle,R_TG_Handle>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>,R_TG_Handle *<args_2>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1,R_TG_Handle *args_2)
 
 {
   uint uVar1;
@@ -9849,14 +9848,14 @@ cRBT_DOF_DownsampleTile_Vertical<R_TG_Handle,R_TG_Handle,R_TG_Handle>
   local_28 = __security_cookie ^ (ulonglong)auStackY_178;
   memset(&local_148,0,0x118);
   local_148.handleArgCount = local_148.handleArgCount + 1;
-  local_148.handleArgs[0] = &<args_0>->index;
+  local_148.handleArgs[0] = &args_0->index;
   if (0x1d < local_148.handleArgCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.h",0x7a,
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_148.handleArgs[local_148.handleArgCount] = &<args_1>->index;
+  local_148.handleArgs[local_148.handleArgCount] = &args_1->index;
   local_148.handleArgCount = local_148.handleArgCount + 1;
   if (0x1d < local_148.handleArgCount) {
                     /* WARNING: Subroutine does not return */
@@ -9864,7 +9863,7 @@ cRBT_DOF_DownsampleTile_Vertical<R_TG_Handle,R_TG_Handle,R_TG_Handle>
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_148.handleArgs[local_148.handleArgCount] = &<args_2>->index;
+  local_148.handleArgs[local_148.handleArgCount] = &args_2->index;
   local_148.handleArgCount = local_148.handleArgCount + 1;
   uVar1 = R_TG_AddTask(context,g_R_TG_Def_RBT_DOF_DownsampleTile_Vertical.m_index,&local_148);
   return uVar1;
@@ -9892,8 +9891,8 @@ cRBT_DOF_DownsampleTile_Vertical<R_TG_Handle,R_TG_Handle,R_TG_Handle>
 
 uint __cdecl
 cRBT_LGV_SampleLighting<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>,R_TG_Handle *<args_2>,
-          R_TG_Handle *<args_3>,R_TG_Handle *<args_4>,R_TG_Handle *<args_5>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1,R_TG_Handle *args_2,
+          R_TG_Handle *args_3,R_TG_Handle *args_4,R_TG_Handle *args_5)
 
 {
   uint uVar1;
@@ -9904,14 +9903,14 @@ cRBT_LGV_SampleLighting<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Han
   local_38 = __security_cookie ^ (ulonglong)auStackY_188;
   memset(&local_158,0,0x118);
   local_158.handleArgCount = local_158.handleArgCount + 1;
-  local_158.handleArgs[0] = &<args_0>->index;
+  local_158.handleArgs[0] = &args_0->index;
   if (0x1d < local_158.handleArgCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.h",0x7a,
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[local_158.handleArgCount] = &<args_1>->index;
+  local_158.handleArgs[local_158.handleArgCount] = &args_1->index;
   local_158.handleArgCount = local_158.handleArgCount + 1;
   if (0x1d < local_158.handleArgCount) {
                     /* WARNING: Subroutine does not return */
@@ -9919,7 +9918,7 @@ cRBT_LGV_SampleLighting<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Han
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[local_158.handleArgCount] = &<args_2>->index;
+  local_158.handleArgs[local_158.handleArgCount] = &args_2->index;
   uVar1 = local_158.handleArgCount + 1;
   if (0x1d < uVar1) {
     local_158.handleArgCount = uVar1;
@@ -9928,7 +9927,7 @@ cRBT_LGV_SampleLighting<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Han
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[uVar1] = &<args_3>->index;
+  local_158.handleArgs[uVar1] = &args_3->index;
   uVar1 = local_158.handleArgCount + 2;
   if (0x1d < uVar1) {
     local_158.handleArgCount = uVar1;
@@ -9937,7 +9936,7 @@ cRBT_LGV_SampleLighting<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Han
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[uVar1] = &<args_4>->index;
+  local_158.handleArgs[uVar1] = &args_4->index;
   uVar1 = local_158.handleArgCount + 3;
   if (0x1d < uVar1) {
     local_158.handleArgCount = uVar1;
@@ -9946,7 +9945,7 @@ cRBT_LGV_SampleLighting<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Han
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[uVar1] = &<args_5>->index;
+  local_158.handleArgs[uVar1] = &args_5->index;
   local_158.handleArgCount = local_158.handleArgCount + 4;
   uVar1 = R_TG_AddTask(context,g_R_TG_Def_RBT_LGV_SampleLighting.m_index,&local_158);
   return uVar1;
@@ -10812,7 +10811,7 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_Util_SpotShadow_CreateActiveCa
 
 uint __cdecl
 cUtil_SpotShadow_CreateActiveCache<R_TG_Handle,unsigned_int,unsigned_int>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,uint *<args_1>,uint *<args_2>)
+          (R_TG_Script *context,R_TG_Handle *args_0,uint *args_1,uint *args_2)
 
 {
   uint uVar1;
@@ -10823,14 +10822,14 @@ cUtil_SpotShadow_CreateActiveCache<R_TG_Handle,unsigned_int,unsigned_int>
   local_28 = __security_cookie ^ (ulonglong)auStackY_178;
   memset(&local_148,0,0x118);
   local_148.handleArgCount = local_148.handleArgCount + 1;
-  local_148.handleArgs[0] = &<args_0>->index;
+  local_148.handleArgs[0] = &args_0->index;
   if (0x1d < local_148.handleArgCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.h",0x83,
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_148.paramArgs[local_148.paramArgCount] = *<args_1>;
+  local_148.paramArgs[local_148.paramArgCount] = *args_1;
   local_148.paramArgCount = local_148.paramArgCount + 1;
   if (0x1d < local_148.handleArgCount) {
                     /* WARNING: Subroutine does not return */
@@ -10838,7 +10837,7 @@ cUtil_SpotShadow_CreateActiveCache<R_TG_Handle,unsigned_int,unsigned_int>
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_148.paramArgs[local_148.paramArgCount] = *<args_2>;
+  local_148.paramArgs[local_148.paramArgCount] = *args_2;
   local_148.paramArgCount = local_148.paramArgCount + 1;
   uVar1 = R_TG_AddTask(context,g_R_TG_Def_Util_SpotShadow_CreateActiveCache.m_index,&local_148);
   return uVar1;
@@ -10916,7 +10915,7 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_Util_CreateSceneColor__(void)
 
 uint __cdecl
 cUtil_CreateSceneColor<R_TG_Handle,unsigned_int>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,uint *<args_1>)
+          (R_TG_Script *context,R_TG_Handle *args_0,uint *args_1)
 
 {
   uint uVar1;
@@ -10927,14 +10926,14 @@ cUtil_CreateSceneColor<R_TG_Handle,unsigned_int>
   local_18 = __security_cookie ^ (ulonglong)auStackY_168;
   memset(&local_138,0,0x118);
   local_138.handleArgCount = local_138.handleArgCount + 1;
-  local_138.handleArgs[0] = &<args_0>->index;
+  local_138.handleArgs[0] = &args_0->index;
   if (0x1d < local_138.handleArgCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.h",0x83,
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_138.paramArgs[local_138.paramArgCount] = *<args_1>;
+  local_138.paramArgs[local_138.paramArgCount] = *args_1;
   local_138.paramArgCount = local_138.paramArgCount + 1;
   uVar1 = R_TG_AddTask(context,g_R_TG_Def_Util_CreateSceneColor.m_index,&local_138);
   return uVar1;
@@ -11671,8 +11670,8 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_RBT_MDAO_ComputeOcclusion__(vo
 
 uint __cdecl
 cRBT_MDAO_ComputeOcclusion<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>,R_TG_Handle *<args_2>,
-          R_TG_Handle *<args_3>,R_TG_Handle *<args_4>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1,R_TG_Handle *args_2,
+          R_TG_Handle *args_3,R_TG_Handle *args_4)
 
 {
   uint uVar1;
@@ -11683,14 +11682,14 @@ cRBT_MDAO_ComputeOcclusion<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_
   local_38 = __security_cookie ^ (ulonglong)auStackY_188;
   memset(&local_158,0,0x118);
   local_158.handleArgCount = local_158.handleArgCount + 1;
-  local_158.handleArgs[0] = &<args_0>->index;
+  local_158.handleArgs[0] = &args_0->index;
   if (0x1d < local_158.handleArgCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.h",0x7a,
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[local_158.handleArgCount] = &<args_1>->index;
+  local_158.handleArgs[local_158.handleArgCount] = &args_1->index;
   local_158.handleArgCount = local_158.handleArgCount + 1;
   if (0x1d < local_158.handleArgCount) {
                     /* WARNING: Subroutine does not return */
@@ -11698,7 +11697,7 @@ cRBT_MDAO_ComputeOcclusion<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[local_158.handleArgCount] = &<args_2>->index;
+  local_158.handleArgs[local_158.handleArgCount] = &args_2->index;
   uVar1 = local_158.handleArgCount + 1;
   if (0x1d < uVar1) {
     local_158.handleArgCount = uVar1;
@@ -11707,7 +11706,7 @@ cRBT_MDAO_ComputeOcclusion<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[uVar1] = &<args_3>->index;
+  local_158.handleArgs[uVar1] = &args_3->index;
   uVar1 = local_158.handleArgCount + 2;
   if (0x1d < uVar1) {
     local_158.handleArgCount = uVar1;
@@ -11716,7 +11715,7 @@ cRBT_MDAO_ComputeOcclusion<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[uVar1] = &<args_4>->index;
+  local_158.handleArgs[uVar1] = &args_4->index;
   local_158.handleArgCount = local_158.handleArgCount + 3;
   uVar1 = R_TG_AddTask(context,g_R_TG_Def_RBT_MDAO_ComputeOcclusion.m_index,&local_158);
   return uVar1;
@@ -12149,7 +12148,7 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_Util_SpotShadow_CreateStaleCac
 
 uint __cdecl
 cUtil_SpotShadow_CreateStaleCache<R_TG_Handle,unsigned_int,unsigned_int>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,uint *<args_1>,uint *<args_2>)
+          (R_TG_Script *context,R_TG_Handle *args_0,uint *args_1,uint *args_2)
 
 {
   uint uVar1;
@@ -12160,14 +12159,14 @@ cUtil_SpotShadow_CreateStaleCache<R_TG_Handle,unsigned_int,unsigned_int>
   local_28 = __security_cookie ^ (ulonglong)auStackY_178;
   memset(&local_148,0,0x118);
   local_148.handleArgCount = local_148.handleArgCount + 1;
-  local_148.handleArgs[0] = &<args_0>->index;
+  local_148.handleArgs[0] = &args_0->index;
   if (0x1d < local_148.handleArgCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.h",0x83,
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_148.paramArgs[local_148.paramArgCount] = *<args_1>;
+  local_148.paramArgs[local_148.paramArgCount] = *args_1;
   local_148.paramArgCount = local_148.paramArgCount + 1;
   if (0x1d < local_148.handleArgCount) {
                     /* WARNING: Subroutine does not return */
@@ -12175,7 +12174,7 @@ cUtil_SpotShadow_CreateStaleCache<R_TG_Handle,unsigned_int,unsigned_int>
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_148.paramArgs[local_148.paramArgCount] = *<args_2>;
+  local_148.paramArgs[local_148.paramArgCount] = *args_2;
   local_148.paramArgCount = local_148.paramArgCount + 1;
   uVar1 = R_TG_AddTask(context,g_R_TG_Def_Util_SpotShadow_CreateStaleCache.m_index,&local_148);
   return uVar1;
@@ -12301,8 +12300,8 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_RBT_SMAA_ResolveIndirect__(voi
 
 uint __cdecl
 cRBT_DV_CreateBuffers<R_TG_Handle,R_TG_Handle,unsigned_int,R_TG_Handle,unsigned_int,R_TG_Handle>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>,uint *<args_2>,
-          R_TG_Handle *<args_3>,uint *<args_4>,R_TG_Handle *<args_5>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1,uint *args_2,
+          R_TG_Handle *args_3,uint *args_4,R_TG_Handle *args_5)
 
 {
   uint uVar1;
@@ -12313,15 +12312,15 @@ cRBT_DV_CreateBuffers<R_TG_Handle,R_TG_Handle,unsigned_int,R_TG_Handle,unsigned_
   local_38 = __security_cookie ^ (ulonglong)auStackY_188;
   memset(&local_158,0,0x118);
   local_158.handleArgCount = local_158.handleArgCount + 1;
-  local_158.handleArgs[0] = &<args_0>->index;
+  local_158.handleArgs[0] = &args_0->index;
   if (0x1d < local_158.handleArgCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.h",0x7a,
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  uVar1 = *<args_2>;
-  local_158.handleArgs[local_158.handleArgCount] = &<args_1>->index;
+  uVar1 = *args_2;
+  local_158.handleArgs[local_158.handleArgCount] = &args_1->index;
   local_158.handleArgCount = local_158.handleArgCount + 1;
   if (0x1d < local_158.handleArgCount) {
                     /* WARNING: Subroutine does not return */
@@ -12337,7 +12336,7 @@ cRBT_DV_CreateBuffers<R_TG_Handle,R_TG_Handle,unsigned_int,R_TG_Handle,unsigned_
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[local_158.handleArgCount] = &<args_3>->index;
+  local_158.handleArgs[local_158.handleArgCount] = &args_3->index;
   local_158.handleArgCount = local_158.handleArgCount + 1;
   if (0x1d < local_158.handleArgCount) {
                     /* WARNING: Subroutine does not return */
@@ -12345,7 +12344,7 @@ cRBT_DV_CreateBuffers<R_TG_Handle,R_TG_Handle,unsigned_int,R_TG_Handle,unsigned_
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.paramArgs[local_158.paramArgCount] = *<args_4>;
+  local_158.paramArgs[local_158.paramArgCount] = *args_4;
   local_158.paramArgCount = local_158.paramArgCount + 1;
   if (0x1d < local_158.handleArgCount) {
                     /* WARNING: Subroutine does not return */
@@ -12353,7 +12352,7 @@ cRBT_DV_CreateBuffers<R_TG_Handle,R_TG_Handle,unsigned_int,R_TG_Handle,unsigned_
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[local_158.handleArgCount] = &<args_5>->index;
+  local_158.handleArgs[local_158.handleArgCount] = &args_5->index;
   local_158.handleArgCount = local_158.handleArgCount + 1;
   uVar1 = R_TG_AddTask(context,g_R_TG_Def_RBT_DV_CreateBuffers.m_index,&local_158);
   return uVar1;
@@ -12381,7 +12380,7 @@ cRBT_DV_CreateBuffers<R_TG_Handle,R_TG_Handle,unsigned_int,R_TG_Handle,unsigned_
 
 uint __cdecl
 cRBT_SMAA_ResolveIndirect<R_TG_Handle,R_TG_Handle,R_TG_Handle>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>,R_TG_Handle *<args_2>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1,R_TG_Handle *args_2)
 
 {
   uint uVar1;
@@ -12392,14 +12391,14 @@ cRBT_SMAA_ResolveIndirect<R_TG_Handle,R_TG_Handle,R_TG_Handle>
   local_28 = __security_cookie ^ (ulonglong)auStackY_178;
   memset(&local_148,0,0x118);
   local_148.handleArgCount = local_148.handleArgCount + 1;
-  local_148.handleArgs[0] = &<args_0>->index;
+  local_148.handleArgs[0] = &args_0->index;
   if (0x1d < local_148.handleArgCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.h",0x7a,
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_148.handleArgs[local_148.handleArgCount] = &<args_1>->index;
+  local_148.handleArgs[local_148.handleArgCount] = &args_1->index;
   local_148.handleArgCount = local_148.handleArgCount + 1;
   if (0x1d < local_148.handleArgCount) {
                     /* WARNING: Subroutine does not return */
@@ -12407,7 +12406,7 @@ cRBT_SMAA_ResolveIndirect<R_TG_Handle,R_TG_Handle,R_TG_Handle>
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_148.handleArgs[local_148.handleArgCount] = &<args_2>->index;
+  local_148.handleArgs[local_148.handleArgCount] = &args_2->index;
   local_148.handleArgCount = local_148.handleArgCount + 1;
   uVar1 = R_TG_AddTask(context,g_R_TG_Def_RBT_SMAA_ResolveIndirect.m_index,&local_148);
   return uVar1;
@@ -12953,8 +12952,8 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_RBT_GP_ClearCounterResourcesTo
 
 uint __cdecl
 cRBT_GP_ClearCounterResourcesToZero<R_TG_Handle,R_TG_Handle,R_TG_Handle,enum_GFX_GP_PASS>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>,R_TG_Handle *<args_2>,
-          GFX_GP_PASS *<args_3>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1,R_TG_Handle *args_2,
+          GFX_GP_PASS *args_3)
 
 {
   uint uVar1;
@@ -12965,14 +12964,14 @@ cRBT_GP_ClearCounterResourcesToZero<R_TG_Handle,R_TG_Handle,R_TG_Handle,enum_GFX
   local_38 = __security_cookie ^ (ulonglong)auStackY_188;
   memset(&local_158,0,0x118);
   local_158.handleArgCount = local_158.handleArgCount + 1;
-  local_158.handleArgs[0] = &<args_0>->index;
+  local_158.handleArgs[0] = &args_0->index;
   if (0x1d < local_158.handleArgCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.h",0x7a,
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[local_158.handleArgCount] = &<args_1>->index;
+  local_158.handleArgs[local_158.handleArgCount] = &args_1->index;
   local_158.handleArgCount = local_158.handleArgCount + 1;
   if (0x1d < local_158.handleArgCount) {
                     /* WARNING: Subroutine does not return */
@@ -12980,7 +12979,7 @@ cRBT_GP_ClearCounterResourcesToZero<R_TG_Handle,R_TG_Handle,R_TG_Handle,enum_GFX
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[local_158.handleArgCount] = &<args_2>->index;
+  local_158.handleArgs[local_158.handleArgCount] = &args_2->index;
   local_158.handleArgCount = local_158.handleArgCount + 1;
   if (0x1d < local_158.handleArgCount) {
                     /* WARNING: Subroutine does not return */
@@ -12988,7 +12987,7 @@ cRBT_GP_ClearCounterResourcesToZero<R_TG_Handle,R_TG_Handle,R_TG_Handle,enum_GFX
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.paramArgs[local_158.paramArgCount] = *<args_3>;
+  local_158.paramArgs[local_158.paramArgCount] = *args_3;
   local_158.paramArgCount = local_158.paramArgCount + 1;
   uVar1 = R_TG_AddTask(context,g_R_TG_Def_RBT_GP_ClearCounterResourcesToZero.m_index,&local_158);
   return uVar1;
@@ -13110,7 +13109,7 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_RBT_EffectLighting_Process__(v
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "D3D12_RESOURCE_STATES": Some values do not have unique names */
 
-uint __cdecl cRBT_DXR_Add<R_TG_Handle>(R_TG_Script *context,R_TG_Handle *<args_0>)
+uint __cdecl cRBT_DXR_Add<R_TG_Handle>(R_TG_Script *context,R_TG_Handle *args_0)
 
 {
   uint uVar1;
@@ -13121,7 +13120,7 @@ uint __cdecl cRBT_DXR_Add<R_TG_Handle>(R_TG_Script *context,R_TG_Handle *<args_0
   local_18 = __security_cookie ^ (ulonglong)auStack_158;
   memset(&local_138,0,0x118);
   local_138.handleArgCount = local_138.handleArgCount + 1;
-  local_138.handleArgs[0] = &<args_0>->index;
+  local_138.handleArgs[0] = &args_0->index;
   uVar1 = R_TG_AddTask(context,g_R_TG_Def_RBT_DXR_Add.m_index,&local_138);
   return uVar1;
 }
@@ -13148,11 +13147,11 @@ uint __cdecl cRBT_DXR_Add<R_TG_Handle>(R_TG_Script *context,R_TG_Handle *<args_0
 
 uint __cdecl
 cRBT_EffectLighting_Process<enum_EffectLightingProcessType,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
-          (R_TG_Script *context,EffectLightingProcessType *<args_0>,R_TG_Handle *<args_1>,
-          R_TG_Handle *<args_2>,R_TG_Handle *<args_3>,R_TG_Handle *<args_4>,R_TG_Handle *<args_5>,
-          R_TG_Handle *<args_6>,R_TG_Handle *<args_7>,R_TG_Handle *<args_8>,R_TG_Handle *<args_9>,
-          R_TG_Handle *<args_10>,R_TG_Handle *<args_11>,R_TG_Handle *<args_12>,
-          R_TG_Handle *<args_13>,R_TG_Handle *<args_14>,R_TG_Handle *<args_15>)
+          (R_TG_Script *context,EffectLightingProcessType *args_0,R_TG_Handle *args_1,
+          R_TG_Handle *args_2,R_TG_Handle *args_3,R_TG_Handle *args_4,R_TG_Handle *args_5,
+          R_TG_Handle *args_6,R_TG_Handle *args_7,R_TG_Handle *args_8,R_TG_Handle *args_9,
+          R_TG_Handle *args_10,R_TG_Handle *args_11,R_TG_Handle *args_12,R_TG_Handle *args_13,
+          R_TG_Handle *args_14,R_TG_Handle *args_15)
 
 {
   EffectLightingProcessType EVar1;
@@ -13162,7 +13161,7 @@ cRBT_EffectLighting_Process<enum_EffectLightingProcessType,R_TG_Handle,R_TG_Hand
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_1d8;
-  EVar1 = *<args_0>;
+  EVar1 = *args_0;
   memset(&local_148,0,0x118);
   if ((int)EVar1 < 0) {
                     /* WARNING: Subroutine does not return */
@@ -13178,9 +13177,9 @@ cRBT_EffectLighting_Process<enum_EffectLightingProcessType,R_TG_Handle,R_TG_Hand
   local_148.paramArgs[local_148.paramArgCount] = EVar1;
   local_148.paramArgCount = local_148.paramArgCount + 1;
   uVar2 = R_TG_AddTask<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
-                    (context,g_R_TG_Def_RBT_EffectLighting_Process.m_index,&local_148,<args_1>,
-                     <args_2>,<args_3>,<args_4>,<args_5>,<args_6>,<args_7>,<args_8>,<args_9>,
-                     <args_10>,<args_11>,<args_12>,<args_13>,<args_14>,<args_15>);
+                    (context,g_R_TG_Def_RBT_EffectLighting_Process.m_index,&local_148,args_1,args_2,
+                     args_3,args_4,args_5,args_6,args_7,args_8,args_9,args_10,args_11,args_12,
+                     args_13,args_14,args_15);
   return uVar2;
 }
 
@@ -13338,9 +13337,8 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_RBT_SpotShadow_Draw__(void)
 
 uint __cdecl
 cRBT_SpotShadow_Draw<R_TG_Handle,unsigned_int,unsigned_int,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,uint *<args_1>,uint *<args_2>,
-          R_TG_Handle *<args_3>,R_TG_Handle *<args_4>,R_TG_Handle *<args_5>,R_TG_Handle *<args_6>,
-          R_TG_Handle *<args_7>)
+          (R_TG_Script *context,R_TG_Handle *args_0,uint *args_1,uint *args_2,R_TG_Handle *args_3,
+          R_TG_Handle *args_4,R_TG_Handle *args_5,R_TG_Handle *args_6,R_TG_Handle *args_7)
 
 {
   uint uVar1;
@@ -13351,8 +13349,8 @@ cRBT_SpotShadow_Draw<R_TG_Handle,unsigned_int,unsigned_int,R_TG_Handle,R_TG_Hand
   local_18 = __security_cookie ^ (ulonglong)auStackY_198;
   memset(&local_138,0,0x118);
   uVar1 = R_TG_AddTask<unsigned_int,unsigned_int,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
-                    (context,g_R_TG_Def_RBT_SpotShadow_Draw.m_index,&local_138,<args_0>,<args_1>,
-                     <args_2>,<args_3>,<args_4>,<args_5>,<args_6>,<args_7>);
+                    (context,g_R_TG_Def_RBT_SpotShadow_Draw.m_index,&local_138,args_0,args_1,args_2,
+                     args_3,args_4,args_5,args_6,args_7);
   return uVar1;
 }
 
@@ -13517,8 +13515,8 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_RBT_MBlur_TileNeighbor__(void)
 
 uint __cdecl
 cRBT_MBlur_TileNeighbor<unsigned_int,R_TG_Handle,R_TG_Handle,R_TG_Handle>
-          (R_TG_Script *context,uint *<args_0>,R_TG_Handle *<args_1>,R_TG_Handle *<args_2>,
-          R_TG_Handle *<args_3>)
+          (R_TG_Script *context,uint *args_0,R_TG_Handle *args_1,R_TG_Handle *args_2,
+          R_TG_Handle *args_3)
 
 {
   uint uVar1;
@@ -13528,7 +13526,7 @@ cRBT_MBlur_TileNeighbor<unsigned_int,R_TG_Handle,R_TG_Handle,R_TG_Handle>
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_178;
   memset(&local_148,0,0x118);
-  local_148.paramArgs[0] = *<args_0>;
+  local_148.paramArgs[0] = *args_0;
   local_148.paramArgCount = local_148.paramArgCount + 1;
   if (0x1d < local_148.handleArgCount) {
                     /* WARNING: Subroutine does not return */
@@ -13536,7 +13534,7 @@ cRBT_MBlur_TileNeighbor<unsigned_int,R_TG_Handle,R_TG_Handle,R_TG_Handle>
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_148.handleArgs[local_148.handleArgCount] = &<args_1>->index;
+  local_148.handleArgs[local_148.handleArgCount] = &args_1->index;
   local_148.handleArgCount = local_148.handleArgCount + 1;
   if (0x1d < local_148.handleArgCount) {
                     /* WARNING: Subroutine does not return */
@@ -13544,7 +13542,7 @@ cRBT_MBlur_TileNeighbor<unsigned_int,R_TG_Handle,R_TG_Handle,R_TG_Handle>
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_148.handleArgs[local_148.handleArgCount] = &<args_2>->index;
+  local_148.handleArgs[local_148.handleArgCount] = &args_2->index;
   uVar1 = local_148.handleArgCount + 1;
   if (0x1d < uVar1) {
     local_148.handleArgCount = uVar1;
@@ -13553,7 +13551,7 @@ cRBT_MBlur_TileNeighbor<unsigned_int,R_TG_Handle,R_TG_Handle,R_TG_Handle>
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_148.handleArgs[uVar1] = &<args_3>->index;
+  local_148.handleArgs[uVar1] = &args_3->index;
   local_148.handleArgCount = local_148.handleArgCount + 2;
   uVar1 = R_TG_AddTask(context,g_R_TG_Def_RBT_MBlur_TileNeighbor.m_index,&local_148);
   return uVar1;
@@ -13678,8 +13676,8 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_RBT_Tonemap_CalculateExposure_
 
 uint __cdecl
 cRBT_ResolveFloatZ_Full_VRS<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>,R_TG_Handle *<args_2>,
-          R_TG_Handle *<args_3>,R_TG_Handle *<args_4>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1,R_TG_Handle *args_2,
+          R_TG_Handle *args_3,R_TG_Handle *args_4)
 
 {
   uint uVar1;
@@ -13690,14 +13688,14 @@ cRBT_ResolveFloatZ_Full_VRS<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG
   local_38 = __security_cookie ^ (ulonglong)auStackY_188;
   memset(&local_158,0,0x118);
   local_158.handleArgCount = local_158.handleArgCount + 1;
-  local_158.handleArgs[0] = &<args_0>->index;
+  local_158.handleArgs[0] = &args_0->index;
   if (0x1d < local_158.handleArgCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.h",0x7a,
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[local_158.handleArgCount] = &<args_1>->index;
+  local_158.handleArgs[local_158.handleArgCount] = &args_1->index;
   local_158.handleArgCount = local_158.handleArgCount + 1;
   if (0x1d < local_158.handleArgCount) {
                     /* WARNING: Subroutine does not return */
@@ -13705,7 +13703,7 @@ cRBT_ResolveFloatZ_Full_VRS<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[local_158.handleArgCount] = &<args_2>->index;
+  local_158.handleArgs[local_158.handleArgCount] = &args_2->index;
   uVar1 = local_158.handleArgCount + 1;
   if (0x1d < uVar1) {
     local_158.handleArgCount = uVar1;
@@ -13714,7 +13712,7 @@ cRBT_ResolveFloatZ_Full_VRS<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[uVar1] = &<args_3>->index;
+  local_158.handleArgs[uVar1] = &args_3->index;
   uVar1 = local_158.handleArgCount + 2;
   if (0x1d < uVar1) {
     local_158.handleArgCount = uVar1;
@@ -13723,7 +13721,7 @@ cRBT_ResolveFloatZ_Full_VRS<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[uVar1] = &<args_4>->index;
+  local_158.handleArgs[uVar1] = &args_4->index;
   local_158.handleArgCount = local_158.handleArgCount + 3;
   uVar1 = R_TG_AddTask(context,g_R_TG_Def_RBT_ResolveFloatZ_Full_VRS.m_index,&local_158);
   return uVar1;
@@ -13751,8 +13749,8 @@ cRBT_ResolveFloatZ_Full_VRS<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG
 
 uint __cdecl
 cRBT_Tonemap_CalculateExposure<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>,R_TG_Handle *<args_2>,
-          R_TG_Handle *<args_3>,R_TG_Handle *<args_4>,R_TG_Handle *<args_5>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1,R_TG_Handle *args_2,
+          R_TG_Handle *args_3,R_TG_Handle *args_4,R_TG_Handle *args_5)
 
 {
   uint uVar1;
@@ -13763,14 +13761,14 @@ cRBT_Tonemap_CalculateExposure<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R
   local_38 = __security_cookie ^ (ulonglong)auStackY_188;
   memset(&local_158,0,0x118);
   local_158.handleArgCount = local_158.handleArgCount + 1;
-  local_158.handleArgs[0] = &<args_0>->index;
+  local_158.handleArgs[0] = &args_0->index;
   if (0x1d < local_158.handleArgCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.h",0x7a,
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[local_158.handleArgCount] = &<args_1>->index;
+  local_158.handleArgs[local_158.handleArgCount] = &args_1->index;
   local_158.handleArgCount = local_158.handleArgCount + 1;
   if (0x1d < local_158.handleArgCount) {
                     /* WARNING: Subroutine does not return */
@@ -13778,7 +13776,7 @@ cRBT_Tonemap_CalculateExposure<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[local_158.handleArgCount] = &<args_2>->index;
+  local_158.handleArgs[local_158.handleArgCount] = &args_2->index;
   uVar1 = local_158.handleArgCount + 1;
   if (0x1d < uVar1) {
     local_158.handleArgCount = uVar1;
@@ -13787,7 +13785,7 @@ cRBT_Tonemap_CalculateExposure<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[uVar1] = &<args_3>->index;
+  local_158.handleArgs[uVar1] = &args_3->index;
   uVar1 = local_158.handleArgCount + 2;
   if (0x1d < uVar1) {
     local_158.handleArgCount = uVar1;
@@ -13796,7 +13794,7 @@ cRBT_Tonemap_CalculateExposure<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[uVar1] = &<args_4>->index;
+  local_158.handleArgs[uVar1] = &args_4->index;
   uVar1 = local_158.handleArgCount + 3;
   if (0x1d < uVar1) {
     local_158.handleArgCount = uVar1;
@@ -13805,7 +13803,7 @@ cRBT_Tonemap_CalculateExposure<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[uVar1] = &<args_5>->index;
+  local_158.handleArgs[uVar1] = &args_5->index;
   local_158.handleArgCount = local_158.handleArgCount + 4;
   uVar1 = R_TG_AddTask(context,g_R_TG_Def_RBT_Tonemap_CalculateExposure.m_index,&local_158);
   return uVar1;
@@ -14411,7 +14409,7 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_Util_CreateRelativeTexture_Ful
 
 uint __cdecl
 cRBT_DOF_TileNeighor<R_TG_Handle,R_TG_Handle>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1)
 
 {
   uint uVar1;
@@ -14422,14 +14420,14 @@ cRBT_DOF_TileNeighor<R_TG_Handle,R_TG_Handle>
   local_18 = __security_cookie ^ (ulonglong)auStackY_168;
   memset(&local_138,0,0x118);
   local_138.handleArgCount = local_138.handleArgCount + 1;
-  local_138.handleArgs[0] = &<args_0>->index;
+  local_138.handleArgs[0] = &args_0->index;
   if (0x1d < local_138.handleArgCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.h",0x7a,
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_138.handleArgs[local_138.handleArgCount] = &<args_1>->index;
+  local_138.handleArgs[local_138.handleArgCount] = &args_1->index;
   local_138.handleArgCount = local_138.handleArgCount + 1;
   uVar1 = R_TG_AddTask(context,g_R_TG_Def_RBT_DOF_TileNeighor.m_index,&local_138);
   return uVar1;
@@ -14457,9 +14455,9 @@ cRBT_DOF_TileNeighor<R_TG_Handle,R_TG_Handle>
 
 uint __cdecl
 cRBT_VRS_ResolveMask<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>,R_TG_Handle *<args_2>,
-          R_TG_Handle *<args_3>,R_TG_Handle *<args_4>,R_TG_Handle *<args_5>,R_TG_Handle *<args_6>,
-          R_TG_Handle *<args_7>,R_TG_Handle *<args_8>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1,R_TG_Handle *args_2,
+          R_TG_Handle *args_3,R_TG_Handle *args_4,R_TG_Handle *args_5,R_TG_Handle *args_6,
+          R_TG_Handle *args_7,R_TG_Handle *args_8)
 
 {
   uint uVar1;
@@ -14470,8 +14468,8 @@ cRBT_VRS_ResolveMask<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle
   local_18 = __security_cookie ^ (ulonglong)auStackY_198;
   memset(&local_138,0,0x118);
   uVar1 = R_TG_AddTask<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
-                    (context,g_R_TG_Def_RBT_VRS_ResolveMask.m_index,&local_138,<args_0>,<args_1>,
-                     <args_2>,<args_3>,<args_4>,<args_5>,<args_6>,<args_7>,<args_8>);
+                    (context,g_R_TG_Def_RBT_VRS_ResolveMask.m_index,&local_138,args_0,args_1,args_2,
+                     args_3,args_4,args_5,args_6,args_7,args_8);
   return uVar1;
 }
 
@@ -14497,8 +14495,8 @@ cRBT_VRS_ResolveMask<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle
 
 uint __cdecl
 cUtil_CreateRelativeTexture_Full<R_TG_Handle,unsigned_int,enum_GfxRenderTargetFormat,int,unsigned_int,R_TG_Handle>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,uint *<args_1>,GfxRenderTargetFormat *<args_2>
-          ,int *<args_3>,uint *<args_4>,R_TG_Handle *<args_5>)
+          (R_TG_Script *context,R_TG_Handle *args_0,uint *args_1,GfxRenderTargetFormat *args_2,
+          int *args_3,uint *args_4,R_TG_Handle *args_5)
 
 {
   uint uVar1;
@@ -14509,8 +14507,8 @@ cUtil_CreateRelativeTexture_Full<R_TG_Handle,unsigned_int,enum_GfxRenderTargetFo
   local_18 = __security_cookie ^ (ulonglong)auStackY_188;
   memset(&local_138,0,0x118);
   uVar1 = R_TG_AddTask<unsigned_int,enum_GfxRenderTargetFormat,int,unsigned_int,R_TG_Handle>
-                    (context,g_R_TG_Def_Util_CreateRelativeTexture_Full.m_index,&local_138,<args_0>,
-                     <args_1>,<args_2>,<args_3>,<args_4>,<args_5>);
+                    (context,g_R_TG_Def_Util_CreateRelativeTexture_Full.m_index,&local_138,args_0,
+                     args_1,args_2,args_3,args_4,args_5);
   return uVar1;
 }
 
@@ -15023,8 +15021,8 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_RBT_SSAO_GenerateAOInlineResol
 
 uint __cdecl
 cRBT_SSAO_GenerateAOInlineResolve<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>,R_TG_Handle *<args_2>,
-          R_TG_Handle *<args_3>,R_TG_Handle *<args_4>,R_TG_Handle *<args_5>,R_TG_Handle *<args_6>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1,R_TG_Handle *args_2,
+          R_TG_Handle *args_3,R_TG_Handle *args_4,R_TG_Handle *args_5,R_TG_Handle *args_6)
 
 {
   uint uVar1;
@@ -15035,8 +15033,8 @@ cRBT_SSAO_GenerateAOInlineResolve<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handl
   local_18 = __security_cookie ^ (ulonglong)auStackY_188;
   memset(&local_138,0,0x118);
   uVar1 = R_TG_AddTask<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
-                    (context,g_R_TG_Def_RBT_SSAO_GenerateAOInlineResolve.m_index,&local_138,<args_0>
-                     ,<args_1>,<args_2>,<args_3>,<args_4>,<args_5>,<args_6>);
+                    (context,g_R_TG_Def_RBT_SSAO_GenerateAOInlineResolve.m_index,&local_138,args_0,
+                     args_1,args_2,args_3,args_4,args_5,args_6);
   return uVar1;
 }
 
@@ -15261,11 +15259,10 @@ RBT_Perceptual_Downsample
   local_48._20_4_ = *(undefined4 *)((longlong)&(pRVar1->m_tracking).m_name + 4);
   local_48._24_4_ = *(undefined4 *)&(pRVar1->m_tracking).m_location;
   local_48._28_4_ = *(undefined4 *)((longlong)&(pRVar1->m_tracking).m_location + 4);
-  local_28._4_4_ = local_48._4_4_;
   local_28._0_4_ = local_48._0_4_;
   local_28._4_4_ = local_48._4_4_;
-  local_28._12_4_ = local_48._12_4_;
   local_28._8_4_ = local_48._8_4_;
+  local_28._12_4_ = local_48._12_4_;
   local_28._16_4_ = local_48._16_4_;
   local_28._20_4_ = local_48._20_4_;
   local_28._24_4_ = local_48._24_4_;
@@ -15289,9 +15286,10 @@ RBT_Perceptual_Downsample
     }
   }
   local_28._0_4_ = local_48._0_4_;
+  local_28._4_4_ = local_48._4_4_;
   local_48._0_8_ = gfxContext->source;
-  local_28._12_4_ = local_48._12_4_;
   local_28._8_4_ = local_48._8_4_;
+  local_28._12_4_ = local_48._12_4_;
   local_48._8_8_ = gfxContext->state;
   local_28._16_4_ = local_48._16_4_;
   local_28._20_4_ = local_48._20_4_;
@@ -15371,15 +15369,14 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_RBT_DrawTrans__(void)
 
 uint __cdecl
 cRBT_DrawTrans<enum_GfxDrawListType,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
-          (R_TG_Script *context,GfxDrawListType *<args_0>,R_TG_Handle *<args_1>,
-          R_TG_Handle *<args_2>,R_TG_Handle *<args_3>,R_TG_Handle *<args_4>,R_TG_Handle *<args_5>,
-          R_TG_Handle *<args_6>,R_TG_Handle *<args_7>,R_TG_Handle *<args_8>,R_TG_Handle *<args_9>,
-          R_TG_Handle *<args_10>,R_TG_Handle *<args_11>,R_TG_Handle *<args_12>,
-          R_TG_Handle *<args_13>,R_TG_Handle *<args_14>,R_TG_Handle *<args_15>,
-          R_TG_Handle *<args_16>,R_TG_Handle *<args_17>,R_TG_Handle *<args_18>,
-          R_TG_Handle *<args_19>,R_TG_Handle *<args_20>,R_TG_Handle *<args_21>,
-          R_TG_Handle *<args_22>,R_TG_Handle *<args_23>,R_TG_Handle *<args_24>,
-          R_TG_Handle *<args_25>,R_TG_Handle *<args_26>,R_TG_Handle *<args_27>)
+          (R_TG_Script *context,GfxDrawListType *args_0,R_TG_Handle *args_1,R_TG_Handle *args_2,
+          R_TG_Handle *args_3,R_TG_Handle *args_4,R_TG_Handle *args_5,R_TG_Handle *args_6,
+          R_TG_Handle *args_7,R_TG_Handle *args_8,R_TG_Handle *args_9,R_TG_Handle *args_10,
+          R_TG_Handle *args_11,R_TG_Handle *args_12,R_TG_Handle *args_13,R_TG_Handle *args_14,
+          R_TG_Handle *args_15,R_TG_Handle *args_16,R_TG_Handle *args_17,R_TG_Handle *args_18,
+          R_TG_Handle *args_19,R_TG_Handle *args_20,R_TG_Handle *args_21,R_TG_Handle *args_22,
+          R_TG_Handle *args_23,R_TG_Handle *args_24,R_TG_Handle *args_25,R_TG_Handle *args_26,
+          R_TG_Handle *args_27)
 
 {
   GfxDrawListType GVar1;
@@ -15389,7 +15386,7 @@ cRBT_DrawTrans<enum_GfxDrawListType,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Han
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_248;
-  GVar1 = *<args_0>;
+  GVar1 = *args_0;
   memset(&local_158,0,0x118);
   if ((int)GVar1 < 0) {
                     /* WARNING: Subroutine does not return */
@@ -15410,13 +15407,13 @@ cRBT_DrawTrans<enum_GfxDrawListType,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Han
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[local_158.handleArgCount] = &<args_1>->index;
+  local_158.handleArgs[local_158.handleArgCount] = &args_1->index;
   local_158.handleArgCount = local_158.handleArgCount + 1;
   uVar2 = R_TG_AddTask<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
-                    (context,g_R_TG_Def_RBT_DrawTrans.m_index,&local_158,<args_2>,<args_3>,<args_4>,
-                     <args_5>,<args_6>,<args_7>,<args_8>,<args_9>,<args_10>,<args_11>,<args_12>,
-                     <args_13>,<args_14>,<args_15>,<args_16>,<args_17>,<args_18>,<args_19>,<args_20>
-                     ,<args_21>,<args_22>,<args_23>,<args_24>,<args_25>,<args_26>,<args_27>);
+                    (context,g_R_TG_Def_RBT_DrawTrans.m_index,&local_158,args_2,args_3,args_4,args_5
+                     ,args_6,args_7,args_8,args_9,args_10,args_11,args_12,args_13,args_14,args_15,
+                     args_16,args_17,args_18,args_19,args_20,args_21,args_22,args_23,args_24,args_25
+                     ,args_26,args_27);
   return uVar2;
 }
 
@@ -15647,9 +15644,8 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_Util_CreateRelativeTexture_Hal
 
 uint __cdecl
 cRBT_SpotShadow_DrawStatics<R_TG_Handle,unsigned_int,unsigned_int,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,uint *<args_1>,uint *<args_2>,
-          R_TG_Handle *<args_3>,R_TG_Handle *<args_4>,R_TG_Handle *<args_5>,R_TG_Handle *<args_6>,
-          R_TG_Handle *<args_7>)
+          (R_TG_Script *context,R_TG_Handle *args_0,uint *args_1,uint *args_2,R_TG_Handle *args_3,
+          R_TG_Handle *args_4,R_TG_Handle *args_5,R_TG_Handle *args_6,R_TG_Handle *args_7)
 
 {
   uint uVar1;
@@ -15660,8 +15656,8 @@ cRBT_SpotShadow_DrawStatics<R_TG_Handle,unsigned_int,unsigned_int,R_TG_Handle,R_
   local_18 = __security_cookie ^ (ulonglong)auStackY_198;
   memset(&local_138,0,0x118);
   uVar1 = R_TG_AddTask<unsigned_int,unsigned_int,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
-                    (context,g_R_TG_Def_RBT_SpotShadow_DrawStatics.m_index,&local_138,<args_0>,
-                     <args_1>,<args_2>,<args_3>,<args_4>,<args_5>,<args_6>,<args_7>);
+                    (context,g_R_TG_Def_RBT_SpotShadow_DrawStatics.m_index,&local_138,args_0,args_1,
+                     args_2,args_3,args_4,args_5,args_6,args_7);
   return uVar1;
 }
 
@@ -15687,8 +15683,8 @@ cRBT_SpotShadow_DrawStatics<R_TG_Handle,unsigned_int,unsigned_int,R_TG_Handle,R_
 
 uint __cdecl
 cUtil_CreateRelativeTexture_Half<R_TG_Handle,unsigned_int,enum_GfxRenderTargetFormat,int,unsigned_int,R_TG_Handle>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,uint *<args_1>,GfxRenderTargetFormat *<args_2>
-          ,int *<args_3>,uint *<args_4>,R_TG_Handle *<args_5>)
+          (R_TG_Script *context,R_TG_Handle *args_0,uint *args_1,GfxRenderTargetFormat *args_2,
+          int *args_3,uint *args_4,R_TG_Handle *args_5)
 
 {
   uint uVar1;
@@ -15699,8 +15695,8 @@ cUtil_CreateRelativeTexture_Half<R_TG_Handle,unsigned_int,enum_GfxRenderTargetFo
   local_18 = __security_cookie ^ (ulonglong)auStackY_188;
   memset(&local_138,0,0x118);
   uVar1 = R_TG_AddTask<unsigned_int,enum_GfxRenderTargetFormat,int,unsigned_int,R_TG_Handle>
-                    (context,g_R_TG_Def_Util_CreateRelativeTexture_Half.m_index,&local_138,<args_0>,
-                     <args_1>,<args_2>,<args_3>,<args_4>,<args_5>);
+                    (context,g_R_TG_Def_Util_CreateRelativeTexture_Half.m_index,&local_138,args_0,
+                     args_1,args_2,args_3,args_4,args_5);
   return uVar1;
 }
 
@@ -15962,7 +15958,7 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_RBT_VOL_SampleAmbientMultiLigh
 
 uint __cdecl
 cRBT_DOF_CreateTemporal<R_TG_Handle,R_TG_Handle,R_TG_Handle>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>,R_TG_Handle *<args_2>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1,R_TG_Handle *args_2)
 
 {
   uint uVar1;
@@ -15973,14 +15969,14 @@ cRBT_DOF_CreateTemporal<R_TG_Handle,R_TG_Handle,R_TG_Handle>
   local_28 = __security_cookie ^ (ulonglong)auStackY_178;
   memset(&local_148,0,0x118);
   local_148.handleArgCount = local_148.handleArgCount + 1;
-  local_148.handleArgs[0] = &<args_0>->index;
+  local_148.handleArgs[0] = &args_0->index;
   if (0x1d < local_148.handleArgCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.h",0x7a,
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_148.handleArgs[local_148.handleArgCount] = &<args_1>->index;
+  local_148.handleArgs[local_148.handleArgCount] = &args_1->index;
   local_148.handleArgCount = local_148.handleArgCount + 1;
   if (0x1d < local_148.handleArgCount) {
                     /* WARNING: Subroutine does not return */
@@ -15988,7 +15984,7 @@ cRBT_DOF_CreateTemporal<R_TG_Handle,R_TG_Handle,R_TG_Handle>
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_148.handleArgs[local_148.handleArgCount] = &<args_2>->index;
+  local_148.handleArgs[local_148.handleArgCount] = &args_2->index;
   local_148.handleArgCount = local_148.handleArgCount + 1;
   uVar1 = R_TG_AddTask(context,g_R_TG_Def_RBT_DOF_CreateTemporal.m_index,&local_148);
   return uVar1;
@@ -16016,8 +16012,8 @@ cRBT_DOF_CreateTemporal<R_TG_Handle,R_TG_Handle,R_TG_Handle>
 
 uint __cdecl
 cRBT_MDAO_ComputeOcclusionInlineResolve<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>,R_TG_Handle *<args_2>,
-          R_TG_Handle *<args_3>,R_TG_Handle *<args_4>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1,R_TG_Handle *args_2,
+          R_TG_Handle *args_3,R_TG_Handle *args_4)
 
 {
   uint uVar1;
@@ -16028,14 +16024,14 @@ cRBT_MDAO_ComputeOcclusionInlineResolve<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG
   local_38 = __security_cookie ^ (ulonglong)auStackY_188;
   memset(&local_158,0,0x118);
   local_158.handleArgCount = local_158.handleArgCount + 1;
-  local_158.handleArgs[0] = &<args_0>->index;
+  local_158.handleArgs[0] = &args_0->index;
   if (0x1d < local_158.handleArgCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.h",0x7a,
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[local_158.handleArgCount] = &<args_1>->index;
+  local_158.handleArgs[local_158.handleArgCount] = &args_1->index;
   local_158.handleArgCount = local_158.handleArgCount + 1;
   if (0x1d < local_158.handleArgCount) {
                     /* WARNING: Subroutine does not return */
@@ -16043,7 +16039,7 @@ cRBT_MDAO_ComputeOcclusionInlineResolve<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[local_158.handleArgCount] = &<args_2>->index;
+  local_158.handleArgs[local_158.handleArgCount] = &args_2->index;
   uVar1 = local_158.handleArgCount + 1;
   if (0x1d < uVar1) {
     local_158.handleArgCount = uVar1;
@@ -16052,7 +16048,7 @@ cRBT_MDAO_ComputeOcclusionInlineResolve<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[uVar1] = &<args_3>->index;
+  local_158.handleArgs[uVar1] = &args_3->index;
   uVar1 = local_158.handleArgCount + 2;
   if (0x1d < uVar1) {
     local_158.handleArgCount = uVar1;
@@ -16061,7 +16057,7 @@ cRBT_MDAO_ComputeOcclusionInlineResolve<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[uVar1] = &<args_4>->index;
+  local_158.handleArgs[uVar1] = &args_4->index;
   local_158.handleArgCount = local_158.handleArgCount + 3;
   uVar1 = R_TG_AddTask(context,g_R_TG_Def_RBT_MDAO_ComputeOcclusionInlineResolve.m_index,&local_158)
   ;
@@ -16090,9 +16086,8 @@ cRBT_MDAO_ComputeOcclusionInlineResolve<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG
 
 uint __cdecl
 cRBT_VOL_SampleAmbientMultiLightGrid<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,unsigned_int,unsigned_int,R_TG_Handle>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>,R_TG_Handle *<args_2>,
-          R_TG_Handle *<args_3>,R_TG_Handle *<args_4>,uint *<args_5>,uint *<args_6>,
-          R_TG_Handle *<args_7>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1,R_TG_Handle *args_2,
+          R_TG_Handle *args_3,R_TG_Handle *args_4,uint *args_5,uint *args_6,R_TG_Handle *args_7)
 
 {
   uint uVar1;
@@ -16104,7 +16099,7 @@ cRBT_VOL_SampleAmbientMultiLightGrid<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Ha
   memset(&local_138,0,0x118);
   uVar1 = R_TG_AddTask<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,unsigned_int,unsigned_int,R_TG_Handle>
                     (context,g_R_TG_Def_RBT_VOL_SampleAmbientMultiLightGrid.m_index,&local_138,
-                     <args_0>,<args_1>,<args_2>,<args_3>,<args_4>,<args_5>,<args_6>,<args_7>);
+                     args_0,args_1,args_2,args_3,args_4,args_5,args_6,args_7);
   return uVar1;
 }
 
@@ -16235,10 +16230,10 @@ RBT_MBlur_Filter(GfxCmdBufContext *gfxContext,GfxTaskInfo *taskInfo,GfxViewInfo 
   uStack_94 = *(undefined4 *)((longlong)&pRVar1[2].m_tracking.m_name + 4);
   uStack_90 = *(undefined4 *)&pRVar1[2].m_tracking.m_location;
   uStack_8c = *(undefined4 *)((longlong)&pRVar1[2].m_tracking.m_location + 4);
-  local_48._4_4_ = local_a8._4_4_;
   local_48._0_4_ = local_a8._0_4_;
-  local_48._8_4_ = local_a8._8_4_;
+  local_48._4_4_ = local_a8._4_4_;
   local_48._12_4_ = local_a8._12_4_;
+  local_48._8_4_ = local_a8._8_4_;
   local_48._16_4_ = uStack_98;
   local_48._20_4_ = uStack_94;
   local_48._24_4_ = uStack_90;
@@ -16261,11 +16256,11 @@ RBT_MBlur_Filter(GfxCmdBufContext *gfxContext,GfxTaskInfo *taskInfo,GfxViewInfo 
                         );
     }
   }
-  local_48._4_4_ = local_a8._4_4_;
   local_48._0_4_ = local_a8._0_4_;
+  local_48._4_4_ = local_a8._4_4_;
   local_a8._0_8_ = gfxContext->source;
-  local_48._8_4_ = local_a8._8_4_;
   local_48._12_4_ = local_a8._12_4_;
+  local_48._8_4_ = local_a8._8_4_;
   local_a8._8_8_ = gfxContext->state;
   local_48._16_4_ = uStack_98;
   local_48._20_4_ = uStack_94;
@@ -16346,13 +16341,12 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_RBT_DrawOpaqueSSS__(void)
 
 uint __cdecl
 cRBT_DrawOpaqueSSS<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>,R_TG_Handle *<args_2>,
-          R_TG_Handle *<args_3>,R_TG_Handle *<args_4>,R_TG_Handle *<args_5>,R_TG_Handle *<args_6>,
-          R_TG_Handle *<args_7>,R_TG_Handle *<args_8>,R_TG_Handle *<args_9>,R_TG_Handle *<args_10>,
-          R_TG_Handle *<args_11>,R_TG_Handle *<args_12>,R_TG_Handle *<args_13>,
-          R_TG_Handle *<args_14>,R_TG_Handle *<args_15>,R_TG_Handle *<args_16>,
-          R_TG_Handle *<args_17>,R_TG_Handle *<args_18>,R_TG_Handle *<args_19>,
-          R_TG_Handle *<args_20>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1,R_TG_Handle *args_2,
+          R_TG_Handle *args_3,R_TG_Handle *args_4,R_TG_Handle *args_5,R_TG_Handle *args_6,
+          R_TG_Handle *args_7,R_TG_Handle *args_8,R_TG_Handle *args_9,R_TG_Handle *args_10,
+          R_TG_Handle *args_11,R_TG_Handle *args_12,R_TG_Handle *args_13,R_TG_Handle *args_14,
+          R_TG_Handle *args_15,R_TG_Handle *args_16,R_TG_Handle *args_17,R_TG_Handle *args_18,
+          R_TG_Handle *args_19,R_TG_Handle *args_20)
 
 {
   uint uVar1;
@@ -16363,10 +16357,9 @@ cRBT_DrawOpaqueSSS<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R
   local_18 = __security_cookie ^ (ulonglong)auStackY_1f8;
   memset(&local_138,0,0x118);
   uVar1 = R_TG_AddTask<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
-                    (context,g_R_TG_Def_RBT_DrawOpaqueSSS.m_index,&local_138,<args_0>,<args_1>,
-                     <args_2>,<args_3>,<args_4>,<args_5>,<args_6>,<args_7>,<args_8>,<args_9>,
-                     <args_10>,<args_11>,<args_12>,<args_13>,<args_14>,<args_15>,<args_16>,<args_17>
-                     ,<args_18>,<args_19>,<args_20>);
+                    (context,g_R_TG_Def_RBT_DrawOpaqueSSS.m_index,&local_138,args_0,args_1,args_2,
+                     args_3,args_4,args_5,args_6,args_7,args_8,args_9,args_10,args_11,args_12,
+                     args_13,args_14,args_15,args_16,args_17,args_18,args_19,args_20);
   return uVar1;
 }
 
@@ -17079,7 +17072,7 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_RBT_DXR_BuildBlas__(void)
 
 uint __cdecl
 cRBT_DXR_BuildBlas<R_TG_Handle,R_TG_Handle>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1)
 
 {
   uint uVar1;
@@ -17090,14 +17083,14 @@ cRBT_DXR_BuildBlas<R_TG_Handle,R_TG_Handle>
   local_18 = __security_cookie ^ (ulonglong)auStackY_168;
   memset(&local_138,0,0x118);
   local_138.handleArgCount = local_138.handleArgCount + 1;
-  local_138.handleArgs[0] = &<args_0>->index;
+  local_138.handleArgs[0] = &args_0->index;
   if (0x1d < local_138.handleArgCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.h",0x7a,
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_138.handleArgs[local_138.handleArgCount] = &<args_1>->index;
+  local_138.handleArgs[local_138.handleArgCount] = &args_1->index;
   local_138.handleArgCount = local_138.handleArgCount + 1;
   uVar1 = R_TG_AddTask(context,g_R_TG_Def_RBT_DXR_BuildBlas.m_index,&local_138);
   return uVar1;
@@ -17394,9 +17387,10 @@ RBT_SunShadow_DrawCache
     uStack_64 = *(undefined4 *)((longlong)&pRVar2[4].m_tracking.m_name + 4);
     uStack_60 = *(undefined4 *)&pRVar2[4].m_tracking.m_location;
     uStack_5c = *(undefined4 *)((longlong)&pRVar2[4].m_tracking.m_location + 4);
+    local_38._0_4_ = local_78._0_4_;
     local_38._4_4_ = local_78._4_4_;
-    local_38._12_4_ = local_78._12_4_;
     local_38._8_4_ = local_78._8_4_;
+    local_38._12_4_ = local_78._12_4_;
     local_38._16_4_ = uStack_68;
     local_38._20_4_ = uStack_64;
     local_38._24_4_ = uStack_60;
@@ -17418,10 +17412,11 @@ RBT_SunShadow_DrawCache
                            "%s");
       }
     }
+    local_38._0_4_ = local_78._0_4_;
     local_38._4_4_ = local_78._4_4_;
     local_78._0_8_ = gfxContext->source;
-    local_38._12_4_ = local_78._12_4_;
     local_38._8_4_ = local_78._8_4_;
+    local_38._12_4_ = local_78._12_4_;
     local_78._8_8_ = gfxContext->state;
     local_38._16_4_ = uStack_68;
     local_38._20_4_ = uStack_64;
@@ -17558,7 +17553,7 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_RBT_SpotShadow_CopyHTile__(voi
 
 uint __cdecl
 cRBT_LGV_SampleLightingMultiLightGrid_GenerateLightGridMasks<R_TG_Handle,R_TG_Handle>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1)
 
 {
   uint uVar1;
@@ -17569,14 +17564,14 @@ cRBT_LGV_SampleLightingMultiLightGrid_GenerateLightGridMasks<R_TG_Handle,R_TG_Ha
   local_18 = __security_cookie ^ (ulonglong)auStackY_168;
   memset(&local_138,0,0x118);
   local_138.handleArgCount = local_138.handleArgCount + 1;
-  local_138.handleArgs[0] = &<args_0>->index;
+  local_138.handleArgs[0] = &args_0->index;
   if (0x1d < local_138.handleArgCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.h",0x7a,
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_138.handleArgs[local_138.handleArgCount] = &<args_1>->index;
+  local_138.handleArgs[local_138.handleArgCount] = &args_1->index;
   local_138.handleArgCount = local_138.handleArgCount + 1;
   uVar1 = R_TG_AddTask(context,g_R_TG_Def_RBT_LGV_SampleLightingMultiLightGrid_GenerateLightGridMasks
                                .m_index,&local_138);
@@ -17605,7 +17600,7 @@ cRBT_LGV_SampleLightingMultiLightGrid_GenerateLightGridMasks<R_TG_Handle,R_TG_Ha
 
 uint __cdecl
 cRBT_SpotShadow_CopyHTile<R_TG_Handle,R_TG_Handle>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1)
 
 {
   uint uVar1;
@@ -17616,14 +17611,14 @@ cRBT_SpotShadow_CopyHTile<R_TG_Handle,R_TG_Handle>
   local_18 = __security_cookie ^ (ulonglong)auStackY_168;
   memset(&local_138,0,0x118);
   local_138.handleArgCount = local_138.handleArgCount + 1;
-  local_138.handleArgs[0] = &<args_0>->index;
+  local_138.handleArgs[0] = &args_0->index;
   if (0x1d < local_138.handleArgCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.h",0x7a,
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_138.handleArgs[local_138.handleArgCount] = &<args_1>->index;
+  local_138.handleArgs[local_138.handleArgCount] = &args_1->index;
   local_138.handleArgCount = local_138.handleArgCount + 1;
   uVar1 = R_TG_AddTask(context,g_R_TG_Def_RBT_SpotShadow_CopyHTile.m_index,&local_138);
   return uVar1;
@@ -17965,8 +17960,8 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_RBT_SMAA_MorphologicalAntialia
 
 uint __cdecl
 cRBT_MBlur_Filter<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,float>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>,R_TG_Handle *<args_2>,
-          R_TG_Handle *<args_3>,float *<args_4>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1,R_TG_Handle *args_2,
+          R_TG_Handle *args_3,float *args_4)
 
 {
   uint uVar1;
@@ -17977,14 +17972,14 @@ cRBT_MBlur_Filter<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,float>
   local_38 = __security_cookie ^ (ulonglong)auStackY_198;
   memset(&local_158,0,0x118);
   local_158.handleArgCount = local_158.handleArgCount + 1;
-  local_158.handleArgs[0] = &<args_0>->index;
+  local_158.handleArgs[0] = &args_0->index;
   if (0x1d < local_158.handleArgCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.h",0x7a,
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[local_158.handleArgCount] = &<args_1>->index;
+  local_158.handleArgs[local_158.handleArgCount] = &args_1->index;
   local_158.handleArgCount = local_158.handleArgCount + 1;
   if (0x1d < local_158.handleArgCount) {
                     /* WARNING: Subroutine does not return */
@@ -17992,7 +17987,7 @@ cRBT_MBlur_Filter<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,float>
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[local_158.handleArgCount] = &<args_2>->index;
+  local_158.handleArgs[local_158.handleArgCount] = &args_2->index;
   uVar1 = local_158.handleArgCount + 1;
   if (0x1d < uVar1) {
     local_158.handleArgCount = uVar1;
@@ -18001,7 +17996,7 @@ cRBT_MBlur_Filter<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,float>
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[uVar1] = &<args_3>->index;
+  local_158.handleArgs[uVar1] = &args_3->index;
   local_158.handleArgCount = local_158.handleArgCount + 2;
   if (0x1d < local_158.handleArgCount) {
                     /* WARNING: Subroutine does not return */
@@ -18009,7 +18004,7 @@ cRBT_MBlur_Filter<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,float>
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.paramArgs[local_158.paramArgCount] = (uint)*<args_4>;
+  local_158.paramArgs[local_158.paramArgCount] = (uint)*args_4;
   local_158.paramArgCount = local_158.paramArgCount + 1;
   uVar1 = R_TG_AddTask(context,g_R_TG_Def_RBT_MBlur_Filter.m_index,&local_158);
   return uVar1;
@@ -18037,8 +18032,8 @@ cRBT_MBlur_Filter<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,float>
 
 uint __cdecl
 cRBT_SMAA_MorphologicalAntialiasing<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>,R_TG_Handle *<args_2>,
-          R_TG_Handle *<args_3>,R_TG_Handle *<args_4>,R_TG_Handle *<args_5>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1,R_TG_Handle *args_2,
+          R_TG_Handle *args_3,R_TG_Handle *args_4,R_TG_Handle *args_5)
 
 {
   uint uVar1;
@@ -18049,14 +18044,14 @@ cRBT_SMAA_MorphologicalAntialiasing<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Han
   local_38 = __security_cookie ^ (ulonglong)auStackY_188;
   memset(&local_158,0,0x118);
   local_158.handleArgCount = local_158.handleArgCount + 1;
-  local_158.handleArgs[0] = &<args_0>->index;
+  local_158.handleArgs[0] = &args_0->index;
   if (0x1d < local_158.handleArgCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.h",0x7a,
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[local_158.handleArgCount] = &<args_1>->index;
+  local_158.handleArgs[local_158.handleArgCount] = &args_1->index;
   local_158.handleArgCount = local_158.handleArgCount + 1;
   if (0x1d < local_158.handleArgCount) {
                     /* WARNING: Subroutine does not return */
@@ -18064,7 +18059,7 @@ cRBT_SMAA_MorphologicalAntialiasing<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Han
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[local_158.handleArgCount] = &<args_2>->index;
+  local_158.handleArgs[local_158.handleArgCount] = &args_2->index;
   uVar1 = local_158.handleArgCount + 1;
   if (0x1d < uVar1) {
     local_158.handleArgCount = uVar1;
@@ -18073,7 +18068,7 @@ cRBT_SMAA_MorphologicalAntialiasing<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Han
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[uVar1] = &<args_3>->index;
+  local_158.handleArgs[uVar1] = &args_3->index;
   uVar1 = local_158.handleArgCount + 2;
   if (0x1d < uVar1) {
     local_158.handleArgCount = uVar1;
@@ -18082,7 +18077,7 @@ cRBT_SMAA_MorphologicalAntialiasing<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Han
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[uVar1] = &<args_4>->index;
+  local_158.handleArgs[uVar1] = &args_4->index;
   uVar1 = local_158.handleArgCount + 3;
   if (0x1d < uVar1) {
     local_158.handleArgCount = uVar1;
@@ -18091,7 +18086,7 @@ cRBT_SMAA_MorphologicalAntialiasing<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Han
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[uVar1] = &<args_5>->index;
+  local_158.handleArgs[uVar1] = &args_5->index;
   local_158.handleArgCount = local_158.handleArgCount + 4;
   uVar1 = R_TG_AddTask(context,g_R_TG_Def_RBT_SMAA_MorphologicalAntialiasing.m_index,&local_158);
   return uVar1;
@@ -18680,8 +18675,8 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_RBT_Perceptual_DownsampleCS__(
 
 uint __cdecl
 cRBT_GP_GenerateDynSurfData<R_TG_Handle,enum_GFX_GP_PASS,R_TG_Handle,R_TG_Handle,enum_GFX_GP_PASS,R_TG_Handle>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,GFX_GP_PASS *<args_1>,R_TG_Handle *<args_2>,
-          R_TG_Handle *<args_3>,GFX_GP_PASS *<args_4>,R_TG_Handle *<args_5>)
+          (R_TG_Script *context,R_TG_Handle *args_0,GFX_GP_PASS *args_1,R_TG_Handle *args_2,
+          R_TG_Handle *args_3,GFX_GP_PASS *args_4,R_TG_Handle *args_5)
 
 {
   uint uVar1;
@@ -18692,14 +18687,14 @@ cRBT_GP_GenerateDynSurfData<R_TG_Handle,enum_GFX_GP_PASS,R_TG_Handle,R_TG_Handle
   local_38 = __security_cookie ^ (ulonglong)auStackY_188;
   memset(&local_158,0,0x118);
   local_158.handleArgCount = local_158.handleArgCount + 1;
-  local_158.handleArgs[0] = &<args_0>->index;
+  local_158.handleArgs[0] = &args_0->index;
   if (0x1d < local_158.handleArgCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.h",0x83,
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.paramArgs[local_158.paramArgCount] = *<args_1>;
+  local_158.paramArgs[local_158.paramArgCount] = *args_1;
   local_158.paramArgCount = local_158.paramArgCount + 1;
   if (0x1d < local_158.handleArgCount) {
                     /* WARNING: Subroutine does not return */
@@ -18707,7 +18702,7 @@ cRBT_GP_GenerateDynSurfData<R_TG_Handle,enum_GFX_GP_PASS,R_TG_Handle,R_TG_Handle
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[local_158.handleArgCount] = &<args_2>->index;
+  local_158.handleArgs[local_158.handleArgCount] = &args_2->index;
   uVar1 = local_158.handleArgCount + 1;
   if (0x1d < uVar1) {
     local_158.handleArgCount = uVar1;
@@ -18716,7 +18711,7 @@ cRBT_GP_GenerateDynSurfData<R_TG_Handle,enum_GFX_GP_PASS,R_TG_Handle,R_TG_Handle
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[uVar1] = &<args_3>->index;
+  local_158.handleArgs[uVar1] = &args_3->index;
   local_158.handleArgCount = local_158.handleArgCount + 2;
   if (0x1d < local_158.handleArgCount) {
                     /* WARNING: Subroutine does not return */
@@ -18724,7 +18719,7 @@ cRBT_GP_GenerateDynSurfData<R_TG_Handle,enum_GFX_GP_PASS,R_TG_Handle,R_TG_Handle
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.paramArgs[local_158.paramArgCount] = *<args_4>;
+  local_158.paramArgs[local_158.paramArgCount] = *args_4;
   local_158.paramArgCount = local_158.paramArgCount + 1;
   if (0x1d < local_158.handleArgCount) {
                     /* WARNING: Subroutine does not return */
@@ -18732,7 +18727,7 @@ cRBT_GP_GenerateDynSurfData<R_TG_Handle,enum_GFX_GP_PASS,R_TG_Handle,R_TG_Handle
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[local_158.handleArgCount] = &<args_5>->index;
+  local_158.handleArgs[local_158.handleArgCount] = &args_5->index;
   local_158.handleArgCount = local_158.handleArgCount + 1;
   uVar1 = R_TG_AddTask(context,g_R_TG_Def_RBT_GP_GenerateDynSurfData.m_index,&local_158);
   return uVar1;
@@ -18760,8 +18755,8 @@ cRBT_GP_GenerateDynSurfData<R_TG_Handle,enum_GFX_GP_PASS,R_TG_Handle,R_TG_Handle
 
 uint __cdecl
 cRBT_Perceptual_DownsampleCS<R_TG_Handle,R_TG_Handle,int,enum_VeilTonemapMode>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>,int *<args_2>,
-          VeilTonemapMode *<args_3>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1,int *args_2,
+          VeilTonemapMode *args_3)
 
 {
   uint uVar1;
@@ -18772,10 +18767,10 @@ cRBT_Perceptual_DownsampleCS<R_TG_Handle,R_TG_Handle,int,enum_VeilTonemapMode>
   local_18 = __security_cookie ^ (ulonglong)auStackY_168;
   memset(&local_138,0,0x118);
   local_138.handleArgCount = local_138.handleArgCount + 1;
-  local_138.handleArgs[0] = &<args_0>->index;
+  local_138.handleArgs[0] = &args_0->index;
   uVar1 = R_TG_AddTask<int,enum_VeilTonemapMode>
-                    (context,g_R_TG_Def_RBT_Perceptual_DownsampleCS.m_index,&local_138,<args_1>,
-                     <args_2>,<args_3>);
+                    (context,g_R_TG_Def_RBT_Perceptual_DownsampleCS.m_index,&local_138,args_1,args_2
+                     ,args_3);
   return uVar1;
 }
 
@@ -18801,8 +18796,8 @@ cRBT_Perceptual_DownsampleCS<R_TG_Handle,R_TG_Handle,int,enum_VeilTonemapMode>
 
 uint __cdecl
 cRBT_Perceptual_DownsampleCS<R_TG_Handle,R_TG_Handle,unsigned_int,enum_VeilTonemapMode>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>,uint *<args_2>,
-          VeilTonemapMode *<args_3>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1,uint *args_2,
+          VeilTonemapMode *args_3)
 
 {
   uint uVar1;
@@ -18813,10 +18808,10 @@ cRBT_Perceptual_DownsampleCS<R_TG_Handle,R_TG_Handle,unsigned_int,enum_VeilTonem
   local_18 = __security_cookie ^ (ulonglong)auStackY_168;
   memset(&local_138,0,0x118);
   local_138.handleArgCount = local_138.handleArgCount + 1;
-  local_138.handleArgs[0] = &<args_0>->index;
+  local_138.handleArgs[0] = &args_0->index;
   uVar1 = R_TG_AddTask<unsigned_int,enum_VeilTonemapMode>
-                    (context,g_R_TG_Def_RBT_Perceptual_DownsampleCS.m_index,&local_138,<args_1>,
-                     <args_2>,<args_3>);
+                    (context,g_R_TG_Def_RBT_Perceptual_DownsampleCS.m_index,&local_138,args_1,args_2
+                     ,args_3);
   return uVar1;
 }
 
@@ -19234,8 +19229,8 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_RBT_SpotShadow_DrawDynamics__(
 
 uint __cdecl
 cRBT_ResolveFloatZ_Full<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>,R_TG_Handle *<args_2>,
-          R_TG_Handle *<args_3>,R_TG_Handle *<args_4>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1,R_TG_Handle *args_2,
+          R_TG_Handle *args_3,R_TG_Handle *args_4)
 
 {
   uint uVar1;
@@ -19246,14 +19241,14 @@ cRBT_ResolveFloatZ_Full<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Han
   local_38 = __security_cookie ^ (ulonglong)auStackY_188;
   memset(&local_158,0,0x118);
   local_158.handleArgCount = local_158.handleArgCount + 1;
-  local_158.handleArgs[0] = &<args_0>->index;
+  local_158.handleArgs[0] = &args_0->index;
   if (0x1d < local_158.handleArgCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.h",0x7a,
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[local_158.handleArgCount] = &<args_1>->index;
+  local_158.handleArgs[local_158.handleArgCount] = &args_1->index;
   local_158.handleArgCount = local_158.handleArgCount + 1;
   if (0x1d < local_158.handleArgCount) {
                     /* WARNING: Subroutine does not return */
@@ -19261,7 +19256,7 @@ cRBT_ResolveFloatZ_Full<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Han
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[local_158.handleArgCount] = &<args_2>->index;
+  local_158.handleArgs[local_158.handleArgCount] = &args_2->index;
   uVar1 = local_158.handleArgCount + 1;
   if (0x1d < uVar1) {
     local_158.handleArgCount = uVar1;
@@ -19270,7 +19265,7 @@ cRBT_ResolveFloatZ_Full<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Han
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[uVar1] = &<args_3>->index;
+  local_158.handleArgs[uVar1] = &args_3->index;
   uVar1 = local_158.handleArgCount + 2;
   if (0x1d < uVar1) {
     local_158.handleArgCount = uVar1;
@@ -19279,7 +19274,7 @@ cRBT_ResolveFloatZ_Full<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Han
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[uVar1] = &<args_4>->index;
+  local_158.handleArgs[uVar1] = &args_4->index;
   local_158.handleArgCount = local_158.handleArgCount + 3;
   uVar1 = R_TG_AddTask(context,g_R_TG_Def_RBT_ResolveFloatZ_Full.m_index,&local_158);
   return uVar1;
@@ -19307,8 +19302,8 @@ cRBT_ResolveFloatZ_Full<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Han
 
 uint __cdecl
 cRBT_SpotShadow_DrawDynamics<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>,R_TG_Handle *<args_2>,
-          R_TG_Handle *<args_3>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1,R_TG_Handle *args_2,
+          R_TG_Handle *args_3)
 
 {
   uint uVar1;
@@ -19319,14 +19314,14 @@ cRBT_SpotShadow_DrawDynamics<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
   local_28 = __security_cookie ^ (ulonglong)auStackY_178;
   memset(&local_148,0,0x118);
   local_148.handleArgCount = local_148.handleArgCount + 1;
-  local_148.handleArgs[0] = &<args_0>->index;
+  local_148.handleArgs[0] = &args_0->index;
   if (0x1d < local_148.handleArgCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.h",0x7a,
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_148.handleArgs[local_148.handleArgCount] = &<args_1>->index;
+  local_148.handleArgs[local_148.handleArgCount] = &args_1->index;
   local_148.handleArgCount = local_148.handleArgCount + 1;
   if (0x1d < local_148.handleArgCount) {
                     /* WARNING: Subroutine does not return */
@@ -19334,7 +19329,7 @@ cRBT_SpotShadow_DrawDynamics<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_148.handleArgs[local_148.handleArgCount] = &<args_2>->index;
+  local_148.handleArgs[local_148.handleArgCount] = &args_2->index;
   uVar1 = local_148.handleArgCount + 1;
   if (0x1d < uVar1) {
     local_148.handleArgCount = uVar1;
@@ -19343,7 +19338,7 @@ cRBT_SpotShadow_DrawDynamics<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_148.handleArgs[uVar1] = &<args_3>->index;
+  local_148.handleArgs[uVar1] = &args_3->index;
   local_148.handleArgCount = local_148.handleArgCount + 2;
   uVar1 = R_TG_AddTask(context,g_R_TG_Def_RBT_SpotShadow_DrawDynamics.m_index,&local_148);
   return uVar1;
@@ -19459,8 +19454,8 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_RBT_SunShadow_DrawCache__(void
 
 uint __cdecl
 cRBT_SunShadow_DrawCache<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>,R_TG_Handle *<args_2>,
-          R_TG_Handle *<args_3>,R_TG_Handle *<args_4>,R_TG_Handle *<args_5>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1,R_TG_Handle *args_2,
+          R_TG_Handle *args_3,R_TG_Handle *args_4,R_TG_Handle *args_5)
 
 {
   uint uVar1;
@@ -19471,14 +19466,14 @@ cRBT_SunShadow_DrawCache<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Ha
   local_38 = __security_cookie ^ (ulonglong)auStackY_188;
   memset(&local_158,0,0x118);
   local_158.handleArgCount = local_158.handleArgCount + 1;
-  local_158.handleArgs[0] = &<args_0>->index;
+  local_158.handleArgs[0] = &args_0->index;
   if (0x1d < local_158.handleArgCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.h",0x7a,
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[local_158.handleArgCount] = &<args_1>->index;
+  local_158.handleArgs[local_158.handleArgCount] = &args_1->index;
   local_158.handleArgCount = local_158.handleArgCount + 1;
   if (0x1d < local_158.handleArgCount) {
                     /* WARNING: Subroutine does not return */
@@ -19486,7 +19481,7 @@ cRBT_SunShadow_DrawCache<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Ha
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[local_158.handleArgCount] = &<args_2>->index;
+  local_158.handleArgs[local_158.handleArgCount] = &args_2->index;
   uVar1 = local_158.handleArgCount + 1;
   if (0x1d < uVar1) {
     local_158.handleArgCount = uVar1;
@@ -19495,7 +19490,7 @@ cRBT_SunShadow_DrawCache<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Ha
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[uVar1] = &<args_3>->index;
+  local_158.handleArgs[uVar1] = &args_3->index;
   uVar1 = local_158.handleArgCount + 2;
   if (0x1d < uVar1) {
     local_158.handleArgCount = uVar1;
@@ -19504,7 +19499,7 @@ cRBT_SunShadow_DrawCache<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Ha
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[uVar1] = &<args_4>->index;
+  local_158.handleArgs[uVar1] = &args_4->index;
   uVar1 = local_158.handleArgCount + 3;
   if (0x1d < uVar1) {
     local_158.handleArgCount = uVar1;
@@ -19513,7 +19508,7 @@ cRBT_SunShadow_DrawCache<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Ha
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[uVar1] = &<args_5>->index;
+  local_158.handleArgs[uVar1] = &args_5->index;
   local_158.handleArgCount = local_158.handleArgCount + 4;
   uVar1 = R_TG_AddTask(context,g_R_TG_Def_RBT_SunShadow_DrawCache.m_index,&local_158);
   return uVar1;
@@ -19589,7 +19584,7 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_RBT_SSAO_GenerateAOPrepass__(v
 
 uint __cdecl
 cRBT_SSAO_GenerateAOPrepass<R_TG_Handle,R_TG_Handle,R_TG_Handle>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>,R_TG_Handle *<args_2>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1,R_TG_Handle *args_2)
 
 {
   uint uVar1;
@@ -19600,14 +19595,14 @@ cRBT_SSAO_GenerateAOPrepass<R_TG_Handle,R_TG_Handle,R_TG_Handle>
   local_28 = __security_cookie ^ (ulonglong)auStackY_178;
   memset(&local_148,0,0x118);
   local_148.handleArgCount = local_148.handleArgCount + 1;
-  local_148.handleArgs[0] = &<args_0>->index;
+  local_148.handleArgs[0] = &args_0->index;
   if (0x1d < local_148.handleArgCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.h",0x7a,
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_148.handleArgs[local_148.handleArgCount] = &<args_1>->index;
+  local_148.handleArgs[local_148.handleArgCount] = &args_1->index;
   local_148.handleArgCount = local_148.handleArgCount + 1;
   if (0x1d < local_148.handleArgCount) {
                     /* WARNING: Subroutine does not return */
@@ -19615,7 +19610,7 @@ cRBT_SSAO_GenerateAOPrepass<R_TG_Handle,R_TG_Handle,R_TG_Handle>
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_148.handleArgs[local_148.handleArgCount] = &<args_2>->index;
+  local_148.handleArgs[local_148.handleArgCount] = &args_2->index;
   local_148.handleArgCount = local_148.handleArgCount + 1;
   uVar1 = R_TG_AddTask(context,g_R_TG_Def_RBT_SSAO_GenerateAOPrepass.m_index,&local_148);
   return uVar1;
@@ -19743,7 +19738,7 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_Util_CreateSceneDepthPrepassVR
 
 uint __cdecl
 cRBT_MDAO_DrawVolumeOccluders<R_TG_Handle,R_TG_Handle,R_TG_Handle>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>,R_TG_Handle *<args_2>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1,R_TG_Handle *args_2)
 
 {
   uint uVar1;
@@ -19754,14 +19749,14 @@ cRBT_MDAO_DrawVolumeOccluders<R_TG_Handle,R_TG_Handle,R_TG_Handle>
   local_28 = __security_cookie ^ (ulonglong)auStackY_178;
   memset(&local_148,0,0x118);
   local_148.handleArgCount = local_148.handleArgCount + 1;
-  local_148.handleArgs[0] = &<args_0>->index;
+  local_148.handleArgs[0] = &args_0->index;
   if (0x1d < local_148.handleArgCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.h",0x7a,
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_148.handleArgs[local_148.handleArgCount] = &<args_1>->index;
+  local_148.handleArgs[local_148.handleArgCount] = &args_1->index;
   local_148.handleArgCount = local_148.handleArgCount + 1;
   if (0x1d < local_148.handleArgCount) {
                     /* WARNING: Subroutine does not return */
@@ -19769,7 +19764,7 @@ cRBT_MDAO_DrawVolumeOccluders<R_TG_Handle,R_TG_Handle,R_TG_Handle>
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_148.handleArgs[local_148.handleArgCount] = &<args_2>->index;
+  local_148.handleArgs[local_148.handleArgCount] = &args_2->index;
   local_148.handleArgCount = local_148.handleArgCount + 1;
   uVar1 = R_TG_AddTask(context,g_R_TG_Def_RBT_MDAO_DrawVolumeOccluders.m_index,&local_148);
   return uVar1;
@@ -19797,8 +19792,8 @@ cRBT_MDAO_DrawVolumeOccluders<R_TG_Handle,R_TG_Handle,R_TG_Handle>
 
 uint __cdecl
 cUtil_CreateSceneDepthPrepassVRS<enum_GfxRenderTargetFormat,R_TG_Handle,R_TG_Handle,R_TG_Handle>
-          (R_TG_Script *context,GfxRenderTargetFormat *<args_0>,R_TG_Handle *<args_1>,
-          R_TG_Handle *<args_2>,R_TG_Handle *<args_3>)
+          (R_TG_Script *context,GfxRenderTargetFormat *args_0,R_TG_Handle *args_1,
+          R_TG_Handle *args_2,R_TG_Handle *args_3)
 
 {
   uint uVar1;
@@ -19809,14 +19804,14 @@ cUtil_CreateSceneDepthPrepassVRS<enum_GfxRenderTargetFormat,R_TG_Handle,R_TG_Han
   local_28 = __security_cookie ^ (ulonglong)auStackY_178;
   memset(&local_148,0,0x118);
   local_148.paramArgCount = local_148.paramArgCount + 1;
-  local_148.paramArgs[0] = (uint)*<args_0>;
+  local_148.paramArgs[0] = (uint)*args_0;
   if (0x1d < local_148.handleArgCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.h",0x7a,
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_148.handleArgs[local_148.handleArgCount] = &<args_1>->index;
+  local_148.handleArgs[local_148.handleArgCount] = &args_1->index;
   local_148.handleArgCount = local_148.handleArgCount + 1;
   if (0x1d < local_148.handleArgCount) {
                     /* WARNING: Subroutine does not return */
@@ -19824,7 +19819,7 @@ cUtil_CreateSceneDepthPrepassVRS<enum_GfxRenderTargetFormat,R_TG_Handle,R_TG_Han
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_148.handleArgs[local_148.handleArgCount] = &<args_2>->index;
+  local_148.handleArgs[local_148.handleArgCount] = &args_2->index;
   uVar1 = local_148.handleArgCount + 1;
   if (0x1d < uVar1) {
     local_148.handleArgCount = uVar1;
@@ -19833,7 +19828,7 @@ cUtil_CreateSceneDepthPrepassVRS<enum_GfxRenderTargetFormat,R_TG_Handle,R_TG_Han
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_148.handleArgs[uVar1] = &<args_3>->index;
+  local_148.handleArgs[uVar1] = &args_3->index;
   local_148.handleArgCount = local_148.handleArgCount + 2;
   uVar1 = R_TG_AddTask(context,g_R_TG_Def_Util_CreateSceneDepthPrepassVRS.m_index,&local_148);
   return uVar1;
@@ -21043,7 +21038,7 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_RBT_SpotShadow_ClearHTileMaskC
 
 uint __cdecl
 cRBT_DXR_BuildTlas<R_TG_Handle,R_TG_Handle>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1)
 
 {
   uint uVar1;
@@ -21054,14 +21049,14 @@ cRBT_DXR_BuildTlas<R_TG_Handle,R_TG_Handle>
   local_18 = __security_cookie ^ (ulonglong)auStackY_168;
   memset(&local_138,0,0x118);
   local_138.handleArgCount = local_138.handleArgCount + 1;
-  local_138.handleArgs[0] = &<args_0>->index;
+  local_138.handleArgs[0] = &args_0->index;
   if (0x1d < local_138.handleArgCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.h",0x7a,
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_138.handleArgs[local_138.handleArgCount] = &<args_1>->index;
+  local_138.handleArgs[local_138.handleArgCount] = &args_1->index;
   local_138.handleArgCount = local_138.handleArgCount + 1;
   uVar1 = R_TG_AddTask(context,g_R_TG_Def_RBT_DXR_BuildTlas.m_index,&local_138);
   return uVar1;
@@ -21089,8 +21084,8 @@ cRBT_DXR_BuildTlas<R_TG_Handle,R_TG_Handle>
 
 uint __cdecl
 cRBT_LGV_SampleLightingMultiLightGrid_PrepSamplingListsBase<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>,R_TG_Handle *<args_2>,
-          R_TG_Handle *<args_3>,R_TG_Handle *<args_4>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1,R_TG_Handle *args_2,
+          R_TG_Handle *args_3,R_TG_Handle *args_4)
 
 {
   uint uVar1;
@@ -21101,14 +21096,14 @@ cRBT_LGV_SampleLightingMultiLightGrid_PrepSamplingListsBase<R_TG_Handle,R_TG_Han
   local_38 = __security_cookie ^ (ulonglong)auStackY_188;
   memset(&local_158,0,0x118);
   local_158.handleArgCount = local_158.handleArgCount + 1;
-  local_158.handleArgs[0] = &<args_0>->index;
+  local_158.handleArgs[0] = &args_0->index;
   if (0x1d < local_158.handleArgCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.h",0x7a,
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[local_158.handleArgCount] = &<args_1>->index;
+  local_158.handleArgs[local_158.handleArgCount] = &args_1->index;
   local_158.handleArgCount = local_158.handleArgCount + 1;
   if (0x1d < local_158.handleArgCount) {
                     /* WARNING: Subroutine does not return */
@@ -21116,7 +21111,7 @@ cRBT_LGV_SampleLightingMultiLightGrid_PrepSamplingListsBase<R_TG_Handle,R_TG_Han
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[local_158.handleArgCount] = &<args_2>->index;
+  local_158.handleArgs[local_158.handleArgCount] = &args_2->index;
   uVar1 = local_158.handleArgCount + 1;
   if (0x1d < uVar1) {
     local_158.handleArgCount = uVar1;
@@ -21125,7 +21120,7 @@ cRBT_LGV_SampleLightingMultiLightGrid_PrepSamplingListsBase<R_TG_Handle,R_TG_Han
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[uVar1] = &<args_3>->index;
+  local_158.handleArgs[uVar1] = &args_3->index;
   uVar1 = local_158.handleArgCount + 2;
   if (0x1d < uVar1) {
     local_158.handleArgCount = uVar1;
@@ -21134,7 +21129,7 @@ cRBT_LGV_SampleLightingMultiLightGrid_PrepSamplingListsBase<R_TG_Handle,R_TG_Han
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[uVar1] = &<args_4>->index;
+  local_158.handleArgs[uVar1] = &args_4->index;
   local_158.handleArgCount = local_158.handleArgCount + 3;
   uVar1 = R_TG_AddTask(context,g_R_TG_Def_RBT_LGV_SampleLightingMultiLightGrid_PrepSamplingListsBase
                                .m_index,&local_158);
@@ -21162,7 +21157,7 @@ cRBT_LGV_SampleLightingMultiLightGrid_PrepSamplingListsBase<R_TG_Handle,R_TG_Han
 /* WARNING: Enum "D3D12_RESOURCE_STATES": Some values do not have unique names */
 
 uint __cdecl
-cRBT_SpotShadow_ClearHTileMaskCounters<R_TG_Handle>(R_TG_Script *context,R_TG_Handle *<args_0>)
+cRBT_SpotShadow_ClearHTileMaskCounters<R_TG_Handle>(R_TG_Script *context,R_TG_Handle *args_0)
 
 {
   uint uVar1;
@@ -21173,7 +21168,7 @@ cRBT_SpotShadow_ClearHTileMaskCounters<R_TG_Handle>(R_TG_Script *context,R_TG_Ha
   local_18 = __security_cookie ^ (ulonglong)auStack_158;
   memset(&local_138,0,0x118);
   local_138.handleArgCount = local_138.handleArgCount + 1;
-  local_138.handleArgs[0] = &<args_0>->index;
+  local_138.handleArgs[0] = &args_0->index;
   uVar1 = R_TG_AddTask(context,g_R_TG_Def_RBT_SpotShadow_ClearHTileMaskCounters.m_index,&local_138);
   return uVar1;
 }
@@ -21298,9 +21293,9 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_RBT_VOL_CombineAmbientMultiLig
 
 uint __cdecl
 cRBT_VOL_CombineAmbientMultiLightGrid<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,unsigned_int,unsigned_int>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>,R_TG_Handle *<args_2>,
-          R_TG_Handle *<args_3>,R_TG_Handle *<args_4>,R_TG_Handle *<args_5>,R_TG_Handle *<args_6>,
-          uint *<args_7>,uint *<args_8>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1,R_TG_Handle *args_2,
+          R_TG_Handle *args_3,R_TG_Handle *args_4,R_TG_Handle *args_5,R_TG_Handle *args_6,
+          uint *args_7,uint *args_8)
 
 {
   uint uVar1;
@@ -21312,8 +21307,7 @@ cRBT_VOL_CombineAmbientMultiLightGrid<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_H
   memset(&local_138,0,0x118);
   uVar1 = R_TG_AddTask<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,unsigned_int,unsigned_int>
                     (context,g_R_TG_Def_RBT_VOL_CombineAmbientMultiLightGrid.m_index,&local_138,
-                     <args_0>,<args_1>,<args_2>,<args_3>,<args_4>,<args_5>,<args_6>,<args_7>,
-                     <args_8>);
+                     args_0,args_1,args_2,args_3,args_4,args_5,args_6,args_7,args_8);
   return uVar1;
 }
 
@@ -21435,9 +21429,9 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_RBT_GP_ResetClutterFrame__(voi
 
 uint __cdecl
 cRBT_DOF_Prepass<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>,R_TG_Handle *<args_2>,
-          R_TG_Handle *<args_3>,R_TG_Handle *<args_4>,R_TG_Handle *<args_5>,R_TG_Handle *<args_6>,
-          R_TG_Handle *<args_7>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1,R_TG_Handle *args_2,
+          R_TG_Handle *args_3,R_TG_Handle *args_4,R_TG_Handle *args_5,R_TG_Handle *args_6,
+          R_TG_Handle *args_7)
 
 {
   uint uVar1;
@@ -21448,8 +21442,8 @@ cRBT_DOF_Prepass<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_T
   local_18 = __security_cookie ^ (ulonglong)auStackY_198;
   memset(&local_138,0,0x118);
   uVar1 = R_TG_AddTask<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
-                    (context,g_R_TG_Def_RBT_DOF_Prepass.m_index,&local_138,<args_0>,<args_1>,
-                     <args_2>,<args_3>,<args_4>,<args_5>,<args_6>,<args_7>);
+                    (context,g_R_TG_Def_RBT_DOF_Prepass.m_index,&local_138,args_0,args_1,args_2,
+                     args_3,args_4,args_5,args_6,args_7);
   return uVar1;
 }
 
@@ -21473,7 +21467,7 @@ cRBT_DOF_Prepass<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_T
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "D3D12_RESOURCE_STATES": Some values do not have unique names */
 
-uint __cdecl cRBT_GP_ResetClutterFrame<R_TG_Handle>(R_TG_Script *context,R_TG_Handle *<args_0>)
+uint __cdecl cRBT_GP_ResetClutterFrame<R_TG_Handle>(R_TG_Script *context,R_TG_Handle *args_0)
 
 {
   uint uVar1;
@@ -21484,7 +21478,7 @@ uint __cdecl cRBT_GP_ResetClutterFrame<R_TG_Handle>(R_TG_Script *context,R_TG_Ha
   local_18 = __security_cookie ^ (ulonglong)auStack_158;
   memset(&local_138,0,0x118);
   local_138.handleArgCount = local_138.handleArgCount + 1;
-  local_138.handleArgs[0] = &<args_0>->index;
+  local_138.handleArgs[0] = &args_0->index;
   uVar1 = R_TG_AddTask(context,g_R_TG_Def_RBT_GP_ResetClutterFrame.m_index,&local_138);
   return uVar1;
 }
@@ -21867,8 +21861,8 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_Util_CreateSceneDepthPrepass__
 
 uint __cdecl
 cUtil_CreateSceneDepthPrepass<enum_GfxRenderTargetFormat,R_TG_Handle,R_TG_Handle,R_TG_Handle>
-          (R_TG_Script *context,GfxRenderTargetFormat *<args_0>,R_TG_Handle *<args_1>,
-          R_TG_Handle *<args_2>,R_TG_Handle *<args_3>)
+          (R_TG_Script *context,GfxRenderTargetFormat *args_0,R_TG_Handle *args_1,
+          R_TG_Handle *args_2,R_TG_Handle *args_3)
 
 {
   uint uVar1;
@@ -21879,14 +21873,14 @@ cUtil_CreateSceneDepthPrepass<enum_GfxRenderTargetFormat,R_TG_Handle,R_TG_Handle
   local_28 = __security_cookie ^ (ulonglong)auStackY_178;
   memset(&local_148,0,0x118);
   local_148.paramArgCount = local_148.paramArgCount + 1;
-  local_148.paramArgs[0] = (uint)*<args_0>;
+  local_148.paramArgs[0] = (uint)*args_0;
   if (0x1d < local_148.handleArgCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.h",0x7a,
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_148.handleArgs[local_148.handleArgCount] = &<args_1>->index;
+  local_148.handleArgs[local_148.handleArgCount] = &args_1->index;
   local_148.handleArgCount = local_148.handleArgCount + 1;
   if (0x1d < local_148.handleArgCount) {
                     /* WARNING: Subroutine does not return */
@@ -21894,7 +21888,7 @@ cUtil_CreateSceneDepthPrepass<enum_GfxRenderTargetFormat,R_TG_Handle,R_TG_Handle
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_148.handleArgs[local_148.handleArgCount] = &<args_2>->index;
+  local_148.handleArgs[local_148.handleArgCount] = &args_2->index;
   uVar1 = local_148.handleArgCount + 1;
   if (0x1d < uVar1) {
     local_148.handleArgCount = uVar1;
@@ -21903,7 +21897,7 @@ cUtil_CreateSceneDepthPrepass<enum_GfxRenderTargetFormat,R_TG_Handle,R_TG_Handle
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_148.handleArgs[uVar1] = &<args_3>->index;
+  local_148.handleArgs[uVar1] = &args_3->index;
   local_148.handleArgCount = local_148.handleArgCount + 2;
   uVar1 = R_TG_AddTask(context,g_R_TG_Def_Util_CreateSceneDepthPrepass.m_index,&local_148);
   return uVar1;
@@ -22192,8 +22186,8 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_RBT_SpotShadow_GenerateHTileMa
 
 uint __cdecl
 cRBT_SpotShadow_GenerateHTileMaskTiles<R_TG_Handle,R_TG_Handle,R_TG_Handle,unsigned_int,R_TG_Handle>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>,R_TG_Handle *<args_2>,
-          uint *<args_3>,R_TG_Handle *<args_4>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1,R_TG_Handle *args_2,
+          uint *args_3,R_TG_Handle *args_4)
 
 {
   uint uVar1;
@@ -22204,14 +22198,14 @@ cRBT_SpotShadow_GenerateHTileMaskTiles<R_TG_Handle,R_TG_Handle,R_TG_Handle,unsig
   local_38 = __security_cookie ^ (ulonglong)auStackY_188;
   memset(&local_158,0,0x118);
   local_158.handleArgCount = local_158.handleArgCount + 1;
-  local_158.handleArgs[0] = &<args_0>->index;
+  local_158.handleArgs[0] = &args_0->index;
   if (0x1d < local_158.handleArgCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.h",0x7a,
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[local_158.handleArgCount] = &<args_1>->index;
+  local_158.handleArgs[local_158.handleArgCount] = &args_1->index;
   local_158.handleArgCount = local_158.handleArgCount + 1;
   if (0x1d < local_158.handleArgCount) {
                     /* WARNING: Subroutine does not return */
@@ -22219,7 +22213,7 @@ cRBT_SpotShadow_GenerateHTileMaskTiles<R_TG_Handle,R_TG_Handle,R_TG_Handle,unsig
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[local_158.handleArgCount] = &<args_2>->index;
+  local_158.handleArgs[local_158.handleArgCount] = &args_2->index;
   local_158.handleArgCount = local_158.handleArgCount + 1;
   if (0x1d < local_158.handleArgCount) {
                     /* WARNING: Subroutine does not return */
@@ -22227,7 +22221,7 @@ cRBT_SpotShadow_GenerateHTileMaskTiles<R_TG_Handle,R_TG_Handle,R_TG_Handle,unsig
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.paramArgs[local_158.paramArgCount] = *<args_3>;
+  local_158.paramArgs[local_158.paramArgCount] = *args_3;
   local_158.paramArgCount = local_158.paramArgCount + 1;
   if (0x1d < local_158.handleArgCount) {
                     /* WARNING: Subroutine does not return */
@@ -22235,7 +22229,7 @@ cRBT_SpotShadow_GenerateHTileMaskTiles<R_TG_Handle,R_TG_Handle,R_TG_Handle,unsig
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[local_158.handleArgCount] = &<args_4>->index;
+  local_158.handleArgs[local_158.handleArgCount] = &args_4->index;
   local_158.handleArgCount = local_158.handleArgCount + 1;
   uVar1 = R_TG_AddTask(context,g_R_TG_Def_RBT_SpotShadow_GenerateHTileMaskTiles.m_index,&local_158);
   return uVar1;
@@ -22359,9 +22353,9 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_Util_DebugUav_Clear__(void)
 
 uint __cdecl
 cRBT_DV_FillCluster_Part1<unsigned_int,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
-          (R_TG_Script *context,uint *<args_0>,R_TG_Handle *<args_1>,R_TG_Handle *<args_2>,
-          R_TG_Handle *<args_3>,R_TG_Handle *<args_4>,R_TG_Handle *<args_5>,R_TG_Handle *<args_6>,
-          R_TG_Handle *<args_7>,R_TG_Handle *<args_8>,R_TG_Handle *<args_9>,R_TG_Handle *<args_10>)
+          (R_TG_Script *context,uint *args_0,R_TG_Handle *args_1,R_TG_Handle *args_2,
+          R_TG_Handle *args_3,R_TG_Handle *args_4,R_TG_Handle *args_5,R_TG_Handle *args_6,
+          R_TG_Handle *args_7,R_TG_Handle *args_8,R_TG_Handle *args_9,R_TG_Handle *args_10)
 
 {
   uint uVar1;
@@ -22371,12 +22365,11 @@ cRBT_DV_FillCluster_Part1<unsigned_int,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_1a8;
   memset(&local_138,0,0x118);
-  local_138.paramArgs[0] = *<args_0>;
+  local_138.paramArgs[0] = *args_0;
   local_138.paramArgCount = local_138.paramArgCount + 1;
   uVar1 = R_TG_AddTask<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
-                    (context,g_R_TG_Def_RBT_DV_FillCluster_Part1.m_index,&local_138,<args_1>,
-                     <args_2>,<args_3>,<args_4>,<args_5>,<args_6>,<args_7>,<args_8>,<args_9>,
-                     <args_10>);
+                    (context,g_R_TG_Def_RBT_DV_FillCluster_Part1.m_index,&local_138,args_1,args_2,
+                     args_3,args_4,args_5,args_6,args_7,args_8,args_9,args_10);
   return uVar1;
 }
 
@@ -22400,7 +22393,7 @@ cRBT_DV_FillCluster_Part1<unsigned_int,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "D3D12_RESOURCE_STATES": Some values do not have unique names */
 
-uint __cdecl cUtil_DebugUav_Clear<R_TG_Handle>(R_TG_Script *context,R_TG_Handle *<args_0>)
+uint __cdecl cUtil_DebugUav_Clear<R_TG_Handle>(R_TG_Script *context,R_TG_Handle *args_0)
 
 {
   uint uVar1;
@@ -22411,7 +22404,7 @@ uint __cdecl cUtil_DebugUav_Clear<R_TG_Handle>(R_TG_Script *context,R_TG_Handle 
   local_18 = __security_cookie ^ (ulonglong)auStack_158;
   memset(&local_138,0,0x118);
   local_138.handleArgCount = local_138.handleArgCount + 1;
-  local_138.handleArgs[0] = &<args_0>->index;
+  local_138.handleArgs[0] = &args_0->index;
   uVar1 = R_TG_AddTask(context,g_R_TG_Def_Util_DebugUav_Clear.m_index,&local_138);
   return uVar1;
 }
@@ -22473,7 +22466,6 @@ RBT_SunShadow_BlitCache
       local_28._0_4_ = local_48._0_4_;
       local_28._8_4_ = local_48._8_4_;
       local_28._12_4_ = local_48._12_4_;
-      local_28._8_4_ = local_48._8_4_;
       local_28._16_4_ = local_48._16_4_;
       local_28._20_4_ = local_48._20_4_;
       local_28._24_4_ = local_48._24_4_;
@@ -22631,13 +22623,12 @@ _dynamic_initializer_for__g_R_TG_Def_RBT_EffectLighting_Process_MultilightGrid_P
 
 uint __cdecl
 cRBT_DrawOpaqueSSS_VRS<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>,R_TG_Handle *<args_2>,
-          R_TG_Handle *<args_3>,R_TG_Handle *<args_4>,R_TG_Handle *<args_5>,R_TG_Handle *<args_6>,
-          R_TG_Handle *<args_7>,R_TG_Handle *<args_8>,R_TG_Handle *<args_9>,R_TG_Handle *<args_10>,
-          R_TG_Handle *<args_11>,R_TG_Handle *<args_12>,R_TG_Handle *<args_13>,
-          R_TG_Handle *<args_14>,R_TG_Handle *<args_15>,R_TG_Handle *<args_16>,
-          R_TG_Handle *<args_17>,R_TG_Handle *<args_18>,R_TG_Handle *<args_19>,
-          R_TG_Handle *<args_20>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1,R_TG_Handle *args_2,
+          R_TG_Handle *args_3,R_TG_Handle *args_4,R_TG_Handle *args_5,R_TG_Handle *args_6,
+          R_TG_Handle *args_7,R_TG_Handle *args_8,R_TG_Handle *args_9,R_TG_Handle *args_10,
+          R_TG_Handle *args_11,R_TG_Handle *args_12,R_TG_Handle *args_13,R_TG_Handle *args_14,
+          R_TG_Handle *args_15,R_TG_Handle *args_16,R_TG_Handle *args_17,R_TG_Handle *args_18,
+          R_TG_Handle *args_19,R_TG_Handle *args_20)
 
 {
   uint uVar1;
@@ -22648,10 +22639,9 @@ cRBT_DrawOpaqueSSS_VRS<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Hand
   local_18 = __security_cookie ^ (ulonglong)auStackY_1f8;
   memset(&local_138,0,0x118);
   uVar1 = R_TG_AddTask<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
-                    (context,g_R_TG_Def_RBT_DrawOpaqueSSS_VRS.m_index,&local_138,<args_0>,<args_1>,
-                     <args_2>,<args_3>,<args_4>,<args_5>,<args_6>,<args_7>,<args_8>,<args_9>,
-                     <args_10>,<args_11>,<args_12>,<args_13>,<args_14>,<args_15>,<args_16>,<args_17>
-                     ,<args_18>,<args_19>,<args_20>);
+                    (context,g_R_TG_Def_RBT_DrawOpaqueSSS_VRS.m_index,&local_138,args_0,args_1,
+                     args_2,args_3,args_4,args_5,args_6,args_7,args_8,args_9,args_10,args_11,args_12
+                     ,args_13,args_14,args_15,args_16,args_17,args_18,args_19,args_20);
   return uVar1;
 }
 
@@ -22677,7 +22667,7 @@ cRBT_DrawOpaqueSSS_VRS<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Hand
 
 uint __cdecl
 cRBT_EffectLighting_Process_MultilightGrid_Prepare<R_TG_Handle,R_TG_Handle,R_TG_Handle>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>,R_TG_Handle *<args_2>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1,R_TG_Handle *args_2)
 
 {
   uint uVar1;
@@ -22688,14 +22678,14 @@ cRBT_EffectLighting_Process_MultilightGrid_Prepare<R_TG_Handle,R_TG_Handle,R_TG_
   local_28 = __security_cookie ^ (ulonglong)auStackY_178;
   memset(&local_148,0,0x118);
   local_148.handleArgCount = local_148.handleArgCount + 1;
-  local_148.handleArgs[0] = &<args_0>->index;
+  local_148.handleArgs[0] = &args_0->index;
   if (0x1d < local_148.handleArgCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.h",0x7a,
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_148.handleArgs[local_148.handleArgCount] = &<args_1>->index;
+  local_148.handleArgs[local_148.handleArgCount] = &args_1->index;
   local_148.handleArgCount = local_148.handleArgCount + 1;
   if (0x1d < local_148.handleArgCount) {
                     /* WARNING: Subroutine does not return */
@@ -22703,7 +22693,7 @@ cRBT_EffectLighting_Process_MultilightGrid_Prepare<R_TG_Handle,R_TG_Handle,R_TG_
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_148.handleArgs[local_148.handleArgCount] = &<args_2>->index;
+  local_148.handleArgs[local_148.handleArgCount] = &args_2->index;
   local_148.handleArgCount = local_148.handleArgCount + 1;
   uVar1 = R_TG_AddTask(context,g_R_TG_Def_RBT_EffectLighting_Process_MultilightGrid_Prepare.m_index,
                        &local_148);
@@ -23090,7 +23080,7 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_RBT_SSAO_FilterAOPrepassVertic
 
 uint __cdecl
 cRBT_MDAO_DrawVolumeOccludersInlineResolve<R_TG_Handle,R_TG_Handle,R_TG_Handle>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>,R_TG_Handle *<args_2>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1,R_TG_Handle *args_2)
 
 {
   uint uVar1;
@@ -23101,14 +23091,14 @@ cRBT_MDAO_DrawVolumeOccludersInlineResolve<R_TG_Handle,R_TG_Handle,R_TG_Handle>
   local_28 = __security_cookie ^ (ulonglong)auStackY_178;
   memset(&local_148,0,0x118);
   local_148.handleArgCount = local_148.handleArgCount + 1;
-  local_148.handleArgs[0] = &<args_0>->index;
+  local_148.handleArgs[0] = &args_0->index;
   if (0x1d < local_148.handleArgCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.h",0x7a,
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_148.handleArgs[local_148.handleArgCount] = &<args_1>->index;
+  local_148.handleArgs[local_148.handleArgCount] = &args_1->index;
   local_148.handleArgCount = local_148.handleArgCount + 1;
   if (0x1d < local_148.handleArgCount) {
                     /* WARNING: Subroutine does not return */
@@ -23116,7 +23106,7 @@ cRBT_MDAO_DrawVolumeOccludersInlineResolve<R_TG_Handle,R_TG_Handle,R_TG_Handle>
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_148.handleArgs[local_148.handleArgCount] = &<args_2>->index;
+  local_148.handleArgs[local_148.handleArgCount] = &args_2->index;
   local_148.handleArgCount = local_148.handleArgCount + 1;
   uVar1 = R_TG_AddTask(context,g_R_TG_Def_RBT_MDAO_DrawVolumeOccludersInlineResolve.m_index,
                        &local_148);
@@ -23145,8 +23135,8 @@ cRBT_MDAO_DrawVolumeOccludersInlineResolve<R_TG_Handle,R_TG_Handle,R_TG_Handle>
 
 uint __cdecl
 cRBT_ResolveFloatZ_DownsampleMipCS<int,int,int,R_TG_Handle,R_TG_Handle>
-          (R_TG_Script *context,int *<args_0>,int *<args_1>,int *<args_2>,R_TG_Handle *<args_3>,
-          R_TG_Handle *<args_4>)
+          (R_TG_Script *context,int *args_0,int *args_1,int *args_2,R_TG_Handle *args_3,
+          R_TG_Handle *args_4)
 
 {
   int value;
@@ -23156,7 +23146,7 @@ cRBT_ResolveFloatZ_DownsampleMipCS<int,int,int,R_TG_Handle,R_TG_Handle>
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_188;
-  uVar1 = *<args_0>;
+  uVar1 = *args_0;
   memset(&local_148,0,0x118);
   if ((int)uVar1 < 0) {
                     /* WARNING: Subroutine does not return */
@@ -23169,12 +23159,12 @@ cRBT_ResolveFloatZ_DownsampleMipCS<int,int,int,R_TG_Handle,R_TG_Handle>
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  value = *<args_1>;
+  value = *args_1;
   local_148.paramArgs[local_148.paramArgCount] = uVar1;
   local_148.paramArgCount = local_148.paramArgCount + 1;
   uVar1 = R_TG_AddTask<int,R_TG_Handle,R_TG_Handle>
                     (context,g_R_TG_Def_RBT_ResolveFloatZ_DownsampleMipCS.m_index,&local_148,value,
-                     <args_2>,<args_3>,<args_4>);
+                     args_2,args_3,args_4);
   return uVar1;
 }
 
@@ -23200,8 +23190,8 @@ cRBT_ResolveFloatZ_DownsampleMipCS<int,int,int,R_TG_Handle,R_TG_Handle>
 
 uint __cdecl
 cRBT_ResolveFloatZ_DownsampleMipCS<unsigned_int,int,int,R_TG_Handle,R_TG_Handle>
-          (R_TG_Script *context,uint *<args_0>,int *<args_1>,int *<args_2>,R_TG_Handle *<args_3>,
-          R_TG_Handle *<args_4>)
+          (R_TG_Script *context,uint *args_0,int *args_1,int *args_2,R_TG_Handle *args_3,
+          R_TG_Handle *args_4)
 
 {
   uint uVar1;
@@ -23211,11 +23201,11 @@ cRBT_ResolveFloatZ_DownsampleMipCS<unsigned_int,int,int,R_TG_Handle,R_TG_Handle>
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_178;
   memset(&local_138,0,0x118);
-  local_138.paramArgs[0] = *<args_0>;
+  local_138.paramArgs[0] = *args_0;
   local_138.paramArgCount = local_138.paramArgCount + 1;
   uVar1 = R_TG_AddTask<int,R_TG_Handle,R_TG_Handle>
-                    (context,g_R_TG_Def_RBT_ResolveFloatZ_DownsampleMipCS.m_index,&local_138,
-                     *<args_1>,<args_2>,<args_3>,<args_4>);
+                    (context,g_R_TG_Def_RBT_ResolveFloatZ_DownsampleMipCS.m_index,&local_138,*args_1
+                     ,args_2,args_3,args_4);
   return uVar1;
 }
 
@@ -23241,7 +23231,7 @@ cRBT_ResolveFloatZ_DownsampleMipCS<unsigned_int,int,int,R_TG_Handle,R_TG_Handle>
 
 uint __cdecl
 cRBT_SSAO_FilterAOPrepassVertical<R_TG_Handle,R_TG_Handle>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1)
 
 {
   uint uVar1;
@@ -23252,14 +23242,14 @@ cRBT_SSAO_FilterAOPrepassVertical<R_TG_Handle,R_TG_Handle>
   local_18 = __security_cookie ^ (ulonglong)auStackY_168;
   memset(&local_138,0,0x118);
   local_138.handleArgCount = local_138.handleArgCount + 1;
-  local_138.handleArgs[0] = &<args_0>->index;
+  local_138.handleArgs[0] = &args_0->index;
   if (0x1d < local_138.handleArgCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.h",0x7a,
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_138.handleArgs[local_138.handleArgCount] = &<args_1>->index;
+  local_138.handleArgs[local_138.handleArgCount] = &args_1->index;
   local_138.handleArgCount = local_138.handleArgCount + 1;
   uVar1 = R_TG_AddTask(context,g_R_TG_Def_RBT_SSAO_FilterAOPrepassVertical.m_index,&local_138);
   return uVar1;
@@ -23336,7 +23326,7 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_RBT_GP_InitClutterFrame__(void
 
 uint __cdecl
 cRBT_GP_InitClutterFrame<R_TG_Handle,enum_GFX_GP_PASS,R_TG_Handle>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,GFX_GP_PASS *<args_1>,R_TG_Handle *<args_2>)
+          (R_TG_Script *context,R_TG_Handle *args_0,GFX_GP_PASS *args_1,R_TG_Handle *args_2)
 
 {
   uint uVar1;
@@ -23347,14 +23337,14 @@ cRBT_GP_InitClutterFrame<R_TG_Handle,enum_GFX_GP_PASS,R_TG_Handle>
   local_28 = __security_cookie ^ (ulonglong)auStackY_178;
   memset(&local_148,0,0x118);
   local_148.handleArgCount = local_148.handleArgCount + 1;
-  local_148.handleArgs[0] = &<args_0>->index;
+  local_148.handleArgs[0] = &args_0->index;
   if (0x1d < local_148.handleArgCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.h",0x83,
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_148.paramArgs[local_148.paramArgCount] = *<args_1>;
+  local_148.paramArgs[local_148.paramArgCount] = *args_1;
   local_148.paramArgCount = local_148.paramArgCount + 1;
   if (0x1d < local_148.handleArgCount) {
                     /* WARNING: Subroutine does not return */
@@ -23362,7 +23352,7 @@ cRBT_GP_InitClutterFrame<R_TG_Handle,enum_GFX_GP_PASS,R_TG_Handle>
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_148.handleArgs[local_148.handleArgCount] = &<args_2>->index;
+  local_148.handleArgs[local_148.handleArgCount] = &args_2->index;
   local_148.handleArgCount = local_148.handleArgCount + 1;
   uVar1 = R_TG_AddTask(context,g_R_TG_Def_RBT_GP_InitClutterFrame.m_index,&local_148);
   return uVar1;
@@ -23408,8 +23398,8 @@ RBT_Perceptual_DownsampleCustom
   local_48._20_4_ = *(undefined4 *)((longlong)&(pRVar1->m_tracking).m_name + 4);
   local_48._24_4_ = *(undefined4 *)&(pRVar1->m_tracking).m_location;
   local_48._28_4_ = *(undefined4 *)((longlong)&(pRVar1->m_tracking).m_location + 4);
-  local_28._0_4_ = local_48._0_4_;
   local_28._4_4_ = local_48._4_4_;
+  local_28._0_4_ = local_48._0_4_;
   local_28._12_4_ = local_48._12_4_;
   local_28._8_4_ = local_48._8_4_;
   local_28._16_4_ = local_48._16_4_;
@@ -23435,6 +23425,7 @@ RBT_Perceptual_DownsampleCustom
     }
   }
   local_28._4_4_ = local_48._4_4_;
+  local_28._0_4_ = local_48._0_4_;
   local_48._0_8_ = gfxContext->source;
   local_28._12_4_ = local_48._12_4_;
   local_28._8_4_ = local_48._8_4_;
@@ -23566,7 +23557,7 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_Util_CreateRelativeColorAlpha4
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "D3D12_RESOURCE_STATES": Some values do not have unique names */
 
-uint __cdecl cRBT_FL_ClusterWrite<R_TG_Handle>(R_TG_Script *context,R_TG_Handle *<args_0>)
+uint __cdecl cRBT_FL_ClusterWrite<R_TG_Handle>(R_TG_Script *context,R_TG_Handle *args_0)
 
 {
   uint uVar1;
@@ -23577,7 +23568,7 @@ uint __cdecl cRBT_FL_ClusterWrite<R_TG_Handle>(R_TG_Script *context,R_TG_Handle 
   local_18 = __security_cookie ^ (ulonglong)auStack_158;
   memset(&local_138,0,0x118);
   local_138.handleArgCount = local_138.handleArgCount + 1;
-  local_138.handleArgs[0] = &<args_0>->index;
+  local_138.handleArgs[0] = &args_0->index;
   uVar1 = R_TG_AddTask(context,g_R_TG_Def_RBT_FL_ClusterWrite.m_index,&local_138);
   return uVar1;
 }
@@ -23604,7 +23595,7 @@ uint __cdecl cRBT_FL_ClusterWrite<R_TG_Handle>(R_TG_Script *context,R_TG_Handle 
 
 uint __cdecl
 cUtil_CreateRelativeColorAlpha4xMS<R_TG_Handle,R_TG_Handle,R_TG_Handle>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>,R_TG_Handle *<args_2>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1,R_TG_Handle *args_2)
 
 {
   uint uVar1;
@@ -23615,14 +23606,14 @@ cUtil_CreateRelativeColorAlpha4xMS<R_TG_Handle,R_TG_Handle,R_TG_Handle>
   local_28 = __security_cookie ^ (ulonglong)auStackY_178;
   memset(&local_148,0,0x118);
   local_148.handleArgCount = local_148.handleArgCount + 1;
-  local_148.handleArgs[0] = &<args_0>->index;
+  local_148.handleArgs[0] = &args_0->index;
   if (0x1d < local_148.handleArgCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.h",0x7a,
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_148.handleArgs[local_148.handleArgCount] = &<args_1>->index;
+  local_148.handleArgs[local_148.handleArgCount] = &args_1->index;
   local_148.handleArgCount = local_148.handleArgCount + 1;
   if (0x1d < local_148.handleArgCount) {
                     /* WARNING: Subroutine does not return */
@@ -23630,7 +23621,7 @@ cUtil_CreateRelativeColorAlpha4xMS<R_TG_Handle,R_TG_Handle,R_TG_Handle>
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_148.handleArgs[local_148.handleArgCount] = &<args_2>->index;
+  local_148.handleArgs[local_148.handleArgCount] = &args_2->index;
   local_148.handleArgCount = local_148.handleArgCount + 1;
   uVar1 = R_TG_AddTask(context,g_R_TG_Def_Util_CreateRelativeColorAlpha4xMS.m_index,&local_148);
   return uVar1;
@@ -23936,7 +23927,7 @@ _dynamic_initializer_for__g_R_TG_Def_RBT_SpotShadow_GenerateHTileMaskIndirectArg
 
 uint __cdecl
 cRBT_SpotShadow_GenerateHTileMaskIndirectArgs<R_TG_Handle,R_TG_Handle>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1)
 
 {
   uint uVar1;
@@ -23947,14 +23938,14 @@ cRBT_SpotShadow_GenerateHTileMaskIndirectArgs<R_TG_Handle,R_TG_Handle>
   local_18 = __security_cookie ^ (ulonglong)auStackY_168;
   memset(&local_138,0,0x118);
   local_138.handleArgCount = local_138.handleArgCount + 1;
-  local_138.handleArgs[0] = &<args_0>->index;
+  local_138.handleArgs[0] = &args_0->index;
   if (0x1d < local_138.handleArgCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.h",0x7a,
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_138.handleArgs[local_138.handleArgCount] = &<args_1>->index;
+  local_138.handleArgs[local_138.handleArgCount] = &args_1->index;
   local_138.handleArgCount = local_138.handleArgCount + 1;
   uVar1 = R_TG_AddTask(context,g_R_TG_Def_RBT_SpotShadow_GenerateHTileMaskIndirectArgs.m_index,
                        &local_138);
@@ -24228,7 +24219,7 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_Util_CreateSceneSSRMask__(void
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "D3D12_RESOURCE_STATES": Some values do not have unique names */
 
-uint __cdecl cUtil_CreateSceneSSRMask<R_TG_Handle>(R_TG_Script *context,R_TG_Handle *<args_0>)
+uint __cdecl cUtil_CreateSceneSSRMask<R_TG_Handle>(R_TG_Script *context,R_TG_Handle *args_0)
 
 {
   uint uVar1;
@@ -24239,7 +24230,7 @@ uint __cdecl cUtil_CreateSceneSSRMask<R_TG_Handle>(R_TG_Script *context,R_TG_Han
   local_18 = __security_cookie ^ (ulonglong)auStack_158;
   memset(&local_138,0,0x118);
   local_138.handleArgCount = local_138.handleArgCount + 1;
-  local_138.handleArgs[0] = &<args_0>->index;
+  local_138.handleArgs[0] = &args_0->index;
   uVar1 = R_TG_AddTask(context,g_R_TG_Def_Util_CreateSceneSSRMask.m_index,&local_138);
   return uVar1;
 }
@@ -24755,9 +24746,9 @@ _dynamic_initializer_for__g_R_TG_Def_RBT_LGV_SampleLightingMultiLightGrid_PrepSa
 
 uint __cdecl
 cRBT_LGV_SampleLightingMultiLightGrid_PrepSamplingListsDownsweep<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>,R_TG_Handle *<args_2>,
-          R_TG_Handle *<args_3>,R_TG_Handle *<args_4>,R_TG_Handle *<args_5>,R_TG_Handle *<args_6>,
-          R_TG_Handle *<args_7>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1,R_TG_Handle *args_2,
+          R_TG_Handle *args_3,R_TG_Handle *args_4,R_TG_Handle *args_5,R_TG_Handle *args_6,
+          R_TG_Handle *args_7)
 
 {
   uint uVar1;
@@ -24769,8 +24760,8 @@ cRBT_LGV_SampleLightingMultiLightGrid_PrepSamplingListsDownsweep<R_TG_Handle,R_T
   memset(&local_138,0,0x118);
   uVar1 = R_TG_AddTask<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
                     (context,g_R_TG_Def_RBT_LGV_SampleLightingMultiLightGrid_PrepSamplingListsDownsweep
-                             .m_index,&local_138,<args_0>,<args_1>,<args_2>,<args_3>,<args_4>,
-                     <args_5>,<args_6>,<args_7>);
+                             .m_index,&local_138,args_0,args_1,args_2,args_3,args_4,args_5,args_6,
+                     args_7);
   return uVar1;
 }
 
@@ -25079,8 +25070,8 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_RBT_SpotShadow_Downsample__(vo
 
 uint __cdecl
 cRBT_DXR_SpotshadowsIndices<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>,R_TG_Handle *<args_2>,
-          R_TG_Handle *<args_3>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1,R_TG_Handle *args_2,
+          R_TG_Handle *args_3)
 
 {
   uint uVar1;
@@ -25091,14 +25082,14 @@ cRBT_DXR_SpotshadowsIndices<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
   local_28 = __security_cookie ^ (ulonglong)auStackY_178;
   memset(&local_148,0,0x118);
   local_148.handleArgCount = local_148.handleArgCount + 1;
-  local_148.handleArgs[0] = &<args_0>->index;
+  local_148.handleArgs[0] = &args_0->index;
   if (0x1d < local_148.handleArgCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.h",0x7a,
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_148.handleArgs[local_148.handleArgCount] = &<args_1>->index;
+  local_148.handleArgs[local_148.handleArgCount] = &args_1->index;
   local_148.handleArgCount = local_148.handleArgCount + 1;
   if (0x1d < local_148.handleArgCount) {
                     /* WARNING: Subroutine does not return */
@@ -25106,7 +25097,7 @@ cRBT_DXR_SpotshadowsIndices<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_148.handleArgs[local_148.handleArgCount] = &<args_2>->index;
+  local_148.handleArgs[local_148.handleArgCount] = &args_2->index;
   uVar1 = local_148.handleArgCount + 1;
   if (0x1d < uVar1) {
     local_148.handleArgCount = uVar1;
@@ -25115,7 +25106,7 @@ cRBT_DXR_SpotshadowsIndices<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_148.handleArgs[uVar1] = &<args_3>->index;
+  local_148.handleArgs[uVar1] = &args_3->index;
   local_148.handleArgCount = local_148.handleArgCount + 2;
   uVar1 = R_TG_AddTask(context,g_R_TG_Def_RBT_DXR_SpotshadowsIndices.m_index,&local_148);
   return uVar1;
@@ -25143,10 +25134,10 @@ cRBT_DXR_SpotshadowsIndices<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
 
 uint __cdecl
 cRBT_SMAA_TemporalSupersampling<unsigned_int,unsigned_int,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
-          (R_TG_Script *context,uint *<args_0>,uint *<args_1>,R_TG_Handle *<args_2>,
-          R_TG_Handle *<args_3>,R_TG_Handle *<args_4>,R_TG_Handle *<args_5>,R_TG_Handle *<args_6>,
-          R_TG_Handle *<args_7>,R_TG_Handle *<args_8>,R_TG_Handle *<args_9>,R_TG_Handle *<args_10>,
-          R_TG_Handle *<args_11>,R_TG_Handle *<args_12>,R_TG_Handle *<args_13>)
+          (R_TG_Script *context,uint *args_0,uint *args_1,R_TG_Handle *args_2,R_TG_Handle *args_3,
+          R_TG_Handle *args_4,R_TG_Handle *args_5,R_TG_Handle *args_6,R_TG_Handle *args_7,
+          R_TG_Handle *args_8,R_TG_Handle *args_9,R_TG_Handle *args_10,R_TG_Handle *args_11,
+          R_TG_Handle *args_12,R_TG_Handle *args_13)
 
 {
   uint uVar1;
@@ -25156,7 +25147,7 @@ cRBT_SMAA_TemporalSupersampling<unsigned_int,unsigned_int,R_TG_Handle,R_TG_Handl
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_1c8;
   memset(&local_148,0,0x118);
-  local_148.paramArgs[0] = *<args_0>;
+  local_148.paramArgs[0] = *args_0;
   local_148.paramArgCount = local_148.paramArgCount + 1;
   if (0x1d < local_148.handleArgCount) {
                     /* WARNING: Subroutine does not return */
@@ -25164,12 +25155,12 @@ cRBT_SMAA_TemporalSupersampling<unsigned_int,unsigned_int,R_TG_Handle,R_TG_Handl
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_148.paramArgs[local_148.paramArgCount] = *<args_1>;
+  local_148.paramArgs[local_148.paramArgCount] = *args_1;
   local_148.paramArgCount = local_148.paramArgCount + 1;
   uVar1 = R_TG_AddTask<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
-                    (context,g_R_TG_Def_RBT_SMAA_TemporalSupersampling.m_index,&local_148,<args_2>,
-                     <args_3>,<args_4>,<args_5>,<args_6>,<args_7>,<args_8>,<args_9>,<args_10>,
-                     <args_11>,<args_12>,<args_13>);
+                    (context,g_R_TG_Def_RBT_SMAA_TemporalSupersampling.m_index,&local_148,args_2,
+                     args_3,args_4,args_5,args_6,args_7,args_8,args_9,args_10,args_11,args_12,
+                     args_13);
   return uVar1;
 }
 
@@ -25195,7 +25186,7 @@ cRBT_SMAA_TemporalSupersampling<unsigned_int,unsigned_int,R_TG_Handle,R_TG_Handl
 
 uint __cdecl
 cRBT_SpotShadow_Downsample<R_TG_Handle,R_TG_Handle>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1)
 
 {
   uint uVar1;
@@ -25206,14 +25197,14 @@ cRBT_SpotShadow_Downsample<R_TG_Handle,R_TG_Handle>
   local_18 = __security_cookie ^ (ulonglong)auStackY_168;
   memset(&local_138,0,0x118);
   local_138.handleArgCount = local_138.handleArgCount + 1;
-  local_138.handleArgs[0] = &<args_0>->index;
+  local_138.handleArgs[0] = &args_0->index;
   if (0x1d < local_138.handleArgCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.h",0x7a,
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_138.handleArgs[local_138.handleArgCount] = &<args_1>->index;
+  local_138.handleArgs[local_138.handleArgCount] = &args_1->index;
   local_138.handleArgCount = local_138.handleArgCount + 1;
   uVar1 = R_TG_AddTask(context,g_R_TG_Def_RBT_SpotShadow_Downsample.m_index,&local_138);
   return uVar1;
@@ -25459,8 +25450,8 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_Util_CreateRelativeAndClearVRS
 
 uint __cdecl
 cUtil_CreateRelativeAndClearVRS<R_TG_Handle,R_TG_Handle,enum_GfxRenderTargetFormat>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>,
-          GfxRenderTargetFormat *<args_2>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1,
+          GfxRenderTargetFormat *args_2)
 
 {
   uint uVar1;
@@ -25471,8 +25462,8 @@ cUtil_CreateRelativeAndClearVRS<R_TG_Handle,R_TG_Handle,enum_GfxRenderTargetForm
   local_18 = __security_cookie ^ (ulonglong)auStackY_168;
   memset(&local_138,0,0x118);
   uVar1 = R_TG_AddTask<R_TG_Handle,enum_GfxRenderTargetFormat>
-                    (context,g_R_TG_Def_Util_CreateRelativeAndClearVRS.m_index,&local_138,<args_0>,
-                     <args_1>,<args_2>);
+                    (context,g_R_TG_Def_Util_CreateRelativeAndClearVRS.m_index,&local_138,args_0,
+                     args_1,args_2);
   return uVar1;
 }
 
@@ -25713,6 +25704,7 @@ RBT_Perceptual_Downsample_NoDynRes
                         );
     }
   }
+  local_28._0_4_ = local_48._0_4_;
   local_28._4_4_ = local_48._4_4_;
   local_48._0_8_ = gfxContext->source;
   local_28._8_4_ = local_48._8_4_;
@@ -25845,8 +25837,8 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_RBT_ReProj_CopyMipmap__(void)
 
 uint __cdecl
 cRBT_GP_GenerateClutter<R_TG_Handle,R_TG_Handle,enum_GFX_GP_PASS,R_TG_Handle>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>,GFX_GP_PASS *<args_2>,
-          R_TG_Handle *<args_3>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1,GFX_GP_PASS *args_2,
+          R_TG_Handle *args_3)
 
 {
   GFX_GP_PASS GVar1;
@@ -25858,15 +25850,15 @@ cRBT_GP_GenerateClutter<R_TG_Handle,R_TG_Handle,enum_GFX_GP_PASS,R_TG_Handle>
   local_38 = __security_cookie ^ (ulonglong)auStackY_188;
   memset(&local_158,0,0x118);
   local_158.handleArgCount = local_158.handleArgCount + 1;
-  local_158.handleArgs[0] = &<args_0>->index;
+  local_158.handleArgs[0] = &args_0->index;
   if (0x1d < local_158.handleArgCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.h",0x7a,
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  GVar1 = *<args_2>;
-  local_158.handleArgs[local_158.handleArgCount] = &<args_1>->index;
+  GVar1 = *args_2;
+  local_158.handleArgs[local_158.handleArgCount] = &args_1->index;
   local_158.handleArgCount = local_158.handleArgCount + 1;
   if (0x1d < local_158.handleArgCount) {
                     /* WARNING: Subroutine does not return */
@@ -25882,7 +25874,7 @@ cRBT_GP_GenerateClutter<R_TG_Handle,R_TG_Handle,enum_GFX_GP_PASS,R_TG_Handle>
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[local_158.handleArgCount] = &<args_3>->index;
+  local_158.handleArgs[local_158.handleArgCount] = &args_3->index;
   local_158.handleArgCount = local_158.handleArgCount + 1;
   uVar2 = R_TG_AddTask(context,g_R_TG_Def_RBT_GP_GenerateClutter.m_index,&local_158);
   return uVar2;
@@ -25942,7 +25934,7 @@ R_TG_AddTask<>(R_TG_Script *context,uint index,R_TG_AddTaskStack *arguments,R_TG
 
 uint __cdecl
 R_TG_AddTask<int>(R_TG_Script *context,uint index,R_TG_AddTaskStack *arguments,R_TG_Handle *value,
-                 int *<args_0>)
+                 int *args_0)
 
 {
   uint uVar1;
@@ -25955,7 +25947,7 @@ R_TG_AddTask<int>(R_TG_Script *context,uint index,R_TG_AddTaskStack *arguments,R
   }
   arguments->handleArgs[arguments->handleArgCount] = &value->index;
   arguments->handleArgCount = arguments->handleArgCount + 1;
-  uVar1 = R_TG_AddTask<>(context,index,arguments,*<args_0>);
+  uVar1 = R_TG_AddTask<>(context,index,arguments,*args_0);
   return uVar1;
 }
 
@@ -25979,7 +25971,7 @@ R_TG_AddTask<int>(R_TG_Script *context,uint index,R_TG_AddTaskStack *arguments,R
 uint __cdecl
 R_TG_AddTask<int,R_TG_Handle>
           (R_TG_Script *context,uint index,R_TG_AddTaskStack *arguments,R_TG_Handle *value,
-          int *<args_0>,R_TG_Handle *<args_1>)
+          int *args_0,R_TG_Handle *args_1)
 
 {
   uint uVar1;
@@ -25992,7 +25984,7 @@ R_TG_AddTask<int,R_TG_Handle>
   }
   arguments->handleArgs[arguments->handleArgCount] = &value->index;
   arguments->handleArgCount = arguments->handleArgCount + 1;
-  if (*<args_0> < 0) {
+  if (*args_0 < 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.h",0x8b,
                        ASSERT_TYPE_ASSERT,"(value >= 0)","%s");
@@ -26003,9 +25995,9 @@ R_TG_AddTask<int,R_TG_Handle>
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  arguments->paramArgs[arguments->paramArgCount] = *<args_0>;
+  arguments->paramArgs[arguments->paramArgCount] = *args_0;
   arguments->paramArgCount = arguments->paramArgCount + 1;
-  uVar1 = R_TG_AddTask<>(context,index,arguments,<args_1>);
+  uVar1 = R_TG_AddTask<>(context,index,arguments,args_1);
   return uVar1;
 }
 
@@ -26029,7 +26021,7 @@ R_TG_AddTask<int,R_TG_Handle>
 uint __cdecl
 R_TG_AddTask<int,enum_VeilTonemapMode>
           (R_TG_Script *context,uint index,R_TG_AddTaskStack *arguments,R_TG_Handle *value,
-          int *<args_0>,VeilTonemapMode *<args_1>)
+          int *args_0,VeilTonemapMode *args_1)
 
 {
   uint uVar1;
@@ -26042,7 +26034,7 @@ R_TG_AddTask<int,enum_VeilTonemapMode>
   }
   arguments->handleArgs[arguments->handleArgCount] = &value->index;
   arguments->handleArgCount = arguments->handleArgCount + 1;
-  if (*<args_0> < 0) {
+  if (*args_0 < 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.h",0x8b,
                        ASSERT_TYPE_ASSERT,"(value >= 0)","%s");
@@ -26053,9 +26045,9 @@ R_TG_AddTask<int,enum_VeilTonemapMode>
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  arguments->paramArgs[arguments->paramArgCount] = *<args_0>;
+  arguments->paramArgs[arguments->paramArgCount] = *args_0;
   arguments->paramArgCount = arguments->paramArgCount + 1;
-  uVar1 = R_TG_AddTask<>(context,index,arguments,*<args_1>);
+  uVar1 = R_TG_AddTask<>(context,index,arguments,*args_1);
   return uVar1;
 }
 
@@ -26079,7 +26071,7 @@ R_TG_AddTask<int,enum_VeilTonemapMode>
 uint __cdecl
 R_TG_AddTask<unsigned_int>
           (R_TG_Script *context,uint index,R_TG_AddTaskStack *arguments,R_TG_Handle *value,
-          uint *<args_0>)
+          uint *args_0)
 
 {
   uint uVar1;
@@ -26092,7 +26084,7 @@ R_TG_AddTask<unsigned_int>
   }
   arguments->handleArgs[arguments->handleArgCount] = &value->index;
   arguments->handleArgCount = arguments->handleArgCount + 1;
-  uVar1 = R_TG_AddTask<>(context,index,arguments,*<args_0>);
+  uVar1 = R_TG_AddTask<>(context,index,arguments,*args_0);
   return uVar1;
 }
 
@@ -26116,7 +26108,7 @@ R_TG_AddTask<unsigned_int>
 uint __cdecl
 R_TG_AddTask<unsigned_int,unsigned_int>
           (R_TG_Script *context,uint index,R_TG_AddTaskStack *arguments,R_TG_Handle *value,
-          uint *<args_0>,uint *<args_1>)
+          uint *args_0,uint *args_1)
 
 {
   uint uVar1;
@@ -26129,7 +26121,7 @@ R_TG_AddTask<unsigned_int,unsigned_int>
   }
   arguments->handleArgs[arguments->handleArgCount] = &value->index;
   arguments->handleArgCount = arguments->handleArgCount + 1;
-  uVar1 = R_TG_AddTask<unsigned_int>(context,index,arguments,*<args_0>,<args_1>);
+  uVar1 = R_TG_AddTask<unsigned_int>(context,index,arguments,*args_0,args_1);
   return uVar1;
 }
 
@@ -26153,8 +26145,8 @@ R_TG_AddTask<unsigned_int,unsigned_int>
 uint __cdecl
 R_TG_AddTask<unsigned_int,unsigned_int,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
           (R_TG_Script *context,uint index,R_TG_AddTaskStack *arguments,R_TG_Handle *value,
-          uint *<args_0>,uint *<args_1>,R_TG_Handle *<args_2>,R_TG_Handle *<args_3>,
-          R_TG_Handle *<args_4>,R_TG_Handle *<args_5>,R_TG_Handle *<args_6>)
+          uint *args_0,uint *args_1,R_TG_Handle *args_2,R_TG_Handle *args_3,R_TG_Handle *args_4,
+          R_TG_Handle *args_5,R_TG_Handle *args_6)
 
 {
   uint uVar1;
@@ -26173,11 +26165,10 @@ R_TG_AddTask<unsigned_int,unsigned_int,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  arguments->paramArgs[arguments->paramArgCount] = *<args_0>;
+  arguments->paramArgs[arguments->paramArgCount] = *args_0;
   arguments->paramArgCount = arguments->paramArgCount + 1;
   uVar1 = R_TG_AddTask<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
-                    (context,index,arguments,*<args_1>,<args_2>,<args_3>,<args_4>,<args_5>,<args_6>)
-  ;
+                    (context,index,arguments,*args_1,args_2,args_3,args_4,args_5,args_6);
   return uVar1;
 }
 
@@ -26201,8 +26192,7 @@ R_TG_AddTask<unsigned_int,unsigned_int,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_
 uint __cdecl
 R_TG_AddTask<unsigned_int,enum_GfxRenderTargetFormat,int,unsigned_int,R_TG_Handle>
           (R_TG_Script *context,uint index,R_TG_AddTaskStack *arguments,R_TG_Handle *value,
-          uint *<args_0>,GfxRenderTargetFormat *<args_1>,int *<args_2>,uint *<args_3>,
-          R_TG_Handle *<args_4>)
+          uint *args_0,GfxRenderTargetFormat *args_1,int *args_2,uint *args_3,R_TG_Handle *args_4)
 
 {
   uint uVar1;
@@ -26221,7 +26211,7 @@ R_TG_AddTask<unsigned_int,enum_GfxRenderTargetFormat,int,unsigned_int,R_TG_Handl
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  arguments->paramArgs[arguments->paramArgCount] = *<args_0>;
+  arguments->paramArgs[arguments->paramArgCount] = *args_0;
   arguments->paramArgCount = arguments->paramArgCount + 1;
   if (0x1d < arguments->handleArgCount) {
                     /* WARNING: Subroutine does not return */
@@ -26229,9 +26219,9 @@ R_TG_AddTask<unsigned_int,enum_GfxRenderTargetFormat,int,unsigned_int,R_TG_Handl
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  arguments->paramArgs[arguments->paramArgCount] = (uint)*<args_1>;
+  arguments->paramArgs[arguments->paramArgCount] = (uint)*args_1;
   arguments->paramArgCount = arguments->paramArgCount + 1;
-  if (*<args_2> < 0) {
+  if (*args_2 < 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.h",0x8b,
                        ASSERT_TYPE_ASSERT,"(value >= 0)","%s");
@@ -26242,9 +26232,9 @@ R_TG_AddTask<unsigned_int,enum_GfxRenderTargetFormat,int,unsigned_int,R_TG_Handl
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  arguments->paramArgs[arguments->paramArgCount] = *<args_2>;
+  arguments->paramArgs[arguments->paramArgCount] = *args_2;
   arguments->paramArgCount = arguments->paramArgCount + 1;
-  uVar1 = R_TG_AddTask<R_TG_Handle>(context,index,arguments,*<args_3>,<args_4>);
+  uVar1 = R_TG_AddTask<R_TG_Handle>(context,index,arguments,*args_3,args_4);
   return uVar1;
 }
 
@@ -26268,7 +26258,7 @@ R_TG_AddTask<unsigned_int,enum_GfxRenderTargetFormat,int,unsigned_int,R_TG_Handl
 uint __cdecl
 R_TG_AddTask<unsigned_int,enum_VeilTonemapMode>
           (R_TG_Script *context,uint index,R_TG_AddTaskStack *arguments,R_TG_Handle *value,
-          uint *<args_0>,VeilTonemapMode *<args_1>)
+          uint *args_0,VeilTonemapMode *args_1)
 
 {
   uint uVar1;
@@ -26287,9 +26277,9 @@ R_TG_AddTask<unsigned_int,enum_VeilTonemapMode>
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  arguments->paramArgs[arguments->paramArgCount] = *<args_0>;
+  arguments->paramArgs[arguments->paramArgCount] = *args_0;
   arguments->paramArgCount = arguments->paramArgCount + 1;
-  uVar1 = R_TG_AddTask<>(context,index,arguments,*<args_1>);
+  uVar1 = R_TG_AddTask<>(context,index,arguments,*args_1);
   return uVar1;
 }
 
@@ -26313,7 +26303,7 @@ R_TG_AddTask<unsigned_int,enum_VeilTonemapMode>
 uint __cdecl
 R_TG_AddTask<R_TG_Handle>
           (R_TG_Script *context,uint index,R_TG_AddTaskStack *arguments,R_TG_Handle *value,
-          R_TG_Handle *<args_0>)
+          R_TG_Handle *args_0)
 
 {
   uint uVar1;
@@ -26326,7 +26316,7 @@ R_TG_AddTask<R_TG_Handle>
   }
   arguments->handleArgs[arguments->handleArgCount] = &value->index;
   arguments->handleArgCount = arguments->handleArgCount + 1;
-  uVar1 = R_TG_AddTask<>(context,index,arguments,<args_0>);
+  uVar1 = R_TG_AddTask<>(context,index,arguments,args_0);
   return uVar1;
 }
 
@@ -26350,7 +26340,7 @@ R_TG_AddTask<R_TG_Handle>
 uint __cdecl
 R_TG_AddTask<R_TG_Handle,unsigned_int>
           (R_TG_Script *context,uint index,R_TG_AddTaskStack *arguments,R_TG_Handle *value,
-          R_TG_Handle *<args_0>,uint *<args_1>)
+          R_TG_Handle *args_0,uint *args_1)
 
 {
   uint uVar1;
@@ -26363,7 +26353,7 @@ R_TG_AddTask<R_TG_Handle,unsigned_int>
   }
   arguments->handleArgs[arguments->handleArgCount] = &value->index;
   arguments->handleArgCount = arguments->handleArgCount + 1;
-  uVar1 = R_TG_AddTask<unsigned_int>(context,index,arguments,<args_0>,<args_1>);
+  uVar1 = R_TG_AddTask<unsigned_int>(context,index,arguments,args_0,args_1);
   return uVar1;
 }
 
@@ -26387,7 +26377,7 @@ R_TG_AddTask<R_TG_Handle,unsigned_int>
 uint __cdecl
 R_TG_AddTask<R_TG_Handle,unsigned_int,unsigned_int>
           (R_TG_Script *context,uint index,R_TG_AddTaskStack *arguments,R_TG_Handle *value,
-          R_TG_Handle *<args_0>,uint *<args_1>,uint *<args_2>)
+          R_TG_Handle *args_0,uint *args_1,uint *args_2)
 
 {
   uint uVar1;
@@ -26400,8 +26390,7 @@ R_TG_AddTask<R_TG_Handle,unsigned_int,unsigned_int>
   }
   arguments->handleArgs[arguments->handleArgCount] = &value->index;
   arguments->handleArgCount = arguments->handleArgCount + 1;
-  uVar1 = R_TG_AddTask<unsigned_int,unsigned_int>
-                    (context,index,arguments,<args_0>,<args_1>,<args_2>);
+  uVar1 = R_TG_AddTask<unsigned_int,unsigned_int>(context,index,arguments,args_0,args_1,args_2);
   return uVar1;
 }
 
@@ -26425,7 +26414,7 @@ R_TG_AddTask<R_TG_Handle,unsigned_int,unsigned_int>
 uint __cdecl
 R_TG_AddTask<R_TG_Handle,unsigned_int,unsigned_int,R_TG_Handle>
           (R_TG_Script *context,uint index,R_TG_AddTaskStack *arguments,R_TG_Handle *value,
-          R_TG_Handle *<args_0>,uint *<args_1>,uint *<args_2>,R_TG_Handle *<args_3>)
+          R_TG_Handle *args_0,uint *args_1,uint *args_2,R_TG_Handle *args_3)
 
 {
   uint uVar1;
@@ -26444,10 +26433,9 @@ R_TG_AddTask<R_TG_Handle,unsigned_int,unsigned_int,R_TG_Handle>
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  arguments->handleArgs[arguments->handleArgCount] = &<args_0>->index;
+  arguments->handleArgs[arguments->handleArgCount] = &args_0->index;
   arguments->handleArgCount = arguments->handleArgCount + 1;
-  uVar1 = R_TG_AddTask<unsigned_int,R_TG_Handle>
-                    (context,index,arguments,*<args_1>,<args_2>,<args_3>);
+  uVar1 = R_TG_AddTask<unsigned_int,R_TG_Handle>(context,index,arguments,*args_1,args_2,args_3);
   return uVar1;
 }
 
@@ -26471,7 +26459,7 @@ R_TG_AddTask<R_TG_Handle,unsigned_int,unsigned_int,R_TG_Handle>
 uint __cdecl
 R_TG_AddTask<R_TG_Handle,R_TG_Handle>
           (R_TG_Script *context,uint index,R_TG_AddTaskStack *arguments,R_TG_Handle *value,
-          R_TG_Handle *<args_0>,R_TG_Handle *<args_1>)
+          R_TG_Handle *args_0,R_TG_Handle *args_1)
 
 {
   uint uVar1;
@@ -26484,7 +26472,7 @@ R_TG_AddTask<R_TG_Handle,R_TG_Handle>
   }
   arguments->handleArgs[arguments->handleArgCount] = &value->index;
   arguments->handleArgCount = arguments->handleArgCount + 1;
-  uVar1 = R_TG_AddTask<R_TG_Handle>(context,index,arguments,<args_0>,<args_1>);
+  uVar1 = R_TG_AddTask<R_TG_Handle>(context,index,arguments,args_0,args_1);
   return uVar1;
 }
 
@@ -26508,7 +26496,7 @@ R_TG_AddTask<R_TG_Handle,R_TG_Handle>
 uint __cdecl
 R_TG_AddTask<R_TG_Handle,R_TG_Handle,int>
           (R_TG_Script *context,uint index,R_TG_AddTaskStack *arguments,R_TG_Handle *value,
-          R_TG_Handle *<args_0>,R_TG_Handle *<args_1>,int *<args_2>)
+          R_TG_Handle *args_0,R_TG_Handle *args_1,int *args_2)
 
 {
   uint uVar1;
@@ -26527,9 +26515,9 @@ R_TG_AddTask<R_TG_Handle,R_TG_Handle,int>
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  arguments->handleArgs[arguments->handleArgCount] = &<args_0>->index;
+  arguments->handleArgs[arguments->handleArgCount] = &args_0->index;
   arguments->handleArgCount = arguments->handleArgCount + 1;
-  uVar1 = R_TG_AddTask<int>(context,index,arguments,<args_1>,<args_2>);
+  uVar1 = R_TG_AddTask<int>(context,index,arguments,args_1,args_2);
   return uVar1;
 }
 
@@ -26553,7 +26541,7 @@ R_TG_AddTask<R_TG_Handle,R_TG_Handle,int>
 uint __cdecl
 R_TG_AddTask<R_TG_Handle,R_TG_Handle,unsigned_int,unsigned_int>
           (R_TG_Script *context,uint index,R_TG_AddTaskStack *arguments,R_TG_Handle *value,
-          R_TG_Handle *<args_0>,R_TG_Handle *<args_1>,uint *<args_2>,uint *<args_3>)
+          R_TG_Handle *args_0,R_TG_Handle *args_1,uint *args_2,uint *args_3)
 
 {
   uint uVar1;
@@ -26567,7 +26555,7 @@ R_TG_AddTask<R_TG_Handle,R_TG_Handle,unsigned_int,unsigned_int>
   arguments->handleArgs[arguments->handleArgCount] = &value->index;
   arguments->handleArgCount = arguments->handleArgCount + 1;
   uVar1 = R_TG_AddTask<R_TG_Handle,unsigned_int,unsigned_int>
-                    (context,index,arguments,<args_0>,<args_1>,<args_2>,<args_3>);
+                    (context,index,arguments,args_0,args_1,args_2,args_3);
   return uVar1;
 }
 
@@ -26591,7 +26579,7 @@ R_TG_AddTask<R_TG_Handle,R_TG_Handle,unsigned_int,unsigned_int>
 uint __cdecl
 R_TG_AddTask<R_TG_Handle,R_TG_Handle,R_TG_Handle>
           (R_TG_Script *context,uint index,R_TG_AddTaskStack *arguments,R_TG_Handle *value,
-          R_TG_Handle *<args_0>,R_TG_Handle *<args_1>,R_TG_Handle *<args_2>)
+          R_TG_Handle *args_0,R_TG_Handle *args_1,R_TG_Handle *args_2)
 
 {
   uint uVar1;
@@ -26604,7 +26592,7 @@ R_TG_AddTask<R_TG_Handle,R_TG_Handle,R_TG_Handle>
   }
   arguments->handleArgs[arguments->handleArgCount] = &value->index;
   arguments->handleArgCount = arguments->handleArgCount + 1;
-  uVar1 = R_TG_AddTask<R_TG_Handle,R_TG_Handle>(context,index,arguments,<args_0>,<args_1>,<args_2>);
+  uVar1 = R_TG_AddTask<R_TG_Handle,R_TG_Handle>(context,index,arguments,args_0,args_1,args_2);
   return uVar1;
 }
 
@@ -26628,7 +26616,7 @@ R_TG_AddTask<R_TG_Handle,R_TG_Handle,R_TG_Handle>
 uint __cdecl
 R_TG_AddTask<R_TG_Handle,R_TG_Handle,R_TG_Handle,unsigned_int>
           (R_TG_Script *context,uint index,R_TG_AddTaskStack *arguments,R_TG_Handle *value,
-          R_TG_Handle *<args_0>,R_TG_Handle *<args_1>,R_TG_Handle *<args_2>,uint *<args_3>)
+          R_TG_Handle *args_0,R_TG_Handle *args_1,R_TG_Handle *args_2,uint *args_3)
 
 {
   uint uVar1;
@@ -26647,10 +26635,9 @@ R_TG_AddTask<R_TG_Handle,R_TG_Handle,R_TG_Handle,unsigned_int>
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  arguments->handleArgs[arguments->handleArgCount] = &<args_0>->index;
+  arguments->handleArgs[arguments->handleArgCount] = &args_0->index;
   arguments->handleArgCount = arguments->handleArgCount + 1;
-  uVar1 = R_TG_AddTask<R_TG_Handle,unsigned_int>(context,index,arguments,<args_1>,<args_2>,<args_3>)
-  ;
+  uVar1 = R_TG_AddTask<R_TG_Handle,unsigned_int>(context,index,arguments,args_1,args_2,args_3);
   return uVar1;
 }
 
@@ -26674,7 +26661,7 @@ R_TG_AddTask<R_TG_Handle,R_TG_Handle,R_TG_Handle,unsigned_int>
 uint __cdecl
 R_TG_AddTask<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
           (R_TG_Script *context,uint index,R_TG_AddTaskStack *arguments,R_TG_Handle *value,
-          R_TG_Handle *<args_0>,R_TG_Handle *<args_1>,R_TG_Handle *<args_2>,R_TG_Handle *<args_3>)
+          R_TG_Handle *args_0,R_TG_Handle *args_1,R_TG_Handle *args_2,R_TG_Handle *args_3)
 
 {
   uint uVar1;
@@ -26688,7 +26675,7 @@ R_TG_AddTask<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
   arguments->handleArgs[arguments->handleArgCount] = &value->index;
   arguments->handleArgCount = arguments->handleArgCount + 1;
   uVar1 = R_TG_AddTask<R_TG_Handle,R_TG_Handle,R_TG_Handle>
-                    (context,index,arguments,<args_0>,<args_1>,<args_2>,<args_3>);
+                    (context,index,arguments,args_0,args_1,args_2,args_3);
   return uVar1;
 }
 
@@ -26712,8 +26699,8 @@ R_TG_AddTask<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
 uint __cdecl
 R_TG_AddTask<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,unsigned_int,unsigned_int,R_TG_Handle>
           (R_TG_Script *context,uint index,R_TG_AddTaskStack *arguments,R_TG_Handle *value,
-          R_TG_Handle *<args_0>,R_TG_Handle *<args_1>,R_TG_Handle *<args_2>,R_TG_Handle *<args_3>,
-          uint *<args_4>,uint *<args_5>,R_TG_Handle *<args_6>)
+          R_TG_Handle *args_0,R_TG_Handle *args_1,R_TG_Handle *args_2,R_TG_Handle *args_3,
+          uint *args_4,uint *args_5,R_TG_Handle *args_6)
 
 {
   uint uVar1;
@@ -26732,7 +26719,7 @@ R_TG_AddTask<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,unsigned_int,unsign
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  arguments->handleArgs[arguments->handleArgCount] = &<args_0>->index;
+  arguments->handleArgs[arguments->handleArgCount] = &args_0->index;
   arguments->handleArgCount = arguments->handleArgCount + 1;
   if (0x1d < arguments->handleArgCount) {
                     /* WARNING: Subroutine does not return */
@@ -26740,10 +26727,10 @@ R_TG_AddTask<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,unsigned_int,unsign
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  arguments->handleArgs[arguments->handleArgCount] = &<args_1>->index;
+  arguments->handleArgs[arguments->handleArgCount] = &args_1->index;
   arguments->handleArgCount = arguments->handleArgCount + 1;
   uVar1 = R_TG_AddTask<R_TG_Handle,unsigned_int,unsigned_int,R_TG_Handle>
-                    (context,index,arguments,<args_2>,<args_3>,<args_4>,<args_5>,<args_6>);
+                    (context,index,arguments,args_2,args_3,args_4,args_5,args_6);
   return uVar1;
 }
 
@@ -26767,8 +26754,8 @@ R_TG_AddTask<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,unsigned_int,unsign
 uint __cdecl
 R_TG_AddTask<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
           (R_TG_Script *context,uint index,R_TG_AddTaskStack *arguments,R_TG_Handle *value,
-          R_TG_Handle *<args_0>,R_TG_Handle *<args_1>,R_TG_Handle *<args_2>,R_TG_Handle *<args_3>,
-          R_TG_Handle *<args_4>)
+          R_TG_Handle *args_0,R_TG_Handle *args_1,R_TG_Handle *args_2,R_TG_Handle *args_3,
+          R_TG_Handle *args_4)
 
 {
   uint uVar1;
@@ -26782,7 +26769,7 @@ R_TG_AddTask<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
   arguments->handleArgs[arguments->handleArgCount] = &value->index;
   arguments->handleArgCount = arguments->handleArgCount + 1;
   uVar1 = R_TG_AddTask<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
-                    (context,index,arguments,<args_0>,<args_1>,<args_2>,<args_3>,<args_4>);
+                    (context,index,arguments,args_0,args_1,args_2,args_3,args_4);
   return uVar1;
 }
 
@@ -26806,8 +26793,8 @@ R_TG_AddTask<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
 uint __cdecl
 R_TG_AddTask<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
           (R_TG_Script *context,uint index,R_TG_AddTaskStack *arguments,R_TG_Handle *value,
-          R_TG_Handle *<args_0>,R_TG_Handle *<args_1>,R_TG_Handle *<args_2>,R_TG_Handle *<args_3>,
-          R_TG_Handle *<args_4>,R_TG_Handle *<args_5>)
+          R_TG_Handle *args_0,R_TG_Handle *args_1,R_TG_Handle *args_2,R_TG_Handle *args_3,
+          R_TG_Handle *args_4,R_TG_Handle *args_5)
 
 {
   uint uVar1;
@@ -26821,7 +26808,7 @@ R_TG_AddTask<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Ha
   arguments->handleArgs[arguments->handleArgCount] = &value->index;
   arguments->handleArgCount = arguments->handleArgCount + 1;
   uVar1 = R_TG_AddTask<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
-                    (context,index,arguments,<args_0>,<args_1>,<args_2>,<args_3>,<args_4>,<args_5>);
+                    (context,index,arguments,args_0,args_1,args_2,args_3,args_4,args_5);
   return uVar1;
 }
 
@@ -26845,8 +26832,8 @@ R_TG_AddTask<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Ha
 uint __cdecl
 R_TG_AddTask<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,unsigned_int,unsigned_int>
           (R_TG_Script *context,uint index,R_TG_AddTaskStack *arguments,R_TG_Handle *value,
-          R_TG_Handle *<args_0>,R_TG_Handle *<args_1>,R_TG_Handle *<args_2>,R_TG_Handle *<args_3>,
-          R_TG_Handle *<args_4>,R_TG_Handle *<args_5>,uint *<args_6>,uint *<args_7>)
+          R_TG_Handle *args_0,R_TG_Handle *args_1,R_TG_Handle *args_2,R_TG_Handle *args_3,
+          R_TG_Handle *args_4,R_TG_Handle *args_5,uint *args_6,uint *args_7)
 
 {
   uint uVar1;
@@ -26865,7 +26852,7 @@ R_TG_AddTask<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Ha
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  arguments->handleArgs[arguments->handleArgCount] = &<args_0>->index;
+  arguments->handleArgs[arguments->handleArgCount] = &args_0->index;
   arguments->handleArgCount = arguments->handleArgCount + 1;
   if (0x1d < arguments->handleArgCount) {
                     /* WARNING: Subroutine does not return */
@@ -26873,7 +26860,7 @@ R_TG_AddTask<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Ha
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  arguments->handleArgs[arguments->handleArgCount] = &<args_1>->index;
+  arguments->handleArgs[arguments->handleArgCount] = &args_1->index;
   arguments->handleArgCount = arguments->handleArgCount + 1;
   if (0x1d < arguments->handleArgCount) {
                     /* WARNING: Subroutine does not return */
@@ -26881,10 +26868,10 @@ R_TG_AddTask<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Ha
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  arguments->handleArgs[arguments->handleArgCount] = &<args_2>->index;
+  arguments->handleArgs[arguments->handleArgCount] = &args_2->index;
   arguments->handleArgCount = arguments->handleArgCount + 1;
   uVar1 = R_TG_AddTask<R_TG_Handle,R_TG_Handle,unsigned_int,unsigned_int>
-                    (context,index,arguments,<args_3>,<args_4>,<args_5>,<args_6>,<args_7>);
+                    (context,index,arguments,args_3,args_4,args_5,args_6,args_7);
   return uVar1;
 }
 
@@ -26908,8 +26895,8 @@ R_TG_AddTask<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Ha
 uint __cdecl
 R_TG_AddTask<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
           (R_TG_Script *context,uint index,R_TG_AddTaskStack *arguments,R_TG_Handle *value,
-          R_TG_Handle *<args_0>,R_TG_Handle *<args_1>,R_TG_Handle *<args_2>,R_TG_Handle *<args_3>,
-          R_TG_Handle *<args_4>,R_TG_Handle *<args_5>,R_TG_Handle *<args_6>)
+          R_TG_Handle *args_0,R_TG_Handle *args_1,R_TG_Handle *args_2,R_TG_Handle *args_3,
+          R_TG_Handle *args_4,R_TG_Handle *args_5,R_TG_Handle *args_6)
 
 {
   uint uVar1;
@@ -26923,8 +26910,7 @@ R_TG_AddTask<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Ha
   arguments->handleArgs[arguments->handleArgCount] = &value->index;
   arguments->handleArgCount = arguments->handleArgCount + 1;
   uVar1 = R_TG_AddTask<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
-                    (context,index,arguments,<args_0>,<args_1>,<args_2>,<args_3>,<args_4>,<args_5>,
-                     <args_6>);
+                    (context,index,arguments,args_0,args_1,args_2,args_3,args_4,args_5,args_6);
   return uVar1;
 }
 
@@ -26948,8 +26934,8 @@ R_TG_AddTask<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Ha
 uint __cdecl
 R_TG_AddTask<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
           (R_TG_Script *context,uint index,R_TG_AddTaskStack *arguments,R_TG_Handle *value,
-          R_TG_Handle *<args_0>,R_TG_Handle *<args_1>,R_TG_Handle *<args_2>,R_TG_Handle *<args_3>,
-          R_TG_Handle *<args_4>,R_TG_Handle *<args_5>,R_TG_Handle *<args_6>,R_TG_Handle *<args_7>)
+          R_TG_Handle *args_0,R_TG_Handle *args_1,R_TG_Handle *args_2,R_TG_Handle *args_3,
+          R_TG_Handle *args_4,R_TG_Handle *args_5,R_TG_Handle *args_6,R_TG_Handle *args_7)
 
 {
   uint uVar1;
@@ -26963,8 +26949,8 @@ R_TG_AddTask<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Ha
   arguments->handleArgs[arguments->handleArgCount] = &value->index;
   arguments->handleArgCount = arguments->handleArgCount + 1;
   uVar1 = R_TG_AddTask<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
-                    (context,index,arguments,<args_0>,<args_1>,<args_2>,<args_3>,<args_4>,<args_5>,
-                     <args_6>,<args_7>);
+                    (context,index,arguments,args_0,args_1,args_2,args_3,args_4,args_5,args_6,args_7
+                    );
   return uVar1;
 }
 
@@ -26988,9 +26974,9 @@ R_TG_AddTask<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Ha
 uint __cdecl
 R_TG_AddTask<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,int>
           (R_TG_Script *context,uint index,R_TG_AddTaskStack *arguments,R_TG_Handle *value,
-          R_TG_Handle *<args_0>,R_TG_Handle *<args_1>,R_TG_Handle *<args_2>,R_TG_Handle *<args_3>,
-          R_TG_Handle *<args_4>,R_TG_Handle *<args_5>,R_TG_Handle *<args_6>,R_TG_Handle *<args_7>,
-          int *<args_8>)
+          R_TG_Handle *args_0,R_TG_Handle *args_1,R_TG_Handle *args_2,R_TG_Handle *args_3,
+          R_TG_Handle *args_4,R_TG_Handle *args_5,R_TG_Handle *args_6,R_TG_Handle *args_7,
+          int *args_8)
 
 {
   uint uVar1;
@@ -27009,7 +26995,7 @@ R_TG_AddTask<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Ha
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  arguments->handleArgs[arguments->handleArgCount] = &<args_0>->index;
+  arguments->handleArgs[arguments->handleArgCount] = &args_0->index;
   arguments->handleArgCount = arguments->handleArgCount + 1;
   if (0x1d < arguments->handleArgCount) {
                     /* WARNING: Subroutine does not return */
@@ -27017,7 +27003,7 @@ R_TG_AddTask<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Ha
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  arguments->handleArgs[arguments->handleArgCount] = &<args_1>->index;
+  arguments->handleArgs[arguments->handleArgCount] = &args_1->index;
   arguments->handleArgCount = arguments->handleArgCount + 1;
   if (0x1d < arguments->handleArgCount) {
                     /* WARNING: Subroutine does not return */
@@ -27025,7 +27011,7 @@ R_TG_AddTask<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Ha
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  arguments->handleArgs[arguments->handleArgCount] = &<args_2>->index;
+  arguments->handleArgs[arguments->handleArgCount] = &args_2->index;
   arguments->handleArgCount = arguments->handleArgCount + 1;
   if (0x1d < arguments->handleArgCount) {
                     /* WARNING: Subroutine does not return */
@@ -27033,7 +27019,7 @@ R_TG_AddTask<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Ha
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  arguments->handleArgs[arguments->handleArgCount] = &<args_3>->index;
+  arguments->handleArgs[arguments->handleArgCount] = &args_3->index;
   arguments->handleArgCount = arguments->handleArgCount + 1;
   if (0x1d < arguments->handleArgCount) {
                     /* WARNING: Subroutine does not return */
@@ -27041,10 +27027,10 @@ R_TG_AddTask<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Ha
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  arguments->handleArgs[arguments->handleArgCount] = &<args_4>->index;
+  arguments->handleArgs[arguments->handleArgCount] = &args_4->index;
   arguments->handleArgCount = arguments->handleArgCount + 1;
   uVar1 = R_TG_AddTask<R_TG_Handle,R_TG_Handle,int>
-                    (context,index,arguments,<args_5>,<args_6>,<args_7>,<args_8>);
+                    (context,index,arguments,args_5,args_6,args_7,args_8);
   return uVar1;
 }
 
@@ -27068,9 +27054,9 @@ R_TG_AddTask<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Ha
 uint __cdecl
 R_TG_AddTask<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
           (R_TG_Script *context,uint index,R_TG_AddTaskStack *arguments,R_TG_Handle *value,
-          R_TG_Handle *<args_0>,R_TG_Handle *<args_1>,R_TG_Handle *<args_2>,R_TG_Handle *<args_3>,
-          R_TG_Handle *<args_4>,R_TG_Handle *<args_5>,R_TG_Handle *<args_6>,R_TG_Handle *<args_7>,
-          R_TG_Handle *<args_8>)
+          R_TG_Handle *args_0,R_TG_Handle *args_1,R_TG_Handle *args_2,R_TG_Handle *args_3,
+          R_TG_Handle *args_4,R_TG_Handle *args_5,R_TG_Handle *args_6,R_TG_Handle *args_7,
+          R_TG_Handle *args_8)
 
 {
   uint uVar1;
@@ -27084,8 +27070,8 @@ R_TG_AddTask<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Ha
   arguments->handleArgs[arguments->handleArgCount] = &value->index;
   arguments->handleArgCount = arguments->handleArgCount + 1;
   uVar1 = R_TG_AddTask<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
-                    (context,index,arguments,<args_0>,<args_1>,<args_2>,<args_3>,<args_4>,<args_5>,
-                     <args_6>,<args_7>,<args_8>);
+                    (context,index,arguments,args_0,args_1,args_2,args_3,args_4,args_5,args_6,args_7
+                     ,args_8);
   return uVar1;
 }
 
@@ -27109,9 +27095,9 @@ R_TG_AddTask<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Ha
 uint __cdecl
 R_TG_AddTask<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
           (R_TG_Script *context,uint index,R_TG_AddTaskStack *arguments,R_TG_Handle *value,
-          R_TG_Handle *<args_0>,R_TG_Handle *<args_1>,R_TG_Handle *<args_2>,R_TG_Handle *<args_3>,
-          R_TG_Handle *<args_4>,R_TG_Handle *<args_5>,R_TG_Handle *<args_6>,R_TG_Handle *<args_7>,
-          R_TG_Handle *<args_8>,R_TG_Handle *<args_9>)
+          R_TG_Handle *args_0,R_TG_Handle *args_1,R_TG_Handle *args_2,R_TG_Handle *args_3,
+          R_TG_Handle *args_4,R_TG_Handle *args_5,R_TG_Handle *args_6,R_TG_Handle *args_7,
+          R_TG_Handle *args_8,R_TG_Handle *args_9)
 
 {
   uint uVar1;
@@ -27125,8 +27111,8 @@ R_TG_AddTask<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Ha
   arguments->handleArgs[arguments->handleArgCount] = &value->index;
   arguments->handleArgCount = arguments->handleArgCount + 1;
   uVar1 = R_TG_AddTask<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
-                    (context,index,arguments,<args_0>,<args_1>,<args_2>,<args_3>,<args_4>,<args_5>,
-                     <args_6>,<args_7>,<args_8>,<args_9>);
+                    (context,index,arguments,args_0,args_1,args_2,args_3,args_4,args_5,args_6,args_7
+                     ,args_8,args_9);
   return uVar1;
 }
 
@@ -27150,9 +27136,9 @@ R_TG_AddTask<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Ha
 uint __cdecl
 R_TG_AddTask<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
           (R_TG_Script *context,uint index,R_TG_AddTaskStack *arguments,R_TG_Handle *value,
-          R_TG_Handle *<args_0>,R_TG_Handle *<args_1>,R_TG_Handle *<args_2>,R_TG_Handle *<args_3>,
-          R_TG_Handle *<args_4>,R_TG_Handle *<args_5>,R_TG_Handle *<args_6>,R_TG_Handle *<args_7>,
-          R_TG_Handle *<args_8>,R_TG_Handle *<args_9>,R_TG_Handle *<args_10>)
+          R_TG_Handle *args_0,R_TG_Handle *args_1,R_TG_Handle *args_2,R_TG_Handle *args_3,
+          R_TG_Handle *args_4,R_TG_Handle *args_5,R_TG_Handle *args_6,R_TG_Handle *args_7,
+          R_TG_Handle *args_8,R_TG_Handle *args_9,R_TG_Handle *args_10)
 
 {
   uint uVar1;
@@ -27166,8 +27152,8 @@ R_TG_AddTask<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Ha
   arguments->handleArgs[arguments->handleArgCount] = &value->index;
   arguments->handleArgCount = arguments->handleArgCount + 1;
   uVar1 = R_TG_AddTask<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
-                    (context,index,arguments,<args_0>,<args_1>,<args_2>,<args_3>,<args_4>,<args_5>,
-                     <args_6>,<args_7>,<args_8>,<args_9>,<args_10>);
+                    (context,index,arguments,args_0,args_1,args_2,args_3,args_4,args_5,args_6,args_7
+                     ,args_8,args_9,args_10);
   return uVar1;
 }
 
@@ -27191,10 +27177,10 @@ R_TG_AddTask<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Ha
 uint __cdecl
 R_TG_AddTask<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
           (R_TG_Script *context,uint index,R_TG_AddTaskStack *arguments,R_TG_Handle *value,
-          R_TG_Handle *<args_0>,R_TG_Handle *<args_1>,R_TG_Handle *<args_2>,R_TG_Handle *<args_3>,
-          R_TG_Handle *<args_4>,R_TG_Handle *<args_5>,R_TG_Handle *<args_6>,R_TG_Handle *<args_7>,
-          R_TG_Handle *<args_8>,R_TG_Handle *<args_9>,R_TG_Handle *<args_10>,R_TG_Handle *<args_11>,
-          R_TG_Handle *<args_12>,R_TG_Handle *<args_13>)
+          R_TG_Handle *args_0,R_TG_Handle *args_1,R_TG_Handle *args_2,R_TG_Handle *args_3,
+          R_TG_Handle *args_4,R_TG_Handle *args_5,R_TG_Handle *args_6,R_TG_Handle *args_7,
+          R_TG_Handle *args_8,R_TG_Handle *args_9,R_TG_Handle *args_10,R_TG_Handle *args_11,
+          R_TG_Handle *args_12,R_TG_Handle *args_13)
 
 {
   uint uVar1;
@@ -27213,7 +27199,7 @@ R_TG_AddTask<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Ha
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  arguments->handleArgs[arguments->handleArgCount] = &<args_0>->index;
+  arguments->handleArgs[arguments->handleArgCount] = &args_0->index;
   arguments->handleArgCount = arguments->handleArgCount + 1;
   if (0x1d < arguments->handleArgCount) {
                     /* WARNING: Subroutine does not return */
@@ -27221,11 +27207,11 @@ R_TG_AddTask<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Ha
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  arguments->handleArgs[arguments->handleArgCount] = &<args_1>->index;
+  arguments->handleArgs[arguments->handleArgCount] = &args_1->index;
   arguments->handleArgCount = arguments->handleArgCount + 1;
   uVar1 = R_TG_AddTask<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
-                    (context,index,arguments,<args_2>,<args_3>,<args_4>,<args_5>,<args_6>,<args_7>,
-                     <args_8>,<args_9>,<args_10>,<args_11>,<args_12>,<args_13>);
+                    (context,index,arguments,args_2,args_3,args_4,args_5,args_6,args_7,args_8,args_9
+                     ,args_10,args_11,args_12,args_13);
   return uVar1;
 }
 
@@ -27249,10 +27235,10 @@ R_TG_AddTask<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Ha
 uint __cdecl
 R_TG_AddTask<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,int>
           (R_TG_Script *context,uint index,R_TG_AddTaskStack *arguments,R_TG_Handle *value,
-          R_TG_Handle *<args_0>,R_TG_Handle *<args_1>,R_TG_Handle *<args_2>,R_TG_Handle *<args_3>,
-          R_TG_Handle *<args_4>,R_TG_Handle *<args_5>,R_TG_Handle *<args_6>,R_TG_Handle *<args_7>,
-          R_TG_Handle *<args_8>,R_TG_Handle *<args_9>,R_TG_Handle *<args_10>,R_TG_Handle *<args_11>,
-          R_TG_Handle *<args_12>,R_TG_Handle *<args_13>,int *<args_14>)
+          R_TG_Handle *args_0,R_TG_Handle *args_1,R_TG_Handle *args_2,R_TG_Handle *args_3,
+          R_TG_Handle *args_4,R_TG_Handle *args_5,R_TG_Handle *args_6,R_TG_Handle *args_7,
+          R_TG_Handle *args_8,R_TG_Handle *args_9,R_TG_Handle *args_10,R_TG_Handle *args_11,
+          R_TG_Handle *args_12,R_TG_Handle *args_13,int *args_14)
 
 {
   uint uVar1;
@@ -27271,7 +27257,7 @@ R_TG_AddTask<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Ha
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  arguments->handleArgs[arguments->handleArgCount] = &<args_0>->index;
+  arguments->handleArgs[arguments->handleArgCount] = &args_0->index;
   arguments->handleArgCount = arguments->handleArgCount + 1;
   if (0x1d < arguments->handleArgCount) {
                     /* WARNING: Subroutine does not return */
@@ -27279,7 +27265,7 @@ R_TG_AddTask<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Ha
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  arguments->handleArgs[arguments->handleArgCount] = &<args_1>->index;
+  arguments->handleArgs[arguments->handleArgCount] = &args_1->index;
   arguments->handleArgCount = arguments->handleArgCount + 1;
   if (0x1d < arguments->handleArgCount) {
                     /* WARNING: Subroutine does not return */
@@ -27287,7 +27273,7 @@ R_TG_AddTask<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Ha
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  arguments->handleArgs[arguments->handleArgCount] = &<args_2>->index;
+  arguments->handleArgs[arguments->handleArgCount] = &args_2->index;
   arguments->handleArgCount = arguments->handleArgCount + 1;
   if (0x1d < arguments->handleArgCount) {
                     /* WARNING: Subroutine does not return */
@@ -27295,7 +27281,7 @@ R_TG_AddTask<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Ha
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  arguments->handleArgs[arguments->handleArgCount] = &<args_3>->index;
+  arguments->handleArgs[arguments->handleArgCount] = &args_3->index;
   arguments->handleArgCount = arguments->handleArgCount + 1;
   if (0x1d < arguments->handleArgCount) {
                     /* WARNING: Subroutine does not return */
@@ -27303,11 +27289,11 @@ R_TG_AddTask<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Ha
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  arguments->handleArgs[arguments->handleArgCount] = &<args_4>->index;
+  arguments->handleArgs[arguments->handleArgCount] = &args_4->index;
   arguments->handleArgCount = arguments->handleArgCount + 1;
   uVar1 = R_TG_AddTask<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,int>
-                    (context,index,arguments,<args_5>,<args_6>,<args_7>,<args_8>,<args_9>,<args_10>,
-                     <args_11>,<args_12>,<args_13>,<args_14>);
+                    (context,index,arguments,args_5,args_6,args_7,args_8,args_9,args_10,args_11,
+                     args_12,args_13,args_14);
   return uVar1;
 }
 
@@ -27331,10 +27317,10 @@ R_TG_AddTask<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Ha
 uint __cdecl
 R_TG_AddTask<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
           (R_TG_Script *context,uint index,R_TG_AddTaskStack *arguments,R_TG_Handle *value,
-          R_TG_Handle *<args_0>,R_TG_Handle *<args_1>,R_TG_Handle *<args_2>,R_TG_Handle *<args_3>,
-          R_TG_Handle *<args_4>,R_TG_Handle *<args_5>,R_TG_Handle *<args_6>,R_TG_Handle *<args_7>,
-          R_TG_Handle *<args_8>,R_TG_Handle *<args_9>,R_TG_Handle *<args_10>,R_TG_Handle *<args_11>,
-          R_TG_Handle *<args_12>,R_TG_Handle *<args_13>,R_TG_Handle *<args_14>)
+          R_TG_Handle *args_0,R_TG_Handle *args_1,R_TG_Handle *args_2,R_TG_Handle *args_3,
+          R_TG_Handle *args_4,R_TG_Handle *args_5,R_TG_Handle *args_6,R_TG_Handle *args_7,
+          R_TG_Handle *args_8,R_TG_Handle *args_9,R_TG_Handle *args_10,R_TG_Handle *args_11,
+          R_TG_Handle *args_12,R_TG_Handle *args_13,R_TG_Handle *args_14)
 
 {
   uint uVar1;
@@ -27348,9 +27334,8 @@ R_TG_AddTask<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Ha
   arguments->handleArgs[arguments->handleArgCount] = &value->index;
   arguments->handleArgCount = arguments->handleArgCount + 1;
   uVar1 = R_TG_AddTask<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
-                    (context,index,arguments,<args_0>,<args_1>,<args_2>,<args_3>,<args_4>,<args_5>,
-                     <args_6>,<args_7>,<args_8>,<args_9>,<args_10>,<args_11>,<args_12>,<args_13>,
-                     <args_14>);
+                    (context,index,arguments,args_0,args_1,args_2,args_3,args_4,args_5,args_6,args_7
+                     ,args_8,args_9,args_10,args_11,args_12,args_13,args_14);
   return uVar1;
 }
 
@@ -27374,12 +27359,11 @@ R_TG_AddTask<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Ha
 uint __cdecl
 R_TG_AddTask<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
           (R_TG_Script *context,uint index,R_TG_AddTaskStack *arguments,R_TG_Handle *value,
-          R_TG_Handle *<args_0>,R_TG_Handle *<args_1>,R_TG_Handle *<args_2>,R_TG_Handle *<args_3>,
-          R_TG_Handle *<args_4>,R_TG_Handle *<args_5>,R_TG_Handle *<args_6>,R_TG_Handle *<args_7>,
-          R_TG_Handle *<args_8>,R_TG_Handle *<args_9>,R_TG_Handle *<args_10>,R_TG_Handle *<args_11>,
-          R_TG_Handle *<args_12>,R_TG_Handle *<args_13>,R_TG_Handle *<args_14>,
-          R_TG_Handle *<args_15>,R_TG_Handle *<args_16>,R_TG_Handle *<args_17>,
-          R_TG_Handle *<args_18>,R_TG_Handle *<args_19>)
+          R_TG_Handle *args_0,R_TG_Handle *args_1,R_TG_Handle *args_2,R_TG_Handle *args_3,
+          R_TG_Handle *args_4,R_TG_Handle *args_5,R_TG_Handle *args_6,R_TG_Handle *args_7,
+          R_TG_Handle *args_8,R_TG_Handle *args_9,R_TG_Handle *args_10,R_TG_Handle *args_11,
+          R_TG_Handle *args_12,R_TG_Handle *args_13,R_TG_Handle *args_14,R_TG_Handle *args_15,
+          R_TG_Handle *args_16,R_TG_Handle *args_17,R_TG_Handle *args_18,R_TG_Handle *args_19)
 
 {
   uint uVar1;
@@ -27398,7 +27382,7 @@ R_TG_AddTask<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Ha
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  arguments->handleArgs[arguments->handleArgCount] = &<args_0>->index;
+  arguments->handleArgs[arguments->handleArgCount] = &args_0->index;
   arguments->handleArgCount = arguments->handleArgCount + 1;
   if (0x1d < arguments->handleArgCount) {
                     /* WARNING: Subroutine does not return */
@@ -27406,7 +27390,7 @@ R_TG_AddTask<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Ha
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  arguments->handleArgs[arguments->handleArgCount] = &<args_1>->index;
+  arguments->handleArgs[arguments->handleArgCount] = &args_1->index;
   arguments->handleArgCount = arguments->handleArgCount + 1;
   if (0x1d < arguments->handleArgCount) {
                     /* WARNING: Subroutine does not return */
@@ -27414,7 +27398,7 @@ R_TG_AddTask<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Ha
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  arguments->handleArgs[arguments->handleArgCount] = &<args_2>->index;
+  arguments->handleArgs[arguments->handleArgCount] = &args_2->index;
   arguments->handleArgCount = arguments->handleArgCount + 1;
   if (0x1d < arguments->handleArgCount) {
                     /* WARNING: Subroutine does not return */
@@ -27422,12 +27406,11 @@ R_TG_AddTask<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Ha
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  arguments->handleArgs[arguments->handleArgCount] = &<args_3>->index;
+  arguments->handleArgs[arguments->handleArgCount] = &args_3->index;
   arguments->handleArgCount = arguments->handleArgCount + 1;
   uVar1 = R_TG_AddTask<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
-                    (context,index,arguments,<args_4>,<args_5>,<args_6>,<args_7>,<args_8>,<args_9>,
-                     <args_10>,<args_11>,<args_12>,<args_13>,<args_14>,<args_15>,<args_16>,<args_17>
-                     ,<args_18>,<args_19>);
+                    (context,index,arguments,args_4,args_5,args_6,args_7,args_8,args_9,args_10,
+                     args_11,args_12,args_13,args_14,args_15,args_16,args_17,args_18,args_19);
   return uVar1;
 }
 
@@ -27451,13 +27434,12 @@ R_TG_AddTask<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Ha
 uint __cdecl
 R_TG_AddTask<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
           (R_TG_Script *context,uint index,R_TG_AddTaskStack *arguments,R_TG_Handle *value,
-          R_TG_Handle *<args_0>,R_TG_Handle *<args_1>,R_TG_Handle *<args_2>,R_TG_Handle *<args_3>,
-          R_TG_Handle *<args_4>,R_TG_Handle *<args_5>,R_TG_Handle *<args_6>,R_TG_Handle *<args_7>,
-          R_TG_Handle *<args_8>,R_TG_Handle *<args_9>,R_TG_Handle *<args_10>,R_TG_Handle *<args_11>,
-          R_TG_Handle *<args_12>,R_TG_Handle *<args_13>,R_TG_Handle *<args_14>,
-          R_TG_Handle *<args_15>,R_TG_Handle *<args_16>,R_TG_Handle *<args_17>,
-          R_TG_Handle *<args_18>,R_TG_Handle *<args_19>,R_TG_Handle *<args_20>,
-          R_TG_Handle *<args_21>)
+          R_TG_Handle *args_0,R_TG_Handle *args_1,R_TG_Handle *args_2,R_TG_Handle *args_3,
+          R_TG_Handle *args_4,R_TG_Handle *args_5,R_TG_Handle *args_6,R_TG_Handle *args_7,
+          R_TG_Handle *args_8,R_TG_Handle *args_9,R_TG_Handle *args_10,R_TG_Handle *args_11,
+          R_TG_Handle *args_12,R_TG_Handle *args_13,R_TG_Handle *args_14,R_TG_Handle *args_15,
+          R_TG_Handle *args_16,R_TG_Handle *args_17,R_TG_Handle *args_18,R_TG_Handle *args_19,
+          R_TG_Handle *args_20,R_TG_Handle *args_21)
 
 {
   uint uVar1;
@@ -27476,12 +27458,12 @@ R_TG_AddTask<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Ha
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  arguments->handleArgs[arguments->handleArgCount] = &<args_0>->index;
+  arguments->handleArgs[arguments->handleArgCount] = &args_0->index;
   arguments->handleArgCount = arguments->handleArgCount + 1;
   uVar1 = R_TG_AddTask<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
-                    (context,index,arguments,<args_1>,<args_2>,<args_3>,<args_4>,<args_5>,<args_6>,
-                     <args_7>,<args_8>,<args_9>,<args_10>,<args_11>,<args_12>,<args_13>,<args_14>,
-                     <args_15>,<args_16>,<args_17>,<args_18>,<args_19>,<args_20>,<args_21>);
+                    (context,index,arguments,args_1,args_2,args_3,args_4,args_5,args_6,args_7,args_8
+                     ,args_9,args_10,args_11,args_12,args_13,args_14,args_15,args_16,args_17,args_18
+                     ,args_19,args_20,args_21);
   return uVar1;
 }
 
@@ -27505,13 +27487,12 @@ R_TG_AddTask<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Ha
 uint __cdecl
 R_TG_AddTask<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
           (R_TG_Script *context,uint index,R_TG_AddTaskStack *arguments,R_TG_Handle *value,
-          R_TG_Handle *<args_0>,R_TG_Handle *<args_1>,R_TG_Handle *<args_2>,R_TG_Handle *<args_3>,
-          R_TG_Handle *<args_4>,R_TG_Handle *<args_5>,R_TG_Handle *<args_6>,R_TG_Handle *<args_7>,
-          R_TG_Handle *<args_8>,R_TG_Handle *<args_9>,R_TG_Handle *<args_10>,R_TG_Handle *<args_11>,
-          R_TG_Handle *<args_12>,R_TG_Handle *<args_13>,R_TG_Handle *<args_14>,
-          R_TG_Handle *<args_15>,R_TG_Handle *<args_16>,R_TG_Handle *<args_17>,
-          R_TG_Handle *<args_18>,R_TG_Handle *<args_19>,R_TG_Handle *<args_20>,
-          R_TG_Handle *<args_21>,R_TG_Handle *<args_22>)
+          R_TG_Handle *args_0,R_TG_Handle *args_1,R_TG_Handle *args_2,R_TG_Handle *args_3,
+          R_TG_Handle *args_4,R_TG_Handle *args_5,R_TG_Handle *args_6,R_TG_Handle *args_7,
+          R_TG_Handle *args_8,R_TG_Handle *args_9,R_TG_Handle *args_10,R_TG_Handle *args_11,
+          R_TG_Handle *args_12,R_TG_Handle *args_13,R_TG_Handle *args_14,R_TG_Handle *args_15,
+          R_TG_Handle *args_16,R_TG_Handle *args_17,R_TG_Handle *args_18,R_TG_Handle *args_19,
+          R_TG_Handle *args_20,R_TG_Handle *args_21,R_TG_Handle *args_22)
 
 {
   uint uVar1;
@@ -27525,10 +27506,9 @@ R_TG_AddTask<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Ha
   arguments->handleArgs[arguments->handleArgCount] = &value->index;
   arguments->handleArgCount = arguments->handleArgCount + 1;
   uVar1 = R_TG_AddTask<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
-                    (context,index,arguments,<args_0>,<args_1>,<args_2>,<args_3>,<args_4>,<args_5>,
-                     <args_6>,<args_7>,<args_8>,<args_9>,<args_10>,<args_11>,<args_12>,<args_13>,
-                     <args_14>,<args_15>,<args_16>,<args_17>,<args_18>,<args_19>,<args_20>,<args_21>
-                     ,<args_22>);
+                    (context,index,arguments,args_0,args_1,args_2,args_3,args_4,args_5,args_6,args_7
+                     ,args_8,args_9,args_10,args_11,args_12,args_13,args_14,args_15,args_16,args_17,
+                     args_18,args_19,args_20,args_21,args_22);
   return uVar1;
 }
 
@@ -27552,14 +27532,13 @@ R_TG_AddTask<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Ha
 uint __cdecl
 R_TG_AddTask<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
           (R_TG_Script *context,uint index,R_TG_AddTaskStack *arguments,R_TG_Handle *value,
-          R_TG_Handle *<args_0>,R_TG_Handle *<args_1>,R_TG_Handle *<args_2>,R_TG_Handle *<args_3>,
-          R_TG_Handle *<args_4>,R_TG_Handle *<args_5>,R_TG_Handle *<args_6>,R_TG_Handle *<args_7>,
-          R_TG_Handle *<args_8>,R_TG_Handle *<args_9>,R_TG_Handle *<args_10>,R_TG_Handle *<args_11>,
-          R_TG_Handle *<args_12>,R_TG_Handle *<args_13>,R_TG_Handle *<args_14>,
-          R_TG_Handle *<args_15>,R_TG_Handle *<args_16>,R_TG_Handle *<args_17>,
-          R_TG_Handle *<args_18>,R_TG_Handle *<args_19>,R_TG_Handle *<args_20>,
-          R_TG_Handle *<args_21>,R_TG_Handle *<args_22>,R_TG_Handle *<args_23>,
-          R_TG_Handle *<args_24>)
+          R_TG_Handle *args_0,R_TG_Handle *args_1,R_TG_Handle *args_2,R_TG_Handle *args_3,
+          R_TG_Handle *args_4,R_TG_Handle *args_5,R_TG_Handle *args_6,R_TG_Handle *args_7,
+          R_TG_Handle *args_8,R_TG_Handle *args_9,R_TG_Handle *args_10,R_TG_Handle *args_11,
+          R_TG_Handle *args_12,R_TG_Handle *args_13,R_TG_Handle *args_14,R_TG_Handle *args_15,
+          R_TG_Handle *args_16,R_TG_Handle *args_17,R_TG_Handle *args_18,R_TG_Handle *args_19,
+          R_TG_Handle *args_20,R_TG_Handle *args_21,R_TG_Handle *args_22,R_TG_Handle *args_23,
+          R_TG_Handle *args_24)
 
 {
   uint uVar1;
@@ -27578,13 +27557,12 @@ R_TG_AddTask<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Ha
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  arguments->handleArgs[arguments->handleArgCount] = &<args_0>->index;
+  arguments->handleArgs[arguments->handleArgCount] = &args_0->index;
   arguments->handleArgCount = arguments->handleArgCount + 1;
   uVar1 = R_TG_AddTask<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
-                    (context,index,arguments,<args_1>,<args_2>,<args_3>,<args_4>,<args_5>,<args_6>,
-                     <args_7>,<args_8>,<args_9>,<args_10>,<args_11>,<args_12>,<args_13>,<args_14>,
-                     <args_15>,<args_16>,<args_17>,<args_18>,<args_19>,<args_20>,<args_21>,<args_22>
-                     ,<args_23>,<args_24>);
+                    (context,index,arguments,args_1,args_2,args_3,args_4,args_5,args_6,args_7,args_8
+                     ,args_9,args_10,args_11,args_12,args_13,args_14,args_15,args_16,args_17,args_18
+                     ,args_19,args_20,args_21,args_22,args_23,args_24);
   return uVar1;
 }
 
@@ -27609,8 +27587,8 @@ R_TG_AddTask<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Ha
 uint __cdecl
 R_TG_AddTask<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,enum_GFX_GP_PASS>
           (R_TG_Script *context,uint index,R_TG_AddTaskStack *arguments,R_TG_Handle *value,
-          R_TG_Handle *<args_0>,R_TG_Handle *<args_1>,R_TG_Handle *<args_2>,R_TG_Handle *<args_3>,
-          GFX_GP_PASS *<args_4>)
+          R_TG_Handle *args_0,R_TG_Handle *args_1,R_TG_Handle *args_2,R_TG_Handle *args_3,
+          GFX_GP_PASS *args_4)
 
 {
   uint uVar1;
@@ -27624,7 +27602,7 @@ R_TG_AddTask<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,enum_GFX_GP_PASS>
   arguments->handleArgs[arguments->handleArgCount] = &value->index;
   arguments->handleArgCount = arguments->handleArgCount + 1;
   uVar1 = R_TG_AddTask<R_TG_Handle,R_TG_Handle,R_TG_Handle,enum_GFX_GP_PASS>
-                    (context,index,arguments,<args_0>,<args_1>,<args_2>,<args_3>,<args_4>);
+                    (context,index,arguments,args_0,args_1,args_2,args_3,args_4);
   return uVar1;
 }
 
@@ -27649,7 +27627,7 @@ R_TG_AddTask<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,enum_GFX_GP_PASS>
 uint __cdecl
 R_TG_AddTask<R_TG_Handle,R_TG_Handle,R_TG_Handle,enum_GFX_GP_PASS>
           (R_TG_Script *context,uint index,R_TG_AddTaskStack *arguments,R_TG_Handle *value,
-          R_TG_Handle *<args_0>,R_TG_Handle *<args_1>,R_TG_Handle *<args_2>,GFX_GP_PASS *<args_3>)
+          R_TG_Handle *args_0,R_TG_Handle *args_1,R_TG_Handle *args_2,GFX_GP_PASS *args_3)
 
 {
   uint uVar1;
@@ -27663,7 +27641,7 @@ R_TG_AddTask<R_TG_Handle,R_TG_Handle,R_TG_Handle,enum_GFX_GP_PASS>
   arguments->handleArgs[arguments->handleArgCount] = &value->index;
   arguments->handleArgCount = arguments->handleArgCount + 1;
   uVar1 = R_TG_AddTask<R_TG_Handle,R_TG_Handle,enum_GFX_GP_PASS>
-                    (context,index,arguments,<args_0>,<args_1>,<args_2>,<args_3>);
+                    (context,index,arguments,args_0,args_1,args_2,args_3);
   return uVar1;
 }
 
@@ -27688,8 +27666,8 @@ R_TG_AddTask<R_TG_Handle,R_TG_Handle,R_TG_Handle,enum_GFX_GP_PASS>
 uint __cdecl
 R_TG_AddTask<R_TG_Handle,R_TG_Handle,R_TG_Handle,enum_GFX_GP_PASS,bool>
           (R_TG_Script *context,uint index,R_TG_AddTaskStack *arguments,R_TG_Handle *value,
-          R_TG_Handle *<args_0>,R_TG_Handle *<args_1>,R_TG_Handle *<args_2>,GFX_GP_PASS *<args_3>,
-          bool *<args_4>)
+          R_TG_Handle *args_0,R_TG_Handle *args_1,R_TG_Handle *args_2,GFX_GP_PASS *args_3,
+          bool *args_4)
 
 {
   uint uVar1;
@@ -27708,7 +27686,7 @@ R_TG_AddTask<R_TG_Handle,R_TG_Handle,R_TG_Handle,enum_GFX_GP_PASS,bool>
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  arguments->handleArgs[arguments->handleArgCount] = &<args_0>->index;
+  arguments->handleArgs[arguments->handleArgCount] = &args_0->index;
   arguments->handleArgCount = arguments->handleArgCount + 1;
   if (0x1d < arguments->handleArgCount) {
                     /* WARNING: Subroutine does not return */
@@ -27716,7 +27694,7 @@ R_TG_AddTask<R_TG_Handle,R_TG_Handle,R_TG_Handle,enum_GFX_GP_PASS,bool>
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  arguments->handleArgs[arguments->handleArgCount] = &<args_1>->index;
+  arguments->handleArgs[arguments->handleArgCount] = &args_1->index;
   arguments->handleArgCount = arguments->handleArgCount + 1;
   if (0x1d < arguments->handleArgCount) {
                     /* WARNING: Subroutine does not return */
@@ -27724,7 +27702,7 @@ R_TG_AddTask<R_TG_Handle,R_TG_Handle,R_TG_Handle,enum_GFX_GP_PASS,bool>
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  arguments->handleArgs[arguments->handleArgCount] = &<args_2>->index;
+  arguments->handleArgs[arguments->handleArgCount] = &args_2->index;
   arguments->handleArgCount = arguments->handleArgCount + 1;
   if (0x1d < arguments->handleArgCount) {
                     /* WARNING: Subroutine does not return */
@@ -27732,9 +27710,9 @@ R_TG_AddTask<R_TG_Handle,R_TG_Handle,R_TG_Handle,enum_GFX_GP_PASS,bool>
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  arguments->paramArgs[arguments->paramArgCount] = *<args_3>;
+  arguments->paramArgs[arguments->paramArgCount] = *args_3;
   arguments->paramArgCount = arguments->paramArgCount + 1;
-  uVar1 = R_TG_AddTask<>(context,index,arguments,(uint)*<args_4>);
+  uVar1 = R_TG_AddTask<>(context,index,arguments,(uint)*args_4);
   return uVar1;
 }
 
@@ -27759,8 +27737,8 @@ R_TG_AddTask<R_TG_Handle,R_TG_Handle,R_TG_Handle,enum_GFX_GP_PASS,bool>
 uint __cdecl
 R_TG_AddTask<R_TG_Handle,R_TG_Handle,R_TG_Handle,enum_GFX_GP_PASS,bool,bool>
           (R_TG_Script *context,uint index,R_TG_AddTaskStack *arguments,R_TG_Handle *value,
-          R_TG_Handle *<args_0>,R_TG_Handle *<args_1>,R_TG_Handle *<args_2>,GFX_GP_PASS *<args_3>,
-          bool *<args_4>,bool *<args_5>)
+          R_TG_Handle *args_0,R_TG_Handle *args_1,R_TG_Handle *args_2,GFX_GP_PASS *args_3,
+          bool *args_4,bool *args_5)
 
 {
   uint uVar1;
@@ -27779,7 +27757,7 @@ R_TG_AddTask<R_TG_Handle,R_TG_Handle,R_TG_Handle,enum_GFX_GP_PASS,bool,bool>
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  arguments->handleArgs[arguments->handleArgCount] = &<args_0>->index;
+  arguments->handleArgs[arguments->handleArgCount] = &args_0->index;
   arguments->handleArgCount = arguments->handleArgCount + 1;
   if (0x1d < arguments->handleArgCount) {
                     /* WARNING: Subroutine does not return */
@@ -27787,7 +27765,7 @@ R_TG_AddTask<R_TG_Handle,R_TG_Handle,R_TG_Handle,enum_GFX_GP_PASS,bool,bool>
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  arguments->handleArgs[arguments->handleArgCount] = &<args_1>->index;
+  arguments->handleArgs[arguments->handleArgCount] = &args_1->index;
   arguments->handleArgCount = arguments->handleArgCount + 1;
   if (0x1d < arguments->handleArgCount) {
                     /* WARNING: Subroutine does not return */
@@ -27795,7 +27773,7 @@ R_TG_AddTask<R_TG_Handle,R_TG_Handle,R_TG_Handle,enum_GFX_GP_PASS,bool,bool>
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  arguments->handleArgs[arguments->handleArgCount] = &<args_2>->index;
+  arguments->handleArgs[arguments->handleArgCount] = &args_2->index;
   arguments->handleArgCount = arguments->handleArgCount + 1;
   if (0x1d < arguments->handleArgCount) {
                     /* WARNING: Subroutine does not return */
@@ -27803,7 +27781,7 @@ R_TG_AddTask<R_TG_Handle,R_TG_Handle,R_TG_Handle,enum_GFX_GP_PASS,bool,bool>
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  arguments->paramArgs[arguments->paramArgCount] = *<args_3>;
+  arguments->paramArgs[arguments->paramArgCount] = *args_3;
   arguments->paramArgCount = arguments->paramArgCount + 1;
   if (0x1d < arguments->handleArgCount) {
                     /* WARNING: Subroutine does not return */
@@ -27811,9 +27789,9 @@ R_TG_AddTask<R_TG_Handle,R_TG_Handle,R_TG_Handle,enum_GFX_GP_PASS,bool,bool>
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  arguments->paramArgs[arguments->paramArgCount] = (uint)*<args_4>;
+  arguments->paramArgs[arguments->paramArgCount] = (uint)*args_4;
   arguments->paramArgCount = arguments->paramArgCount + 1;
-  uVar1 = R_TG_AddTask<>(context,index,arguments,(uint)*<args_5>);
+  uVar1 = R_TG_AddTask<>(context,index,arguments,(uint)*args_5);
   return uVar1;
 }
 
@@ -27838,7 +27816,7 @@ R_TG_AddTask<R_TG_Handle,R_TG_Handle,R_TG_Handle,enum_GFX_GP_PASS,bool,bool>
 uint __cdecl
 R_TG_AddTask<R_TG_Handle,R_TG_Handle,enum_GFX_GP_PASS>
           (R_TG_Script *context,uint index,R_TG_AddTaskStack *arguments,R_TG_Handle *value,
-          R_TG_Handle *<args_0>,R_TG_Handle *<args_1>,GFX_GP_PASS *<args_2>)
+          R_TG_Handle *args_0,R_TG_Handle *args_1,GFX_GP_PASS *args_2)
 
 {
   uint uVar1;
@@ -27851,8 +27829,7 @@ R_TG_AddTask<R_TG_Handle,R_TG_Handle,enum_GFX_GP_PASS>
   }
   arguments->handleArgs[arguments->handleArgCount] = &value->index;
   arguments->handleArgCount = arguments->handleArgCount + 1;
-  uVar1 = R_TG_AddTask<R_TG_Handle,enum_GFX_GP_PASS>
-                    (context,index,arguments,<args_0>,<args_1>,<args_2>);
+  uVar1 = R_TG_AddTask<R_TG_Handle,enum_GFX_GP_PASS>(context,index,arguments,args_0,args_1,args_2);
   return uVar1;
 }
 
@@ -27877,9 +27854,9 @@ R_TG_AddTask<R_TG_Handle,R_TG_Handle,enum_GFX_GP_PASS>
 uint __cdecl
 R_TG_AddTask<R_TG_Handle,R_TG_Handle,enum_GFX_GP_PASS,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,enum_GFX_GP_PASS,bool>
           (R_TG_Script *context,uint index,R_TG_AddTaskStack *arguments,R_TG_Handle *value,
-          R_TG_Handle *<args_0>,R_TG_Handle *<args_1>,GFX_GP_PASS *<args_2>,R_TG_Handle *<args_3>,
-          R_TG_Handle *<args_4>,R_TG_Handle *<args_5>,R_TG_Handle *<args_6>,GFX_GP_PASS *<args_7>,
-          bool *<args_8>)
+          R_TG_Handle *args_0,R_TG_Handle *args_1,GFX_GP_PASS *args_2,R_TG_Handle *args_3,
+          R_TG_Handle *args_4,R_TG_Handle *args_5,R_TG_Handle *args_6,GFX_GP_PASS *args_7,
+          bool *args_8)
 
 {
   uint uVar1;
@@ -27898,7 +27875,7 @@ R_TG_AddTask<R_TG_Handle,R_TG_Handle,enum_GFX_GP_PASS,R_TG_Handle,R_TG_Handle,R_
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  arguments->handleArgs[arguments->handleArgCount] = &<args_0>->index;
+  arguments->handleArgs[arguments->handleArgCount] = &args_0->index;
   arguments->handleArgCount = arguments->handleArgCount + 1;
   if (0x1d < arguments->handleArgCount) {
                     /* WARNING: Subroutine does not return */
@@ -27906,7 +27883,7 @@ R_TG_AddTask<R_TG_Handle,R_TG_Handle,enum_GFX_GP_PASS,R_TG_Handle,R_TG_Handle,R_
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  arguments->handleArgs[arguments->handleArgCount] = &<args_1>->index;
+  arguments->handleArgs[arguments->handleArgCount] = &args_1->index;
   arguments->handleArgCount = arguments->handleArgCount + 1;
   if (0x1d < arguments->handleArgCount) {
                     /* WARNING: Subroutine does not return */
@@ -27914,10 +27891,10 @@ R_TG_AddTask<R_TG_Handle,R_TG_Handle,enum_GFX_GP_PASS,R_TG_Handle,R_TG_Handle,R_
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  arguments->paramArgs[arguments->paramArgCount] = *<args_2>;
+  arguments->paramArgs[arguments->paramArgCount] = *args_2;
   arguments->paramArgCount = arguments->paramArgCount + 1;
   uVar1 = R_TG_AddTask<R_TG_Handle,R_TG_Handle,R_TG_Handle,enum_GFX_GP_PASS,bool>
-                    (context,index,arguments,<args_3>,<args_4>,<args_5>,<args_6>,<args_7>,<args_8>);
+                    (context,index,arguments,args_3,args_4,args_5,args_6,args_7,args_8);
   return uVar1;
 }
 
@@ -27942,8 +27919,8 @@ R_TG_AddTask<R_TG_Handle,R_TG_Handle,enum_GFX_GP_PASS,R_TG_Handle,R_TG_Handle,R_
 uint __cdecl
 R_TG_AddTask<R_TG_Handle,R_TG_Handle,enum_GFX_GP_PASS,R_TG_Handle,R_TG_Handle,R_TG_Handle,enum_GFX_GP_PASS>
           (R_TG_Script *context,uint index,R_TG_AddTaskStack *arguments,R_TG_Handle *value,
-          R_TG_Handle *<args_0>,R_TG_Handle *<args_1>,GFX_GP_PASS *<args_2>,R_TG_Handle *<args_3>,
-          R_TG_Handle *<args_4>,R_TG_Handle *<args_5>,GFX_GP_PASS *<args_6>)
+          R_TG_Handle *args_0,R_TG_Handle *args_1,GFX_GP_PASS *args_2,R_TG_Handle *args_3,
+          R_TG_Handle *args_4,R_TG_Handle *args_5,GFX_GP_PASS *args_6)
 
 {
   uint uVar1;
@@ -27962,7 +27939,7 @@ R_TG_AddTask<R_TG_Handle,R_TG_Handle,enum_GFX_GP_PASS,R_TG_Handle,R_TG_Handle,R_
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  arguments->handleArgs[arguments->handleArgCount] = &<args_0>->index;
+  arguments->handleArgs[arguments->handleArgCount] = &args_0->index;
   arguments->handleArgCount = arguments->handleArgCount + 1;
   if (0x1d < arguments->handleArgCount) {
                     /* WARNING: Subroutine does not return */
@@ -27970,7 +27947,7 @@ R_TG_AddTask<R_TG_Handle,R_TG_Handle,enum_GFX_GP_PASS,R_TG_Handle,R_TG_Handle,R_
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  arguments->handleArgs[arguments->handleArgCount] = &<args_1>->index;
+  arguments->handleArgs[arguments->handleArgCount] = &args_1->index;
   arguments->handleArgCount = arguments->handleArgCount + 1;
   if (0x1d < arguments->handleArgCount) {
                     /* WARNING: Subroutine does not return */
@@ -27978,10 +27955,10 @@ R_TG_AddTask<R_TG_Handle,R_TG_Handle,enum_GFX_GP_PASS,R_TG_Handle,R_TG_Handle,R_
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  arguments->paramArgs[arguments->paramArgCount] = *<args_2>;
+  arguments->paramArgs[arguments->paramArgCount] = *args_2;
   arguments->paramArgCount = arguments->paramArgCount + 1;
   uVar1 = R_TG_AddTask<R_TG_Handle,R_TG_Handle,enum_GFX_GP_PASS>
-                    (context,index,arguments,<args_3>,<args_4>,<args_5>,<args_6>);
+                    (context,index,arguments,args_3,args_4,args_5,args_6);
   return uVar1;
 }
 
@@ -28006,8 +27983,8 @@ R_TG_AddTask<R_TG_Handle,R_TG_Handle,enum_GFX_GP_PASS,R_TG_Handle,R_TG_Handle,R_
 uint __cdecl
 R_TG_AddTask<R_TG_Handle,R_TG_Handle,enum_GFX_GP_PASS,R_TG_Handle,enum_GFX_GP_PASS>
           (R_TG_Script *context,uint index,R_TG_AddTaskStack *arguments,R_TG_Handle *value,
-          R_TG_Handle *<args_0>,R_TG_Handle *<args_1>,GFX_GP_PASS *<args_2>,R_TG_Handle *<args_3>,
-          GFX_GP_PASS *<args_4>)
+          R_TG_Handle *args_0,R_TG_Handle *args_1,GFX_GP_PASS *args_2,R_TG_Handle *args_3,
+          GFX_GP_PASS *args_4)
 
 {
   uint uVar1;
@@ -28026,7 +28003,7 @@ R_TG_AddTask<R_TG_Handle,R_TG_Handle,enum_GFX_GP_PASS,R_TG_Handle,enum_GFX_GP_PA
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  arguments->handleArgs[arguments->handleArgCount] = &<args_0>->index;
+  arguments->handleArgs[arguments->handleArgCount] = &args_0->index;
   arguments->handleArgCount = arguments->handleArgCount + 1;
   if (0x1d < arguments->handleArgCount) {
                     /* WARNING: Subroutine does not return */
@@ -28034,7 +28011,7 @@ R_TG_AddTask<R_TG_Handle,R_TG_Handle,enum_GFX_GP_PASS,R_TG_Handle,enum_GFX_GP_PA
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  arguments->handleArgs[arguments->handleArgCount] = &<args_1>->index;
+  arguments->handleArgs[arguments->handleArgCount] = &args_1->index;
   arguments->handleArgCount = arguments->handleArgCount + 1;
   if (0x1d < arguments->handleArgCount) {
                     /* WARNING: Subroutine does not return */
@@ -28042,9 +28019,9 @@ R_TG_AddTask<R_TG_Handle,R_TG_Handle,enum_GFX_GP_PASS,R_TG_Handle,enum_GFX_GP_PA
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  arguments->paramArgs[arguments->paramArgCount] = *<args_2>;
+  arguments->paramArgs[arguments->paramArgCount] = *args_2;
   arguments->paramArgCount = arguments->paramArgCount + 1;
-  uVar1 = R_TG_AddTask<enum_GFX_GP_PASS>(context,index,arguments,<args_3>,<args_4>);
+  uVar1 = R_TG_AddTask<enum_GFX_GP_PASS>(context,index,arguments,args_3,args_4);
   return uVar1;
 }
 
@@ -28069,7 +28046,7 @@ R_TG_AddTask<R_TG_Handle,R_TG_Handle,enum_GFX_GP_PASS,R_TG_Handle,enum_GFX_GP_PA
 uint __cdecl
 R_TG_AddTask<R_TG_Handle,enum_GFX_GP_PASS>
           (R_TG_Script *context,uint index,R_TG_AddTaskStack *arguments,R_TG_Handle *value,
-          R_TG_Handle *<args_0>,GFX_GP_PASS *<args_1>)
+          R_TG_Handle *args_0,GFX_GP_PASS *args_1)
 
 {
   uint uVar1;
@@ -28082,7 +28059,7 @@ R_TG_AddTask<R_TG_Handle,enum_GFX_GP_PASS>
   }
   arguments->handleArgs[arguments->handleArgCount] = &value->index;
   arguments->handleArgCount = arguments->handleArgCount + 1;
-  uVar1 = R_TG_AddTask<enum_GFX_GP_PASS>(context,index,arguments,<args_0>,<args_1>);
+  uVar1 = R_TG_AddTask<enum_GFX_GP_PASS>(context,index,arguments,args_0,args_1);
   return uVar1;
 }
 
@@ -28107,9 +28084,9 @@ R_TG_AddTask<R_TG_Handle,enum_GFX_GP_PASS>
 uint __cdecl
 R_TG_AddTask<R_TG_Handle,enum_GFX_GP_PASS,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,enum_GFX_GP_PASS>
           (R_TG_Script *context,uint index,R_TG_AddTaskStack *arguments,R_TG_Handle *value,
-          R_TG_Handle *<args_0>,GFX_GP_PASS *<args_1>,R_TG_Handle *<args_2>,R_TG_Handle *<args_3>,
-          R_TG_Handle *<args_4>,R_TG_Handle *<args_5>,R_TG_Handle *<args_6>,R_TG_Handle *<args_7>,
-          R_TG_Handle *<args_8>,R_TG_Handle *<args_9>,GFX_GP_PASS *<args_10>)
+          R_TG_Handle *args_0,GFX_GP_PASS *args_1,R_TG_Handle *args_2,R_TG_Handle *args_3,
+          R_TG_Handle *args_4,R_TG_Handle *args_5,R_TG_Handle *args_6,R_TG_Handle *args_7,
+          R_TG_Handle *args_8,R_TG_Handle *args_9,GFX_GP_PASS *args_10)
 
 {
   uint uVar1;
@@ -28128,7 +28105,7 @@ R_TG_AddTask<R_TG_Handle,enum_GFX_GP_PASS,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  arguments->handleArgs[arguments->handleArgCount] = &<args_0>->index;
+  arguments->handleArgs[arguments->handleArgCount] = &args_0->index;
   arguments->handleArgCount = arguments->handleArgCount + 1;
   if (0x1d < arguments->handleArgCount) {
                     /* WARNING: Subroutine does not return */
@@ -28136,7 +28113,7 @@ R_TG_AddTask<R_TG_Handle,enum_GFX_GP_PASS,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  arguments->paramArgs[arguments->paramArgCount] = *<args_1>;
+  arguments->paramArgs[arguments->paramArgCount] = *args_1;
   arguments->paramArgCount = arguments->paramArgCount + 1;
   if (0x1d < arguments->handleArgCount) {
                     /* WARNING: Subroutine does not return */
@@ -28144,7 +28121,7 @@ R_TG_AddTask<R_TG_Handle,enum_GFX_GP_PASS,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  arguments->handleArgs[arguments->handleArgCount] = &<args_2>->index;
+  arguments->handleArgs[arguments->handleArgCount] = &args_2->index;
   arguments->handleArgCount = arguments->handleArgCount + 1;
   if (0x1d < arguments->handleArgCount) {
                     /* WARNING: Subroutine does not return */
@@ -28152,7 +28129,7 @@ R_TG_AddTask<R_TG_Handle,enum_GFX_GP_PASS,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  arguments->handleArgs[arguments->handleArgCount] = &<args_3>->index;
+  arguments->handleArgs[arguments->handleArgCount] = &args_3->index;
   arguments->handleArgCount = arguments->handleArgCount + 1;
   if (0x1d < arguments->handleArgCount) {
                     /* WARNING: Subroutine does not return */
@@ -28160,11 +28137,10 @@ R_TG_AddTask<R_TG_Handle,enum_GFX_GP_PASS,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  arguments->handleArgs[arguments->handleArgCount] = &<args_4>->index;
+  arguments->handleArgs[arguments->handleArgCount] = &args_4->index;
   arguments->handleArgCount = arguments->handleArgCount + 1;
   uVar1 = R_TG_AddTask<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,enum_GFX_GP_PASS>
-                    (context,index,arguments,<args_5>,<args_6>,<args_7>,<args_8>,<args_9>,<args_10>)
-  ;
+                    (context,index,arguments,args_5,args_6,args_7,args_8,args_9,args_10);
   return uVar1;
 }
 
@@ -28189,9 +28165,9 @@ R_TG_AddTask<R_TG_Handle,enum_GFX_GP_PASS,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_
 uint __cdecl
 R_TG_AddTask<R_TG_Handle,enum_GFX_GP_PASS,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,enum_GFX_GP_PASS,bool,bool>
           (R_TG_Script *context,uint index,R_TG_AddTaskStack *arguments,R_TG_Handle *value,
-          R_TG_Handle *<args_0>,GFX_GP_PASS *<args_1>,R_TG_Handle *<args_2>,R_TG_Handle *<args_3>,
-          R_TG_Handle *<args_4>,R_TG_Handle *<args_5>,R_TG_Handle *<args_6>,R_TG_Handle *<args_7>,
-          R_TG_Handle *<args_8>,GFX_GP_PASS *<args_9>,bool *<args_10>,bool *<args_11>)
+          R_TG_Handle *args_0,GFX_GP_PASS *args_1,R_TG_Handle *args_2,R_TG_Handle *args_3,
+          R_TG_Handle *args_4,R_TG_Handle *args_5,R_TG_Handle *args_6,R_TG_Handle *args_7,
+          R_TG_Handle *args_8,GFX_GP_PASS *args_9,bool *args_10,bool *args_11)
 
 {
   uint uVar1;
@@ -28210,7 +28186,7 @@ R_TG_AddTask<R_TG_Handle,enum_GFX_GP_PASS,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  arguments->handleArgs[arguments->handleArgCount] = &<args_0>->index;
+  arguments->handleArgs[arguments->handleArgCount] = &args_0->index;
   arguments->handleArgCount = arguments->handleArgCount + 1;
   if (0x1d < arguments->handleArgCount) {
                     /* WARNING: Subroutine does not return */
@@ -28218,7 +28194,7 @@ R_TG_AddTask<R_TG_Handle,enum_GFX_GP_PASS,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  arguments->paramArgs[arguments->paramArgCount] = *<args_1>;
+  arguments->paramArgs[arguments->paramArgCount] = *args_1;
   arguments->paramArgCount = arguments->paramArgCount + 1;
   if (0x1d < arguments->handleArgCount) {
                     /* WARNING: Subroutine does not return */
@@ -28226,7 +28202,7 @@ R_TG_AddTask<R_TG_Handle,enum_GFX_GP_PASS,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  arguments->handleArgs[arguments->handleArgCount] = &<args_2>->index;
+  arguments->handleArgs[arguments->handleArgCount] = &args_2->index;
   arguments->handleArgCount = arguments->handleArgCount + 1;
   if (0x1d < arguments->handleArgCount) {
                     /* WARNING: Subroutine does not return */
@@ -28234,7 +28210,7 @@ R_TG_AddTask<R_TG_Handle,enum_GFX_GP_PASS,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  arguments->handleArgs[arguments->handleArgCount] = &<args_3>->index;
+  arguments->handleArgs[arguments->handleArgCount] = &args_3->index;
   arguments->handleArgCount = arguments->handleArgCount + 1;
   if (0x1d < arguments->handleArgCount) {
                     /* WARNING: Subroutine does not return */
@@ -28242,11 +28218,10 @@ R_TG_AddTask<R_TG_Handle,enum_GFX_GP_PASS,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  arguments->handleArgs[arguments->handleArgCount] = &<args_4>->index;
+  arguments->handleArgs[arguments->handleArgCount] = &args_4->index;
   arguments->handleArgCount = arguments->handleArgCount + 1;
   uVar1 = R_TG_AddTask<R_TG_Handle,R_TG_Handle,R_TG_Handle,enum_GFX_GP_PASS,bool,bool>
-                    (context,index,arguments,<args_5>,<args_6>,<args_7>,<args_8>,<args_9>,<args_10>,
-                     <args_11>);
+                    (context,index,arguments,args_5,args_6,args_7,args_8,args_9,args_10,args_11);
   return uVar1;
 }
 
@@ -28270,7 +28245,7 @@ R_TG_AddTask<R_TG_Handle,enum_GFX_GP_PASS,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_
 uint __cdecl
 R_TG_AddTask<R_TG_Handle,enum_GfxRenderTargetFormat>
           (R_TG_Script *context,uint index,R_TG_AddTaskStack *arguments,R_TG_Handle *value,
-          R_TG_Handle *<args_0>,GfxRenderTargetFormat *<args_1>)
+          R_TG_Handle *args_0,GfxRenderTargetFormat *args_1)
 
 {
   uint uVar1;
@@ -28289,9 +28264,9 @@ R_TG_AddTask<R_TG_Handle,enum_GfxRenderTargetFormat>
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  arguments->handleArgs[arguments->handleArgCount] = &<args_0>->index;
+  arguments->handleArgs[arguments->handleArgCount] = &args_0->index;
   arguments->handleArgCount = arguments->handleArgCount + 1;
-  uVar1 = R_TG_AddTask<>(context,index,arguments,(uint)*<args_1>);
+  uVar1 = R_TG_AddTask<>(context,index,arguments,(uint)*args_1);
   return uVar1;
 }
 
@@ -28316,7 +28291,7 @@ R_TG_AddTask<R_TG_Handle,enum_GfxRenderTargetFormat>
 uint __cdecl
 R_TG_AddTask<enum_GFX_GP_PASS>
           (R_TG_Script *context,uint index,R_TG_AddTaskStack *arguments,R_TG_Handle *value,
-          GFX_GP_PASS *<args_0>)
+          GFX_GP_PASS *args_0)
 
 {
   uint uVar1;
@@ -28329,7 +28304,7 @@ R_TG_AddTask<enum_GFX_GP_PASS>
   }
   arguments->handleArgs[arguments->handleArgCount] = &value->index;
   arguments->handleArgCount = arguments->handleArgCount + 1;
-  uVar1 = R_TG_AddTask<>(context,index,arguments,*<args_0>);
+  uVar1 = R_TG_AddTask<>(context,index,arguments,*args_0);
   return uVar1;
 }
 
@@ -28403,8 +28378,8 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_RBT_DOF_CircularFilter__(void)
 
 uint __cdecl
 cRBT_DOF_CircularFilter<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>,R_TG_Handle *<args_2>,
-          R_TG_Handle *<args_3>,R_TG_Handle *<args_4>,R_TG_Handle *<args_5>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1,R_TG_Handle *args_2,
+          R_TG_Handle *args_3,R_TG_Handle *args_4,R_TG_Handle *args_5)
 
 {
   uint uVar1;
@@ -28415,14 +28390,14 @@ cRBT_DOF_CircularFilter<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Han
   local_38 = __security_cookie ^ (ulonglong)auStackY_188;
   memset(&local_158,0,0x118);
   local_158.handleArgCount = local_158.handleArgCount + 1;
-  local_158.handleArgs[0] = &<args_0>->index;
+  local_158.handleArgs[0] = &args_0->index;
   if (0x1d < local_158.handleArgCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.h",0x7a,
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[local_158.handleArgCount] = &<args_1>->index;
+  local_158.handleArgs[local_158.handleArgCount] = &args_1->index;
   local_158.handleArgCount = local_158.handleArgCount + 1;
   if (0x1d < local_158.handleArgCount) {
                     /* WARNING: Subroutine does not return */
@@ -28430,7 +28405,7 @@ cRBT_DOF_CircularFilter<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Han
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[local_158.handleArgCount] = &<args_2>->index;
+  local_158.handleArgs[local_158.handleArgCount] = &args_2->index;
   uVar1 = local_158.handleArgCount + 1;
   if (0x1d < uVar1) {
     local_158.handleArgCount = uVar1;
@@ -28439,7 +28414,7 @@ cRBT_DOF_CircularFilter<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Han
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[uVar1] = &<args_3>->index;
+  local_158.handleArgs[uVar1] = &args_3->index;
   uVar1 = local_158.handleArgCount + 2;
   if (0x1d < uVar1) {
     local_158.handleArgCount = uVar1;
@@ -28448,7 +28423,7 @@ cRBT_DOF_CircularFilter<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Han
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[uVar1] = &<args_4>->index;
+  local_158.handleArgs[uVar1] = &args_4->index;
   uVar1 = local_158.handleArgCount + 3;
   if (0x1d < uVar1) {
     local_158.handleArgCount = uVar1;
@@ -28457,7 +28432,7 @@ cRBT_DOF_CircularFilter<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Han
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[uVar1] = &<args_5>->index;
+  local_158.handleArgs[uVar1] = &args_5->index;
   local_158.handleArgCount = local_158.handleArgCount + 4;
   uVar1 = R_TG_AddTask(context,g_R_TG_Def_RBT_DOF_CircularFilter.m_index,&local_158);
   return uVar1;
@@ -28680,7 +28655,7 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_RBT_VOL_MaxFloatZ__(void)
 
 uint __cdecl
 cRBT_SSAO_FilterAOPrepassHorizontal<R_TG_Handle,R_TG_Handle>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1)
 
 {
   uint uVar1;
@@ -28691,14 +28666,14 @@ cRBT_SSAO_FilterAOPrepassHorizontal<R_TG_Handle,R_TG_Handle>
   local_18 = __security_cookie ^ (ulonglong)auStackY_168;
   memset(&local_138,0,0x118);
   local_138.handleArgCount = local_138.handleArgCount + 1;
-  local_138.handleArgs[0] = &<args_0>->index;
+  local_138.handleArgs[0] = &args_0->index;
   if (0x1d < local_138.handleArgCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.h",0x7a,
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_138.handleArgs[local_138.handleArgCount] = &<args_1>->index;
+  local_138.handleArgs[local_138.handleArgCount] = &args_1->index;
   local_138.handleArgCount = local_138.handleArgCount + 1;
   uVar1 = R_TG_AddTask(context,g_R_TG_Def_RBT_SSAO_FilterAOPrepassHorizontal.m_index,&local_138);
   return uVar1;
@@ -28726,8 +28701,8 @@ cRBT_SSAO_FilterAOPrepassHorizontal<R_TG_Handle,R_TG_Handle>
 
 uint __cdecl
 cRBT_SpotShadow_DownsampleMasked<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>,R_TG_Handle *<args_2>,
-          R_TG_Handle *<args_3>,R_TG_Handle *<args_4>,R_TG_Handle *<args_5>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1,R_TG_Handle *args_2,
+          R_TG_Handle *args_3,R_TG_Handle *args_4,R_TG_Handle *args_5)
 
 {
   uint uVar1;
@@ -28738,14 +28713,14 @@ cRBT_SpotShadow_DownsampleMasked<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle
   local_38 = __security_cookie ^ (ulonglong)auStackY_188;
   memset(&local_158,0,0x118);
   local_158.handleArgCount = local_158.handleArgCount + 1;
-  local_158.handleArgs[0] = &<args_0>->index;
+  local_158.handleArgs[0] = &args_0->index;
   if (0x1d < local_158.handleArgCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.h",0x7a,
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[local_158.handleArgCount] = &<args_1>->index;
+  local_158.handleArgs[local_158.handleArgCount] = &args_1->index;
   local_158.handleArgCount = local_158.handleArgCount + 1;
   if (0x1d < local_158.handleArgCount) {
                     /* WARNING: Subroutine does not return */
@@ -28753,7 +28728,7 @@ cRBT_SpotShadow_DownsampleMasked<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[local_158.handleArgCount] = &<args_2>->index;
+  local_158.handleArgs[local_158.handleArgCount] = &args_2->index;
   uVar1 = local_158.handleArgCount + 1;
   if (0x1d < uVar1) {
     local_158.handleArgCount = uVar1;
@@ -28762,7 +28737,7 @@ cRBT_SpotShadow_DownsampleMasked<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[uVar1] = &<args_3>->index;
+  local_158.handleArgs[uVar1] = &args_3->index;
   uVar1 = local_158.handleArgCount + 2;
   if (0x1d < uVar1) {
     local_158.handleArgCount = uVar1;
@@ -28771,7 +28746,7 @@ cRBT_SpotShadow_DownsampleMasked<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[uVar1] = &<args_4>->index;
+  local_158.handleArgs[uVar1] = &args_4->index;
   uVar1 = local_158.handleArgCount + 3;
   if (0x1d < uVar1) {
     local_158.handleArgCount = uVar1;
@@ -28780,7 +28755,7 @@ cRBT_SpotShadow_DownsampleMasked<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[uVar1] = &<args_5>->index;
+  local_158.handleArgs[uVar1] = &args_5->index;
   local_158.handleArgCount = local_158.handleArgCount + 4;
   uVar1 = R_TG_AddTask(context,g_R_TG_Def_RBT_SpotShadow_DownsampleMasked.m_index,&local_158);
   return uVar1;
@@ -28808,9 +28783,9 @@ cRBT_SpotShadow_DownsampleMasked<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle
 
 uint __cdecl
 cRBT_VOL_MaxFloatZ<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,unsigned_int,unsigned_int,unsigned_int,unsigned_int,R_TG_Handle>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>,R_TG_Handle *<args_2>,
-          R_TG_Handle *<args_3>,R_TG_Handle *<args_4>,uint *<args_5>,uint *<args_6>,uint *<args_7>,
-          uint *<args_8>,R_TG_Handle *<args_9>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1,R_TG_Handle *args_2,
+          R_TG_Handle *args_3,R_TG_Handle *args_4,uint *args_5,uint *args_6,uint *args_7,
+          uint *args_8,R_TG_Handle *args_9)
 
 {
   uint uVar1;
@@ -28821,14 +28796,14 @@ cRBT_VOL_MaxFloatZ<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,u
   local_38 = __security_cookie ^ (ulonglong)auStackY_198;
   memset(&local_158,0,0x118);
   local_158.handleArgCount = local_158.handleArgCount + 1;
-  local_158.handleArgs[0] = &<args_0>->index;
+  local_158.handleArgs[0] = &args_0->index;
   if (0x1d < local_158.handleArgCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.h",0x7a,
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[local_158.handleArgCount] = &<args_1>->index;
+  local_158.handleArgs[local_158.handleArgCount] = &args_1->index;
   local_158.handleArgCount = local_158.handleArgCount + 1;
   if (0x1d < local_158.handleArgCount) {
                     /* WARNING: Subroutine does not return */
@@ -28836,7 +28811,7 @@ cRBT_VOL_MaxFloatZ<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,u
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[local_158.handleArgCount] = &<args_2>->index;
+  local_158.handleArgs[local_158.handleArgCount] = &args_2->index;
   uVar1 = local_158.handleArgCount + 1;
   if (0x1d < uVar1) {
     local_158.handleArgCount = uVar1;
@@ -28845,7 +28820,7 @@ cRBT_VOL_MaxFloatZ<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,u
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[uVar1] = &<args_3>->index;
+  local_158.handleArgs[uVar1] = &args_3->index;
   uVar1 = local_158.handleArgCount + 2;
   if (0x1d < uVar1) {
     local_158.handleArgCount = uVar1;
@@ -28854,11 +28829,11 @@ cRBT_VOL_MaxFloatZ<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,u
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[uVar1] = &<args_4>->index;
+  local_158.handleArgs[uVar1] = &args_4->index;
   local_158.handleArgCount = local_158.handleArgCount + 3;
   uVar1 = R_TG_AddTask<unsigned_int,unsigned_int,unsigned_int,R_TG_Handle>
-                    (context,g_R_TG_Def_RBT_VOL_MaxFloatZ.m_index,&local_158,*<args_5>,<args_6>,
-                     <args_7>,<args_8>,<args_9>);
+                    (context,g_R_TG_Def_RBT_VOL_MaxFloatZ.m_index,&local_158,*args_5,args_6,args_7,
+                     args_8,args_9);
   return uVar1;
 }
 
@@ -28987,7 +28962,7 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_RBT_SunShadow_BlitCache__(void
 
 uint __cdecl
 cRBT_SunShadow_BlitCache<R_TG_Handle,R_TG_Handle,unsigned_int>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>,uint *<args_2>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1,uint *args_2)
 
 {
   uint uVar1;
@@ -28998,15 +28973,15 @@ cRBT_SunShadow_BlitCache<R_TG_Handle,R_TG_Handle,unsigned_int>
   local_38 = __security_cookie ^ (ulonglong)auStackY_188;
   memset(&local_158,0,0x118);
   local_158.handleArgCount = local_158.handleArgCount + 1;
-  local_158.handleArgs[0] = &<args_0>->index;
+  local_158.handleArgs[0] = &args_0->index;
   if (0x1d < local_158.handleArgCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.h",0x7a,
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  uVar1 = *<args_2>;
-  local_158.handleArgs[local_158.handleArgCount] = &<args_1>->index;
+  uVar1 = *args_2;
+  local_158.handleArgs[local_158.handleArgCount] = &args_1->index;
   local_158.handleArgCount = local_158.handleArgCount + 1;
   if (0x1d < local_158.handleArgCount) {
                     /* WARNING: Subroutine does not return */
@@ -29140,8 +29115,8 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_Util_DebugUav_Blend__(void)
 
 uint __cdecl
 cUtil_CreateRelativeAndClear<R_TG_Handle,R_TG_Handle,enum_GfxRenderTargetFormat>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>,
-          GfxRenderTargetFormat *<args_2>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1,
+          GfxRenderTargetFormat *args_2)
 
 {
   uint uVar1;
@@ -29152,8 +29127,8 @@ cUtil_CreateRelativeAndClear<R_TG_Handle,R_TG_Handle,enum_GfxRenderTargetFormat>
   local_18 = __security_cookie ^ (ulonglong)auStackY_168;
   memset(&local_138,0,0x118);
   uVar1 = R_TG_AddTask<R_TG_Handle,enum_GfxRenderTargetFormat>
-                    (context,g_R_TG_Def_Util_CreateRelativeAndClear.m_index,&local_138,<args_0>,
-                     <args_1>,<args_2>);
+                    (context,g_R_TG_Def_Util_CreateRelativeAndClear.m_index,&local_138,args_0,args_1
+                     ,args_2);
   return uVar1;
 }
 
@@ -29179,7 +29154,7 @@ cUtil_CreateRelativeAndClear<R_TG_Handle,R_TG_Handle,enum_GfxRenderTargetFormat>
 
 uint __cdecl
 cUtil_DebugUav_Blend<R_TG_Handle,R_TG_Handle,R_TG_Handle>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>,R_TG_Handle *<args_2>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1,R_TG_Handle *args_2)
 
 {
   uint uVar1;
@@ -29190,14 +29165,14 @@ cUtil_DebugUav_Blend<R_TG_Handle,R_TG_Handle,R_TG_Handle>
   local_28 = __security_cookie ^ (ulonglong)auStackY_178;
   memset(&local_148,0,0x118);
   local_148.handleArgCount = local_148.handleArgCount + 1;
-  local_148.handleArgs[0] = &<args_0>->index;
+  local_148.handleArgs[0] = &args_0->index;
   if (0x1d < local_148.handleArgCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.h",0x7a,
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_148.handleArgs[local_148.handleArgCount] = &<args_1>->index;
+  local_148.handleArgs[local_148.handleArgCount] = &args_1->index;
   local_148.handleArgCount = local_148.handleArgCount + 1;
   if (0x1d < local_148.handleArgCount) {
                     /* WARNING: Subroutine does not return */
@@ -29205,7 +29180,7 @@ cUtil_DebugUav_Blend<R_TG_Handle,R_TG_Handle,R_TG_Handle>
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_148.handleArgs[local_148.handleArgCount] = &<args_2>->index;
+  local_148.handleArgs[local_148.handleArgCount] = &args_2->index;
   local_148.handleArgCount = local_148.handleArgCount + 1;
   uVar1 = R_TG_AddTask(context,g_R_TG_Def_Util_DebugUav_Blend.m_index,&local_148);
   return uVar1;
@@ -29407,7 +29382,7 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_RBT_DV_FillCluster_Part2__(voi
 
 uint __cdecl
 cRBT_DV_FillCluster_Part2<R_TG_Handle,R_TG_Handle>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1)
 
 {
   uint uVar1;
@@ -29418,14 +29393,14 @@ cRBT_DV_FillCluster_Part2<R_TG_Handle,R_TG_Handle>
   local_18 = __security_cookie ^ (ulonglong)auStackY_168;
   memset(&local_138,0,0x118);
   local_138.handleArgCount = local_138.handleArgCount + 1;
-  local_138.handleArgs[0] = &<args_0>->index;
+  local_138.handleArgs[0] = &args_0->index;
   if (0x1d < local_138.handleArgCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.h",0x7a,
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_138.handleArgs[local_138.handleArgCount] = &<args_1>->index;
+  local_138.handleArgs[local_138.handleArgCount] = &args_1->index;
   local_138.handleArgCount = local_138.handleArgCount + 1;
   uVar1 = R_TG_AddTask(context,g_R_TG_Def_RBT_DV_FillCluster_Part2.m_index,&local_138);
   return uVar1;
@@ -29507,7 +29482,7 @@ uint __cdecl R_TG_AddTask<>(R_TG_Script *context,uint index,R_TG_AddTaskStack *a
 
 uint __cdecl
 R_TG_AddTask<unsigned_int>
-          (R_TG_Script *context,uint index,R_TG_AddTaskStack *arguments,uint value,uint *<args_0>)
+          (R_TG_Script *context,uint index,R_TG_AddTaskStack *arguments,uint value,uint *args_0)
 
 {
   uint uVar1;
@@ -29520,7 +29495,7 @@ R_TG_AddTask<unsigned_int>
   }
   arguments->paramArgs[arguments->paramArgCount] = value;
   arguments->paramArgCount = arguments->paramArgCount + 1;
-  uVar1 = R_TG_AddTask<>(context,index,arguments,*<args_0>);
+  uVar1 = R_TG_AddTask<>(context,index,arguments,*args_0);
   return uVar1;
 }
 
@@ -29543,8 +29518,8 @@ R_TG_AddTask<unsigned_int>
 
 uint __cdecl
 R_TG_AddTask<unsigned_int,unsigned_int,unsigned_int,R_TG_Handle>
-          (R_TG_Script *context,uint index,R_TG_AddTaskStack *arguments,uint value,uint *<args_0>,
-          uint *<args_1>,uint *<args_2>,R_TG_Handle *<args_3>)
+          (R_TG_Script *context,uint index,R_TG_AddTaskStack *arguments,uint value,uint *args_0,
+          uint *args_1,uint *args_2,R_TG_Handle *args_3)
 
 {
   uint uVar1;
@@ -29563,10 +29538,9 @@ R_TG_AddTask<unsigned_int,unsigned_int,unsigned_int,R_TG_Handle>
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  arguments->paramArgs[arguments->paramArgCount] = *<args_0>;
+  arguments->paramArgs[arguments->paramArgCount] = *args_0;
   arguments->paramArgCount = arguments->paramArgCount + 1;
-  uVar1 = R_TG_AddTask<unsigned_int,R_TG_Handle>
-                    (context,index,arguments,*<args_1>,<args_2>,<args_3>);
+  uVar1 = R_TG_AddTask<unsigned_int,R_TG_Handle>(context,index,arguments,*args_1,args_2,args_3);
   return uVar1;
 }
 
@@ -29589,8 +29563,8 @@ R_TG_AddTask<unsigned_int,unsigned_int,unsigned_int,R_TG_Handle>
 
 uint __cdecl
 R_TG_AddTask<unsigned_int,R_TG_Handle>
-          (R_TG_Script *context,uint index,R_TG_AddTaskStack *arguments,uint value,uint *<args_0>,
-          R_TG_Handle *<args_1>)
+          (R_TG_Script *context,uint index,R_TG_AddTaskStack *arguments,uint value,uint *args_0,
+          R_TG_Handle *args_1)
 
 {
   uint uVar1;
@@ -29603,7 +29577,7 @@ R_TG_AddTask<unsigned_int,R_TG_Handle>
   }
   arguments->paramArgs[arguments->paramArgCount] = value;
   arguments->paramArgCount = arguments->paramArgCount + 1;
-  uVar1 = R_TG_AddTask<R_TG_Handle>(context,index,arguments,*<args_0>,<args_1>);
+  uVar1 = R_TG_AddTask<R_TG_Handle>(context,index,arguments,*args_0,args_1);
   return uVar1;
 }
 
@@ -29627,7 +29601,7 @@ R_TG_AddTask<unsigned_int,R_TG_Handle>
 uint __cdecl
 R_TG_AddTask<R_TG_Handle>
           (R_TG_Script *context,uint index,R_TG_AddTaskStack *arguments,uint value,
-          R_TG_Handle *<args_0>)
+          R_TG_Handle *args_0)
 
 {
   uint uVar1;
@@ -29640,7 +29614,7 @@ R_TG_AddTask<R_TG_Handle>
   }
   arguments->paramArgs[arguments->paramArgCount] = value;
   arguments->paramArgCount = arguments->paramArgCount + 1;
-  uVar1 = R_TG_AddTask<>(context,index,arguments,<args_0>);
+  uVar1 = R_TG_AddTask<>(context,index,arguments,args_0);
   return uVar1;
 }
 
@@ -29664,8 +29638,8 @@ R_TG_AddTask<R_TG_Handle>
 uint __cdecl
 R_TG_AddTask<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
           (R_TG_Script *context,uint index,R_TG_AddTaskStack *arguments,uint value,
-          R_TG_Handle *<args_0>,R_TG_Handle *<args_1>,R_TG_Handle *<args_2>,R_TG_Handle *<args_3>,
-          R_TG_Handle *<args_4>)
+          R_TG_Handle *args_0,R_TG_Handle *args_1,R_TG_Handle *args_2,R_TG_Handle *args_3,
+          R_TG_Handle *args_4)
 
 {
   uint uVar1;
@@ -29679,7 +29653,7 @@ R_TG_AddTask<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
   arguments->paramArgs[arguments->paramArgCount] = value;
   arguments->paramArgCount = arguments->paramArgCount + 1;
   uVar1 = R_TG_AddTask<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
-                    (context,index,arguments,<args_0>,<args_1>,<args_2>,<args_3>,<args_4>);
+                    (context,index,arguments,args_0,args_1,args_2,args_3,args_4);
   return uVar1;
 }
 
@@ -30097,7 +30071,7 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_Util_CreateHalfRelativeColorAl
 
 uint __cdecl
 cUtil_CreateHalfRelativeColorAlpha<R_TG_Handle,R_TG_Handle,R_TG_Handle>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>,R_TG_Handle *<args_2>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1,R_TG_Handle *args_2)
 
 {
   uint uVar1;
@@ -30108,14 +30082,14 @@ cUtil_CreateHalfRelativeColorAlpha<R_TG_Handle,R_TG_Handle,R_TG_Handle>
   local_28 = __security_cookie ^ (ulonglong)auStackY_178;
   memset(&local_148,0,0x118);
   local_148.handleArgCount = local_148.handleArgCount + 1;
-  local_148.handleArgs[0] = &<args_0>->index;
+  local_148.handleArgs[0] = &args_0->index;
   if (0x1d < local_148.handleArgCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.h",0x7a,
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_148.handleArgs[local_148.handleArgCount] = &<args_1>->index;
+  local_148.handleArgs[local_148.handleArgCount] = &args_1->index;
   local_148.handleArgCount = local_148.handleArgCount + 1;
   if (0x1d < local_148.handleArgCount) {
                     /* WARNING: Subroutine does not return */
@@ -30123,7 +30097,7 @@ cUtil_CreateHalfRelativeColorAlpha<R_TG_Handle,R_TG_Handle,R_TG_Handle>
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_148.handleArgs[local_148.handleArgCount] = &<args_2>->index;
+  local_148.handleArgs[local_148.handleArgCount] = &args_2->index;
   local_148.handleArgCount = local_148.handleArgCount + 1;
   uVar1 = R_TG_AddTask(context,g_R_TG_Def_Util_CreateHalfRelativeColorAlpha.m_index,&local_148);
   return uVar1;
@@ -30250,7 +30224,7 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_Util_CreateSceneColorDepthAndC
 
 uint __cdecl
 cRBT_SpotShadow_Blur<R_TG_Handle,R_TG_Handle>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1)
 
 {
   uint uVar1;
@@ -30261,14 +30235,14 @@ cRBT_SpotShadow_Blur<R_TG_Handle,R_TG_Handle>
   local_18 = __security_cookie ^ (ulonglong)auStackY_168;
   memset(&local_138,0,0x118);
   local_138.handleArgCount = local_138.handleArgCount + 1;
-  local_138.handleArgs[0] = &<args_0>->index;
+  local_138.handleArgs[0] = &args_0->index;
   if (0x1d < local_138.handleArgCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.h",0x7a,
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_138.handleArgs[local_138.handleArgCount] = &<args_1>->index;
+  local_138.handleArgs[local_138.handleArgCount] = &args_1->index;
   local_138.handleArgCount = local_138.handleArgCount + 1;
   uVar1 = R_TG_AddTask(context,g_R_TG_Def_RBT_SpotShadow_Blur.m_index,&local_138);
   return uVar1;
@@ -30296,8 +30270,8 @@ cRBT_SpotShadow_Blur<R_TG_Handle,R_TG_Handle>
 
 uint __cdecl
 cUtil_CreateSceneColorDepthAndClear<R_TG_Handle,R_TG_Handle,enum_GfxRenderTargetFormat>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>,
-          GfxRenderTargetFormat *<args_2>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1,
+          GfxRenderTargetFormat *args_2)
 
 {
   uint uVar1;
@@ -30308,8 +30282,8 @@ cUtil_CreateSceneColorDepthAndClear<R_TG_Handle,R_TG_Handle,enum_GfxRenderTarget
   local_18 = __security_cookie ^ (ulonglong)auStackY_168;
   memset(&local_138,0,0x118);
   uVar1 = R_TG_AddTask<R_TG_Handle,enum_GfxRenderTargetFormat>
-                    (context,g_R_TG_Def_Util_CreateSceneColorDepthAndClear.m_index,&local_138,
-                     <args_0>,<args_1>,<args_2>);
+                    (context,g_R_TG_Def_Util_CreateSceneColorDepthAndClear.m_index,&local_138,args_0
+                     ,args_1,args_2);
   return uVar1;
 }
 
@@ -30384,8 +30358,8 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_RBT_Perceptual_Downsample_NoDy
 
 uint __cdecl
 cRBT_Perceptual_Downsample_NoDynResCS<R_TG_Handle,R_TG_Handle,int,enum_VeilTonemapMode>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>,int *<args_2>,
-          VeilTonemapMode *<args_3>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1,int *args_2,
+          VeilTonemapMode *args_3)
 
 {
   uint uVar1;
@@ -30396,10 +30370,10 @@ cRBT_Perceptual_Downsample_NoDynResCS<R_TG_Handle,R_TG_Handle,int,enum_VeilTonem
   local_18 = __security_cookie ^ (ulonglong)auStackY_168;
   memset(&local_138,0,0x118);
   local_138.handleArgCount = local_138.handleArgCount + 1;
-  local_138.handleArgs[0] = &<args_0>->index;
+  local_138.handleArgs[0] = &args_0->index;
   uVar1 = R_TG_AddTask<int,enum_VeilTonemapMode>
                     (context,g_R_TG_Def_RBT_Perceptual_Downsample_NoDynResCS.m_index,&local_138,
-                     <args_1>,<args_2>,<args_3>);
+                     args_1,args_2,args_3);
   return uVar1;
 }
 
@@ -30475,8 +30449,8 @@ _dynamic_initializer_for__g_R_TG_Def_RBT_EffectLighting_Process_MultilightGrid_S
 
 uint __cdecl
 cRBT_EffectLighting_Process_MultilightGrid_Sample<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>,R_TG_Handle *<args_2>,
-          R_TG_Handle *<args_3>,R_TG_Handle *<args_4>,R_TG_Handle *<args_5>,R_TG_Handle *<args_6>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1,R_TG_Handle *args_2,
+          R_TG_Handle *args_3,R_TG_Handle *args_4,R_TG_Handle *args_5,R_TG_Handle *args_6)
 
 {
   uint uVar1;
@@ -30488,7 +30462,7 @@ cRBT_EffectLighting_Process_MultilightGrid_Sample<R_TG_Handle,R_TG_Handle,R_TG_H
   memset(&local_138,0,0x118);
   uVar1 = R_TG_AddTask<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
                     (context,g_R_TG_Def_RBT_EffectLighting_Process_MultilightGrid_Sample.m_index,
-                     &local_138,<args_0>,<args_1>,<args_2>,<args_3>,<args_4>,<args_5>,<args_6>);
+                     &local_138,args_0,args_1,args_2,args_3,args_4,args_5,args_6);
   return uVar1;
 }
 
@@ -31373,8 +31347,8 @@ uint __cdecl R_TG_AddTask<>(R_TG_Script *context,uint index,R_TG_AddTaskStack *a
 
 uint __cdecl
 R_TG_AddTask<int,R_TG_Handle,R_TG_Handle>
-          (R_TG_Script *context,uint index,R_TG_AddTaskStack *arguments,int value,int *<args_0>,
-          R_TG_Handle *<args_1>,R_TG_Handle *<args_2>)
+          (R_TG_Script *context,uint index,R_TG_AddTaskStack *arguments,int value,int *args_0,
+          R_TG_Handle *args_1,R_TG_Handle *args_2)
 
 {
   uint uVar1;
@@ -31392,8 +31366,7 @@ R_TG_AddTask<int,R_TG_Handle,R_TG_Handle>
   }
   arguments->paramArgs[arguments->paramArgCount] = value;
   arguments->paramArgCount = arguments->paramArgCount + 1;
-  uVar1 = R_TG_AddTask<R_TG_Handle,R_TG_Handle>(context,index,arguments,*<args_0>,<args_1>,<args_2>)
-  ;
+  uVar1 = R_TG_AddTask<R_TG_Handle,R_TG_Handle>(context,index,arguments,*args_0,args_1,args_2);
   return uVar1;
 }
 
@@ -31417,7 +31390,7 @@ R_TG_AddTask<int,R_TG_Handle,R_TG_Handle>
 uint __cdecl
 R_TG_AddTask<R_TG_Handle,R_TG_Handle>
           (R_TG_Script *context,uint index,R_TG_AddTaskStack *arguments,int value,
-          R_TG_Handle *<args_0>,R_TG_Handle *<args_1>)
+          R_TG_Handle *args_0,R_TG_Handle *args_1)
 
 {
   uint uVar1;
@@ -31435,7 +31408,7 @@ R_TG_AddTask<R_TG_Handle,R_TG_Handle>
   }
   arguments->paramArgs[arguments->paramArgCount] = value;
   arguments->paramArgCount = arguments->paramArgCount + 1;
-  uVar1 = R_TG_AddTask<R_TG_Handle>(context,index,arguments,<args_0>,<args_1>);
+  uVar1 = R_TG_AddTask<R_TG_Handle>(context,index,arguments,args_0,args_1);
   return uVar1;
 }
 
@@ -31461,9 +31434,9 @@ R_TG_AddTask<R_TG_Handle,R_TG_Handle>
 
 uint __cdecl
 cRBT_LGV_SampleLightingMultiLightGrid_PrepSamplingListsUpsweep<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>,R_TG_Handle *<args_2>,
-          R_TG_Handle *<args_3>,R_TG_Handle *<args_4>,R_TG_Handle *<args_5>,R_TG_Handle *<args_6>,
-          R_TG_Handle *<args_7>,R_TG_Handle *<args_8>,R_TG_Handle *<args_9>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1,R_TG_Handle *args_2,
+          R_TG_Handle *args_3,R_TG_Handle *args_4,R_TG_Handle *args_5,R_TG_Handle *args_6,
+          R_TG_Handle *args_7,R_TG_Handle *args_8,R_TG_Handle *args_9)
 
 {
   uint uVar1;
@@ -31475,8 +31448,8 @@ cRBT_LGV_SampleLightingMultiLightGrid_PrepSamplingListsUpsweep<R_TG_Handle,R_TG_
   memset(&local_138,0,0x118);
   uVar1 = R_TG_AddTask<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
                     (context,g_R_TG_Def_RBT_LGV_SampleLightingMultiLightGrid_PrepSamplingListsUpsweep
-                             .m_index,&local_138,<args_0>,<args_1>,<args_2>,<args_3>,<args_4>,
-                     <args_5>,<args_6>,<args_7>,<args_8>,<args_9>);
+                             .m_index,&local_138,args_0,args_1,args_2,args_3,args_4,args_5,args_6,
+                     args_7,args_8,args_9);
   return uVar1;
 }
 
@@ -31553,10 +31526,10 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_RBT_DV_CreatePipelineBuffers__
 
 uint __cdecl
 cRBT_DV_CreatePipelineBuffers<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>,R_TG_Handle *<args_2>,
-          R_TG_Handle *<args_3>,R_TG_Handle *<args_4>,R_TG_Handle *<args_5>,R_TG_Handle *<args_6>,
-          R_TG_Handle *<args_7>,R_TG_Handle *<args_8>,R_TG_Handle *<args_9>,R_TG_Handle *<args_10>,
-          R_TG_Handle *<args_11>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1,R_TG_Handle *args_2,
+          R_TG_Handle *args_3,R_TG_Handle *args_4,R_TG_Handle *args_5,R_TG_Handle *args_6,
+          R_TG_Handle *args_7,R_TG_Handle *args_8,R_TG_Handle *args_9,R_TG_Handle *args_10,
+          R_TG_Handle *args_11)
 
 {
   uint uVar1;
@@ -31567,9 +31540,9 @@ cRBT_DV_CreatePipelineBuffers<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_
   local_18 = __security_cookie ^ (ulonglong)auStackY_1b8;
   memset(&local_138,0,0x118);
   uVar1 = R_TG_AddTask<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
-                    (context,g_R_TG_Def_RBT_DV_CreatePipelineBuffers.m_index,&local_138,<args_0>,
-                     <args_1>,<args_2>,<args_3>,<args_4>,<args_5>,<args_6>,<args_7>,<args_8>,
-                     <args_9>,<args_10>,<args_11>);
+                    (context,g_R_TG_Def_RBT_DV_CreatePipelineBuffers.m_index,&local_138,args_0,
+                     args_1,args_2,args_3,args_4,args_5,args_6,args_7,args_8,args_9,args_10,args_11)
+  ;
   return uVar1;
 }
 
@@ -31772,8 +31745,8 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_RBT_DXR_SpotshadowsSumLightCou
 
 uint __cdecl
 cRBT_DXR_SpotshadowsSumLightCount<R_TG_Handle,unsigned_int,R_TG_Handle,R_TG_Handle,unsigned_int>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,uint *<args_1>,R_TG_Handle *<args_2>,
-          R_TG_Handle *<args_3>,uint *<args_4>)
+          (R_TG_Script *context,R_TG_Handle *args_0,uint *args_1,R_TG_Handle *args_2,
+          R_TG_Handle *args_3,uint *args_4)
 
 {
   uint uVar1;
@@ -31784,14 +31757,14 @@ cRBT_DXR_SpotshadowsSumLightCount<R_TG_Handle,unsigned_int,R_TG_Handle,R_TG_Hand
   local_28 = __security_cookie ^ (ulonglong)auStackY_178;
   memset(&local_148,0,0x118);
   local_148.handleArgCount = local_148.handleArgCount + 1;
-  local_148.handleArgs[0] = &<args_0>->index;
+  local_148.handleArgs[0] = &args_0->index;
   if (0x1d < local_148.handleArgCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.h",0x83,
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_148.paramArgs[local_148.paramArgCount] = *<args_1>;
+  local_148.paramArgs[local_148.paramArgCount] = *args_1;
   local_148.paramArgCount = local_148.paramArgCount + 1;
   if (0x1d < local_148.handleArgCount) {
                     /* WARNING: Subroutine does not return */
@@ -31799,7 +31772,7 @@ cRBT_DXR_SpotshadowsSumLightCount<R_TG_Handle,unsigned_int,R_TG_Handle,R_TG_Hand
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_148.handleArgs[local_148.handleArgCount] = &<args_2>->index;
+  local_148.handleArgs[local_148.handleArgCount] = &args_2->index;
   uVar1 = local_148.handleArgCount + 1;
   if (0x1d < uVar1) {
     local_148.handleArgCount = uVar1;
@@ -31808,7 +31781,7 @@ cRBT_DXR_SpotshadowsSumLightCount<R_TG_Handle,unsigned_int,R_TG_Handle,R_TG_Hand
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_148.handleArgs[uVar1] = &<args_3>->index;
+  local_148.handleArgs[uVar1] = &args_3->index;
   local_148.handleArgCount = local_148.handleArgCount + 2;
   if (0x1d < local_148.handleArgCount) {
                     /* WARNING: Subroutine does not return */
@@ -31816,7 +31789,7 @@ cRBT_DXR_SpotshadowsSumLightCount<R_TG_Handle,unsigned_int,R_TG_Handle,R_TG_Hand
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_148.paramArgs[local_148.paramArgCount] = *<args_4>;
+  local_148.paramArgs[local_148.paramArgCount] = *args_4;
   local_148.paramArgCount = local_148.paramArgCount + 1;
   uVar1 = R_TG_AddTask(context,g_R_TG_Def_RBT_DXR_SpotshadowsSumLightCount.m_index,&local_148);
   return uVar1;
@@ -32135,10 +32108,11 @@ RBT_SMAA_FilmicFiltering
   pGStack_e0 = pGStack_140;
   pcStack_d8 = pcStack_138;
   pcStack_d0 = pcStack_130;
+  local_c8._4_4_ = local_168._4_4_;
   local_c8._0_4_ = local_168._0_4_;
   local_168._0_8_ = gfxContext->source;
-  local_c8._12_4_ = local_168._12_4_;
   local_c8._8_4_ = local_168._8_4_;
+  local_c8._12_4_ = local_168._12_4_;
   local_168._8_8_ = gfxContext->state;
   local_c8._16_4_ = uStack_158;
   local_c8._20_4_ = uStack_154;
@@ -32220,8 +32194,8 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_RBT_SpotShadow_BlurMasked__(vo
 
 uint __cdecl
 cRBT_SpotShadow_BlurMasked<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>,R_TG_Handle *<args_2>,
-          R_TG_Handle *<args_3>,R_TG_Handle *<args_4>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1,R_TG_Handle *args_2,
+          R_TG_Handle *args_3,R_TG_Handle *args_4)
 
 {
   uint uVar1;
@@ -32232,14 +32206,14 @@ cRBT_SpotShadow_BlurMasked<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_
   local_38 = __security_cookie ^ (ulonglong)auStackY_188;
   memset(&local_158,0,0x118);
   local_158.handleArgCount = local_158.handleArgCount + 1;
-  local_158.handleArgs[0] = &<args_0>->index;
+  local_158.handleArgs[0] = &args_0->index;
   if (0x1d < local_158.handleArgCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.h",0x7a,
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[local_158.handleArgCount] = &<args_1>->index;
+  local_158.handleArgs[local_158.handleArgCount] = &args_1->index;
   local_158.handleArgCount = local_158.handleArgCount + 1;
   if (0x1d < local_158.handleArgCount) {
                     /* WARNING: Subroutine does not return */
@@ -32247,7 +32221,7 @@ cRBT_SpotShadow_BlurMasked<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[local_158.handleArgCount] = &<args_2>->index;
+  local_158.handleArgs[local_158.handleArgCount] = &args_2->index;
   uVar1 = local_158.handleArgCount + 1;
   if (0x1d < uVar1) {
     local_158.handleArgCount = uVar1;
@@ -32256,7 +32230,7 @@ cRBT_SpotShadow_BlurMasked<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[uVar1] = &<args_3>->index;
+  local_158.handleArgs[uVar1] = &args_3->index;
   uVar1 = local_158.handleArgCount + 2;
   if (0x1d < uVar1) {
     local_158.handleArgCount = uVar1;
@@ -32265,7 +32239,7 @@ cRBT_SpotShadow_BlurMasked<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[uVar1] = &<args_4>->index;
+  local_158.handleArgs[uVar1] = &args_4->index;
   local_158.handleArgCount = local_158.handleArgCount + 3;
   uVar1 = R_TG_AddTask(context,g_R_TG_Def_RBT_SpotShadow_BlurMasked.m_index,&local_158);
   return uVar1;
@@ -32341,14 +32315,13 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_RBT_DrawOpaque__(void)
 
 uint __cdecl
 cRBT_DrawOpaque<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>,R_TG_Handle *<args_2>,
-          R_TG_Handle *<args_3>,R_TG_Handle *<args_4>,R_TG_Handle *<args_5>,R_TG_Handle *<args_6>,
-          R_TG_Handle *<args_7>,R_TG_Handle *<args_8>,R_TG_Handle *<args_9>,R_TG_Handle *<args_10>,
-          R_TG_Handle *<args_11>,R_TG_Handle *<args_12>,R_TG_Handle *<args_13>,
-          R_TG_Handle *<args_14>,R_TG_Handle *<args_15>,R_TG_Handle *<args_16>,
-          R_TG_Handle *<args_17>,R_TG_Handle *<args_18>,R_TG_Handle *<args_19>,
-          R_TG_Handle *<args_20>,R_TG_Handle *<args_21>,R_TG_Handle *<args_22>,
-          R_TG_Handle *<args_23>,R_TG_Handle *<args_24>,R_TG_Handle *<args_25>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1,R_TG_Handle *args_2,
+          R_TG_Handle *args_3,R_TG_Handle *args_4,R_TG_Handle *args_5,R_TG_Handle *args_6,
+          R_TG_Handle *args_7,R_TG_Handle *args_8,R_TG_Handle *args_9,R_TG_Handle *args_10,
+          R_TG_Handle *args_11,R_TG_Handle *args_12,R_TG_Handle *args_13,R_TG_Handle *args_14,
+          R_TG_Handle *args_15,R_TG_Handle *args_16,R_TG_Handle *args_17,R_TG_Handle *args_18,
+          R_TG_Handle *args_19,R_TG_Handle *args_20,R_TG_Handle *args_21,R_TG_Handle *args_22,
+          R_TG_Handle *args_23,R_TG_Handle *args_24,R_TG_Handle *args_25)
 
 {
   uint uVar1;
@@ -32359,10 +32332,10 @@ cRBT_DrawOpaque<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG
   local_18 = __security_cookie ^ (ulonglong)auStackY_228;
   memset(&local_138,0,0x118);
   uVar1 = R_TG_AddTask<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
-                    (context,g_R_TG_Def_RBT_DrawOpaque.m_index,&local_138,<args_0>,<args_1>,<args_2>
-                     ,<args_3>,<args_4>,<args_5>,<args_6>,<args_7>,<args_8>,<args_9>,<args_10>,
-                     <args_11>,<args_12>,<args_13>,<args_14>,<args_15>,<args_16>,<args_17>,<args_18>
-                     ,<args_19>,<args_20>,<args_21>,<args_22>,<args_23>,<args_24>,<args_25>);
+                    (context,g_R_TG_Def_RBT_DrawOpaque.m_index,&local_138,args_0,args_1,args_2,
+                     args_3,args_4,args_5,args_6,args_7,args_8,args_9,args_10,args_11,args_12,
+                     args_13,args_14,args_15,args_16,args_17,args_18,args_19,args_20,args_21,args_22
+                     ,args_23,args_24,args_25);
   return uVar1;
 }
 
@@ -32467,7 +32440,7 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_RBT_DOF_Downsample__(void)
 
 uint __cdecl
 cRBT_DOF_Downsample<R_TG_Handle,R_TG_Handle>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1)
 
 {
   uint uVar1;
@@ -32478,14 +32451,14 @@ cRBT_DOF_Downsample<R_TG_Handle,R_TG_Handle>
   local_18 = __security_cookie ^ (ulonglong)auStackY_168;
   memset(&local_138,0,0x118);
   local_138.handleArgCount = local_138.handleArgCount + 1;
-  local_138.handleArgs[0] = &<args_0>->index;
+  local_138.handleArgs[0] = &args_0->index;
   if (0x1d < local_138.handleArgCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.h",0x7a,
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_138.handleArgs[local_138.handleArgCount] = &<args_1>->index;
+  local_138.handleArgs[local_138.handleArgCount] = &args_1->index;
   local_138.handleArgCount = local_138.handleArgCount + 1;
   uVar1 = R_TG_AddTask(context,g_R_TG_Def_RBT_DOF_Downsample.m_index,&local_138);
   return uVar1;
@@ -32743,8 +32716,8 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_RBT_ReProj_FloatZToClip__(void
 
 uint __cdecl
 cRBTD_FL_DV_Overlay<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>,R_TG_Handle *<args_2>,
-          R_TG_Handle *<args_3>,R_TG_Handle *<args_4>,R_TG_Handle *<args_5>,R_TG_Handle *<args_6>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1,R_TG_Handle *args_2,
+          R_TG_Handle *args_3,R_TG_Handle *args_4,R_TG_Handle *args_5,R_TG_Handle *args_6)
 
 {
   uint uVar1;
@@ -32755,8 +32728,8 @@ cRBTD_FL_DV_Overlay<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,
   local_18 = __security_cookie ^ (ulonglong)auStackY_188;
   memset(&local_138,0,0x118);
   uVar1 = R_TG_AddTask<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
-                    (context,g_R_TG_Def_RBTD_FL_DV_Overlay.m_index,&local_138,<args_0>,<args_1>,
-                     <args_2>,<args_3>,<args_4>,<args_5>,<args_6>);
+                    (context,g_R_TG_Def_RBTD_FL_DV_Overlay.m_index,&local_138,args_0,args_1,args_2,
+                     args_3,args_4,args_5,args_6);
   return uVar1;
 }
 
@@ -32883,7 +32856,7 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_Util_ForceRtState__(void)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "D3D12_RESOURCE_STATES": Some values do not have unique names */
 
-uint __cdecl cUtil_ForceRtState<R_TG_Handle>(R_TG_Script *context,R_TG_Handle *<args_0>)
+uint __cdecl cUtil_ForceRtState<R_TG_Handle>(R_TG_Script *context,R_TG_Handle *args_0)
 
 {
   uint uVar1;
@@ -32894,7 +32867,7 @@ uint __cdecl cUtil_ForceRtState<R_TG_Handle>(R_TG_Script *context,R_TG_Handle *<
   local_18 = __security_cookie ^ (ulonglong)auStack_158;
   memset(&local_138,0,0x118);
   local_138.handleArgCount = local_138.handleArgCount + 1;
-  local_138.handleArgs[0] = &<args_0>->index;
+  local_138.handleArgs[0] = &args_0->index;
   uVar1 = R_TG_AddTask(context,g_R_TG_Def_Util_ForceRtState.m_index,&local_138);
   return uVar1;
 }
@@ -32969,8 +32942,8 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_RBT_SSS_BlurX__(void)
 
 uint __cdecl
 cRBT_SSS_BlurX<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>,R_TG_Handle *<args_2>,
-          R_TG_Handle *<args_3>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1,R_TG_Handle *args_2,
+          R_TG_Handle *args_3)
 
 {
   uint uVar1;
@@ -32981,14 +32954,14 @@ cRBT_SSS_BlurX<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
   local_28 = __security_cookie ^ (ulonglong)auStackY_178;
   memset(&local_148,0,0x118);
   local_148.handleArgCount = local_148.handleArgCount + 1;
-  local_148.handleArgs[0] = &<args_0>->index;
+  local_148.handleArgs[0] = &args_0->index;
   if (0x1d < local_148.handleArgCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.h",0x7a,
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_148.handleArgs[local_148.handleArgCount] = &<args_1>->index;
+  local_148.handleArgs[local_148.handleArgCount] = &args_1->index;
   local_148.handleArgCount = local_148.handleArgCount + 1;
   if (0x1d < local_148.handleArgCount) {
                     /* WARNING: Subroutine does not return */
@@ -32996,7 +32969,7 @@ cRBT_SSS_BlurX<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_148.handleArgs[local_148.handleArgCount] = &<args_2>->index;
+  local_148.handleArgs[local_148.handleArgCount] = &args_2->index;
   uVar1 = local_148.handleArgCount + 1;
   if (0x1d < uVar1) {
     local_148.handleArgCount = uVar1;
@@ -33005,7 +32978,7 @@ cRBT_SSS_BlurX<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_148.handleArgs[uVar1] = &<args_3>->index;
+  local_148.handleArgs[uVar1] = &args_3->index;
   local_148.handleArgCount = local_148.handleArgCount + 2;
   uVar1 = R_TG_AddTask(context,g_R_TG_Def_RBT_SSS_BlurX.m_index,&local_148);
   return uVar1;
@@ -33509,14 +33482,13 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_RBT_GP_GenerateSModelWorkgroup
 
 uint __cdecl
 cRBT_DrawEmissive<enum_GfxEmissivePass,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
-          (R_TG_Script *context,GfxEmissivePass *<args_0>,R_TG_Handle *<args_1>,
-          R_TG_Handle *<args_2>,R_TG_Handle *<args_3>,R_TG_Handle *<args_4>,R_TG_Handle *<args_5>,
-          R_TG_Handle *<args_6>,R_TG_Handle *<args_7>,R_TG_Handle *<args_8>,R_TG_Handle *<args_9>,
-          R_TG_Handle *<args_10>,R_TG_Handle *<args_11>,R_TG_Handle *<args_12>,
-          R_TG_Handle *<args_13>,R_TG_Handle *<args_14>,R_TG_Handle *<args_15>,
-          R_TG_Handle *<args_16>,R_TG_Handle *<args_17>,R_TG_Handle *<args_18>,
-          R_TG_Handle *<args_19>,R_TG_Handle *<args_20>,R_TG_Handle *<args_21>,
-          R_TG_Handle *<args_22>,R_TG_Handle *<args_23>)
+          (R_TG_Script *context,GfxEmissivePass *args_0,R_TG_Handle *args_1,R_TG_Handle *args_2,
+          R_TG_Handle *args_3,R_TG_Handle *args_4,R_TG_Handle *args_5,R_TG_Handle *args_6,
+          R_TG_Handle *args_7,R_TG_Handle *args_8,R_TG_Handle *args_9,R_TG_Handle *args_10,
+          R_TG_Handle *args_11,R_TG_Handle *args_12,R_TG_Handle *args_13,R_TG_Handle *args_14,
+          R_TG_Handle *args_15,R_TG_Handle *args_16,R_TG_Handle *args_17,R_TG_Handle *args_18,
+          R_TG_Handle *args_19,R_TG_Handle *args_20,R_TG_Handle *args_21,R_TG_Handle *args_22,
+          R_TG_Handle *args_23)
 
 {
   GfxEmissivePass GVar1;
@@ -33526,7 +33498,7 @@ cRBT_DrawEmissive<enum_GfxEmissivePass,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_218;
-  GVar1 = *<args_0>;
+  GVar1 = *args_0;
   memset(&local_148,0,0x118);
   if ((int)GVar1 < 0) {
                     /* WARNING: Subroutine does not return */
@@ -33542,10 +33514,10 @@ cRBT_DrawEmissive<enum_GfxEmissivePass,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_
   local_148.paramArgs[local_148.paramArgCount] = GVar1;
   local_148.paramArgCount = local_148.paramArgCount + 1;
   uVar2 = R_TG_AddTask<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
-                    (context,g_R_TG_Def_RBT_DrawEmissive.m_index,&local_148,<args_1>,<args_2>,
-                     <args_3>,<args_4>,<args_5>,<args_6>,<args_7>,<args_8>,<args_9>,<args_10>,
-                     <args_11>,<args_12>,<args_13>,<args_14>,<args_15>,<args_16>,<args_17>,<args_18>
-                     ,<args_19>,<args_20>,<args_21>,<args_22>,<args_23>);
+                    (context,g_R_TG_Def_RBT_DrawEmissive.m_index,&local_148,args_1,args_2,args_3,
+                     args_4,args_5,args_6,args_7,args_8,args_9,args_10,args_11,args_12,args_13,
+                     args_14,args_15,args_16,args_17,args_18,args_19,args_20,args_21,args_22,args_23
+                    );
   return uVar2;
 }
 
@@ -33572,8 +33544,8 @@ cRBT_DrawEmissive<enum_GfxEmissivePass,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_
 
 uint __cdecl
 cRBT_GP_GenerateSModelWorkgroups<R_TG_Handle,R_TG_Handle,R_TG_Handle,enum_GFX_GP_PASS>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>,R_TG_Handle *<args_2>,
-          GFX_GP_PASS *<args_3>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1,R_TG_Handle *args_2,
+          GFX_GP_PASS *args_3)
 
 {
   uint uVar1;
@@ -33584,14 +33556,14 @@ cRBT_GP_GenerateSModelWorkgroups<R_TG_Handle,R_TG_Handle,R_TG_Handle,enum_GFX_GP
   local_38 = __security_cookie ^ (ulonglong)auStackY_188;
   memset(&local_158,0,0x118);
   local_158.handleArgCount = local_158.handleArgCount + 1;
-  local_158.handleArgs[0] = &<args_0>->index;
+  local_158.handleArgs[0] = &args_0->index;
   if (0x1d < local_158.handleArgCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.h",0x7a,
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[local_158.handleArgCount] = &<args_1>->index;
+  local_158.handleArgs[local_158.handleArgCount] = &args_1->index;
   local_158.handleArgCount = local_158.handleArgCount + 1;
   if (0x1d < local_158.handleArgCount) {
                     /* WARNING: Subroutine does not return */
@@ -33599,7 +33571,7 @@ cRBT_GP_GenerateSModelWorkgroups<R_TG_Handle,R_TG_Handle,R_TG_Handle,enum_GFX_GP
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[local_158.handleArgCount] = &<args_2>->index;
+  local_158.handleArgs[local_158.handleArgCount] = &args_2->index;
   local_158.handleArgCount = local_158.handleArgCount + 1;
   if (0x1d < local_158.handleArgCount) {
                     /* WARNING: Subroutine does not return */
@@ -33607,7 +33579,7 @@ cRBT_GP_GenerateSModelWorkgroups<R_TG_Handle,R_TG_Handle,R_TG_Handle,enum_GFX_GP
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.paramArgs[local_158.paramArgCount] = *<args_3>;
+  local_158.paramArgs[local_158.paramArgCount] = *args_3;
   local_158.paramArgCount = local_158.paramArgCount + 1;
   uVar1 = R_TG_AddTask(context,g_R_TG_Def_RBT_GP_GenerateSModelWorkgroups.m_index,&local_158);
   return uVar1;
@@ -34389,8 +34361,8 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_RBT_Perceptual_DownsampleToMip
 
 uint __cdecl
 cRBT_Perceptual_DownsampleToMipCS<R_TG_Handle,int,R_TG_Handle,int,enum_VeilTonemapMode>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,int *<args_1>,R_TG_Handle *<args_2>,
-          int *<args_3>,VeilTonemapMode *<args_4>)
+          (R_TG_Script *context,R_TG_Handle *args_0,int *args_1,R_TG_Handle *args_2,int *args_3,
+          VeilTonemapMode *args_4)
 
 {
   uint uVar1;
@@ -34401,8 +34373,8 @@ cRBT_Perceptual_DownsampleToMipCS<R_TG_Handle,int,R_TG_Handle,int,enum_VeilTonem
   local_28 = __security_cookie ^ (ulonglong)auStackY_178;
   memset(&local_148,0,0x118);
   local_148.handleArgCount = local_148.handleArgCount + 1;
-  local_148.handleArgs[0] = &<args_0>->index;
-  if (*<args_1> < 0) {
+  local_148.handleArgs[0] = &args_0->index;
+  if (*args_1 < 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.h",0x8b,
                        ASSERT_TYPE_ASSERT,"(value >= 0)","%s");
@@ -34413,11 +34385,11 @@ cRBT_Perceptual_DownsampleToMipCS<R_TG_Handle,int,R_TG_Handle,int,enum_VeilTonem
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_148.paramArgs[local_148.paramArgCount] = *<args_1>;
+  local_148.paramArgs[local_148.paramArgCount] = *args_1;
   local_148.paramArgCount = local_148.paramArgCount + 1;
   uVar1 = R_TG_AddTask<int,enum_VeilTonemapMode>
-                    (context,g_R_TG_Def_RBT_Perceptual_DownsampleToMipCS.m_index,&local_148,<args_2>
-                     ,<args_3>,<args_4>);
+                    (context,g_R_TG_Def_RBT_Perceptual_DownsampleToMipCS.m_index,&local_148,args_2,
+                     args_3,args_4);
   return uVar1;
 }
 
@@ -34443,8 +34415,8 @@ cRBT_Perceptual_DownsampleToMipCS<R_TG_Handle,int,R_TG_Handle,int,enum_VeilTonem
 
 uint __cdecl
 cRBT_Perceptual_DownsampleToMipCS<R_TG_Handle,unsigned_int,R_TG_Handle,unsigned_int,enum_VeilTonemapMode>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,uint *<args_1>,R_TG_Handle *<args_2>,
-          uint *<args_3>,VeilTonemapMode *<args_4>)
+          (R_TG_Script *context,R_TG_Handle *args_0,uint *args_1,R_TG_Handle *args_2,uint *args_3,
+          VeilTonemapMode *args_4)
 
 {
   uint uVar1;
@@ -34455,18 +34427,18 @@ cRBT_Perceptual_DownsampleToMipCS<R_TG_Handle,unsigned_int,R_TG_Handle,unsigned_
   local_28 = __security_cookie ^ (ulonglong)auStackY_178;
   memset(&local_148,0,0x118);
   local_148.handleArgCount = local_148.handleArgCount + 1;
-  local_148.handleArgs[0] = &<args_0>->index;
+  local_148.handleArgs[0] = &args_0->index;
   if (0x1d < local_148.handleArgCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.h",0x83,
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_148.paramArgs[local_148.paramArgCount] = *<args_1>;
+  local_148.paramArgs[local_148.paramArgCount] = *args_1;
   local_148.paramArgCount = local_148.paramArgCount + 1;
   uVar1 = R_TG_AddTask<unsigned_int,enum_VeilTonemapMode>
-                    (context,g_R_TG_Def_RBT_Perceptual_DownsampleToMipCS.m_index,&local_148,<args_2>
-                     ,<args_3>,<args_4>);
+                    (context,g_R_TG_Def_RBT_Perceptual_DownsampleToMipCS.m_index,&local_148,args_2,
+                     args_3,args_4);
   return uVar1;
 }
 
@@ -34968,9 +34940,9 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_RBT_SMAA_FilmicFiltering__(voi
 
 uint __cdecl
 cRBT_SMAA_FilmicFiltering<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>,R_TG_Handle *<args_2>,
-          R_TG_Handle *<args_3>,R_TG_Handle *<args_4>,R_TG_Handle *<args_5>,R_TG_Handle *<args_6>,
-          R_TG_Handle *<args_7>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1,R_TG_Handle *args_2,
+          R_TG_Handle *args_3,R_TG_Handle *args_4,R_TG_Handle *args_5,R_TG_Handle *args_6,
+          R_TG_Handle *args_7)
 
 {
   uint uVar1;
@@ -34981,8 +34953,8 @@ cRBT_SMAA_FilmicFiltering<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_H
   local_18 = __security_cookie ^ (ulonglong)auStackY_198;
   memset(&local_138,0,0x118);
   uVar1 = R_TG_AddTask<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
-                    (context,g_R_TG_Def_RBT_SMAA_FilmicFiltering.m_index,&local_138,<args_0>,
-                     <args_1>,<args_2>,<args_3>,<args_4>,<args_5>,<args_6>,<args_7>);
+                    (context,g_R_TG_Def_RBT_SMAA_FilmicFiltering.m_index,&local_138,args_0,args_1,
+                     args_2,args_3,args_4,args_5,args_6,args_7);
   return uVar1;
 }
 
@@ -35056,7 +35028,7 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_RBT_DrawOcclusionQueries__(voi
 
 uint __cdecl
 cRBT_DrawOcclusionQueries<R_TG_Handle,R_TG_Handle>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1)
 
 {
   uint uVar1;
@@ -35067,14 +35039,14 @@ cRBT_DrawOcclusionQueries<R_TG_Handle,R_TG_Handle>
   local_18 = __security_cookie ^ (ulonglong)auStackY_168;
   memset(&local_138,0,0x118);
   local_138.handleArgCount = local_138.handleArgCount + 1;
-  local_138.handleArgs[0] = &<args_0>->index;
+  local_138.handleArgs[0] = &args_0->index;
   if (0x1d < local_138.handleArgCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.h",0x7a,
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_138.handleArgs[local_138.handleArgCount] = &<args_1>->index;
+  local_138.handleArgs[local_138.handleArgCount] = &args_1->index;
   local_138.handleArgCount = local_138.handleArgCount + 1;
   uVar1 = R_TG_AddTask(context,g_R_TG_Def_RBT_DrawOcclusionQueries.m_index,&local_138);
   return uVar1;
@@ -35374,8 +35346,8 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_RBT_SSS_BlurX_VRS__(void)
 
 uint __cdecl
 cRBT_SSS_BlurX_VRS<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>,R_TG_Handle *<args_2>,
-          R_TG_Handle *<args_3>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1,R_TG_Handle *args_2,
+          R_TG_Handle *args_3)
 
 {
   uint uVar1;
@@ -35386,14 +35358,14 @@ cRBT_SSS_BlurX_VRS<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
   local_28 = __security_cookie ^ (ulonglong)auStackY_178;
   memset(&local_148,0,0x118);
   local_148.handleArgCount = local_148.handleArgCount + 1;
-  local_148.handleArgs[0] = &<args_0>->index;
+  local_148.handleArgs[0] = &args_0->index;
   if (0x1d < local_148.handleArgCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.h",0x7a,
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_148.handleArgs[local_148.handleArgCount] = &<args_1>->index;
+  local_148.handleArgs[local_148.handleArgCount] = &args_1->index;
   local_148.handleArgCount = local_148.handleArgCount + 1;
   if (0x1d < local_148.handleArgCount) {
                     /* WARNING: Subroutine does not return */
@@ -35401,7 +35373,7 @@ cRBT_SSS_BlurX_VRS<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_148.handleArgs[local_148.handleArgCount] = &<args_2>->index;
+  local_148.handleArgs[local_148.handleArgCount] = &args_2->index;
   uVar1 = local_148.handleArgCount + 1;
   if (0x1d < uVar1) {
     local_148.handleArgCount = uVar1;
@@ -35410,7 +35382,7 @@ cRBT_SSS_BlurX_VRS<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_148.handleArgs[uVar1] = &<args_3>->index;
+  local_148.handleArgs[uVar1] = &args_3->index;
   local_148.handleArgCount = local_148.handleArgCount + 2;
   uVar1 = R_TG_AddTask(context,g_R_TG_Def_RBT_SSS_BlurX_VRS.m_index,&local_148);
   return uVar1;
@@ -35681,9 +35653,9 @@ _dynamic_initializer_for__g_R_TG_Def_RBT_LGV_SampleLightingMultiLightGrid_PrepSa
 
 uint __cdecl
 cRBT_LGV_SampleLightingMultiLightGrid_PrepSamplingListsCompact<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>,R_TG_Handle *<args_2>,
-          R_TG_Handle *<args_3>,R_TG_Handle *<args_4>,R_TG_Handle *<args_5>,R_TG_Handle *<args_6>,
-          R_TG_Handle *<args_7>,R_TG_Handle *<args_8>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1,R_TG_Handle *args_2,
+          R_TG_Handle *args_3,R_TG_Handle *args_4,R_TG_Handle *args_5,R_TG_Handle *args_6,
+          R_TG_Handle *args_7,R_TG_Handle *args_8)
 
 {
   uint uVar1;
@@ -35695,8 +35667,8 @@ cRBT_LGV_SampleLightingMultiLightGrid_PrepSamplingListsCompact<R_TG_Handle,R_TG_
   memset(&local_138,0,0x118);
   uVar1 = R_TG_AddTask<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
                     (context,g_R_TG_Def_RBT_LGV_SampleLightingMultiLightGrid_PrepSamplingListsCompact
-                             .m_index,&local_138,<args_0>,<args_1>,<args_2>,<args_3>,<args_4>,
-                     <args_5>,<args_6>,<args_7>,<args_8>);
+                             .m_index,&local_138,args_0,args_1,args_2,args_3,args_4,args_5,args_6,
+                     args_7,args_8);
   return uVar1;
 }
 
@@ -36249,8 +36221,8 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_RBT_DOF_CircularFilterFullres_
 
 uint __cdecl
 cRBT_DOF_CircularFilterFullres<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>,R_TG_Handle *<args_2>,
-          R_TG_Handle *<args_3>,R_TG_Handle *<args_4>,R_TG_Handle *<args_5>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1,R_TG_Handle *args_2,
+          R_TG_Handle *args_3,R_TG_Handle *args_4,R_TG_Handle *args_5)
 
 {
   uint uVar1;
@@ -36261,14 +36233,14 @@ cRBT_DOF_CircularFilterFullres<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R
   local_38 = __security_cookie ^ (ulonglong)auStackY_188;
   memset(&local_158,0,0x118);
   local_158.handleArgCount = local_158.handleArgCount + 1;
-  local_158.handleArgs[0] = &<args_0>->index;
+  local_158.handleArgs[0] = &args_0->index;
   if (0x1d < local_158.handleArgCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.h",0x7a,
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[local_158.handleArgCount] = &<args_1>->index;
+  local_158.handleArgs[local_158.handleArgCount] = &args_1->index;
   local_158.handleArgCount = local_158.handleArgCount + 1;
   if (0x1d < local_158.handleArgCount) {
                     /* WARNING: Subroutine does not return */
@@ -36276,7 +36248,7 @@ cRBT_DOF_CircularFilterFullres<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[local_158.handleArgCount] = &<args_2>->index;
+  local_158.handleArgs[local_158.handleArgCount] = &args_2->index;
   uVar1 = local_158.handleArgCount + 1;
   if (0x1d < uVar1) {
     local_158.handleArgCount = uVar1;
@@ -36285,7 +36257,7 @@ cRBT_DOF_CircularFilterFullres<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[uVar1] = &<args_3>->index;
+  local_158.handleArgs[uVar1] = &args_3->index;
   uVar1 = local_158.handleArgCount + 2;
   if (0x1d < uVar1) {
     local_158.handleArgCount = uVar1;
@@ -36294,7 +36266,7 @@ cRBT_DOF_CircularFilterFullres<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[uVar1] = &<args_4>->index;
+  local_158.handleArgs[uVar1] = &args_4->index;
   uVar1 = local_158.handleArgCount + 3;
   if (0x1d < uVar1) {
     local_158.handleArgCount = uVar1;
@@ -36303,7 +36275,7 @@ cRBT_DOF_CircularFilterFullres<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[uVar1] = &<args_5>->index;
+  local_158.handleArgs[uVar1] = &args_5->index;
   local_158.handleArgCount = local_158.handleArgCount + 4;
   uVar1 = R_TG_AddTask(context,g_R_TG_Def_RBT_DOF_CircularFilterFullres.m_index,&local_158);
   return uVar1;
@@ -36381,8 +36353,8 @@ _dynamic_initializer_for__g_R_TG_Def_RBT_Perceptual_DownsampleToMipCSInlineResol
 
 uint __cdecl
 cRBT_Perceptual_DownsampleToMipCSInlineResolve<R_TG_Handle,int,R_TG_Handle,R_TG_Handle,int,enum_VeilTonemapMode>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,int *<args_1>,R_TG_Handle *<args_2>,
-          R_TG_Handle *<args_3>,int *<args_4>,VeilTonemapMode *<args_5>)
+          (R_TG_Script *context,R_TG_Handle *args_0,int *args_1,R_TG_Handle *args_2,
+          R_TG_Handle *args_3,int *args_4,VeilTonemapMode *args_5)
 
 {
   uint uVar1;
@@ -36393,8 +36365,8 @@ cRBT_Perceptual_DownsampleToMipCSInlineResolve<R_TG_Handle,int,R_TG_Handle,R_TG_
   local_28 = __security_cookie ^ (ulonglong)auStackY_178;
   memset(&local_148,0,0x118);
   local_148.handleArgCount = local_148.handleArgCount + 1;
-  local_148.handleArgs[0] = &<args_0>->index;
-  if (*<args_1> < 0) {
+  local_148.handleArgs[0] = &args_0->index;
+  if (*args_1 < 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.h",0x8b,
                        ASSERT_TYPE_ASSERT,"(value >= 0)","%s");
@@ -36405,7 +36377,7 @@ cRBT_Perceptual_DownsampleToMipCSInlineResolve<R_TG_Handle,int,R_TG_Handle,R_TG_
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_148.paramArgs[local_148.paramArgCount] = *<args_1>;
+  local_148.paramArgs[local_148.paramArgCount] = *args_1;
   local_148.paramArgCount = local_148.paramArgCount + 1;
   if (0x1d < local_148.handleArgCount) {
                     /* WARNING: Subroutine does not return */
@@ -36413,11 +36385,11 @@ cRBT_Perceptual_DownsampleToMipCSInlineResolve<R_TG_Handle,int,R_TG_Handle,R_TG_
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_148.handleArgs[local_148.handleArgCount] = &<args_2>->index;
+  local_148.handleArgs[local_148.handleArgCount] = &args_2->index;
   local_148.handleArgCount = local_148.handleArgCount + 1;
   uVar1 = R_TG_AddTask<int,enum_VeilTonemapMode>
                     (context,g_R_TG_Def_RBT_Perceptual_DownsampleToMipCSInlineResolve.m_index,
-                     &local_148,<args_3>,<args_4>,<args_5>);
+                     &local_148,args_3,args_4,args_5);
   return uVar1;
 }
 
@@ -36643,7 +36615,7 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_RBT_GP_GenerateSModelSurfs__(v
 
 uint __cdecl
 cRBT_DrawSun<R_TG_Handle,R_TG_Handle,R_TG_Handle>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>,R_TG_Handle *<args_2>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1,R_TG_Handle *args_2)
 
 {
   uint uVar1;
@@ -36654,14 +36626,14 @@ cRBT_DrawSun<R_TG_Handle,R_TG_Handle,R_TG_Handle>
   local_28 = __security_cookie ^ (ulonglong)auStackY_178;
   memset(&local_148,0,0x118);
   local_148.handleArgCount = local_148.handleArgCount + 1;
-  local_148.handleArgs[0] = &<args_0>->index;
+  local_148.handleArgs[0] = &args_0->index;
   if (0x1d < local_148.handleArgCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.h",0x7a,
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_148.handleArgs[local_148.handleArgCount] = &<args_1>->index;
+  local_148.handleArgs[local_148.handleArgCount] = &args_1->index;
   local_148.handleArgCount = local_148.handleArgCount + 1;
   if (0x1d < local_148.handleArgCount) {
                     /* WARNING: Subroutine does not return */
@@ -36669,7 +36641,7 @@ cRBT_DrawSun<R_TG_Handle,R_TG_Handle,R_TG_Handle>
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_148.handleArgs[local_148.handleArgCount] = &<args_2>->index;
+  local_148.handleArgs[local_148.handleArgCount] = &args_2->index;
   local_148.handleArgCount = local_148.handleArgCount + 1;
   uVar1 = R_TG_AddTask(context,g_R_TG_Def_RBT_DrawSun.m_index,&local_148);
   return uVar1;
@@ -36698,8 +36670,8 @@ cRBT_DrawSun<R_TG_Handle,R_TG_Handle,R_TG_Handle>
 
 uint __cdecl
 cRBT_GP_GenerateSModelSurfs<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,enum_GFX_GP_PASS>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>,R_TG_Handle *<args_2>,
-          R_TG_Handle *<args_3>,GFX_GP_PASS *<args_4>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1,R_TG_Handle *args_2,
+          R_TG_Handle *args_3,GFX_GP_PASS *args_4)
 
 {
   uint uVar1;
@@ -36710,14 +36682,14 @@ cRBT_GP_GenerateSModelSurfs<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,enum
   local_38 = __security_cookie ^ (ulonglong)auStackY_188;
   memset(&local_158,0,0x118);
   local_158.handleArgCount = local_158.handleArgCount + 1;
-  local_158.handleArgs[0] = &<args_0>->index;
+  local_158.handleArgs[0] = &args_0->index;
   if (0x1d < local_158.handleArgCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.h",0x7a,
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[local_158.handleArgCount] = &<args_1>->index;
+  local_158.handleArgs[local_158.handleArgCount] = &args_1->index;
   local_158.handleArgCount = local_158.handleArgCount + 1;
   if (0x1d < local_158.handleArgCount) {
                     /* WARNING: Subroutine does not return */
@@ -36725,7 +36697,7 @@ cRBT_GP_GenerateSModelSurfs<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,enum
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[local_158.handleArgCount] = &<args_2>->index;
+  local_158.handleArgs[local_158.handleArgCount] = &args_2->index;
   uVar1 = local_158.handleArgCount + 1;
   if (0x1d < uVar1) {
     local_158.handleArgCount = uVar1;
@@ -36734,7 +36706,7 @@ cRBT_GP_GenerateSModelSurfs<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,enum
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[uVar1] = &<args_3>->index;
+  local_158.handleArgs[uVar1] = &args_3->index;
   local_158.handleArgCount = local_158.handleArgCount + 2;
   if (0x1d < local_158.handleArgCount) {
                     /* WARNING: Subroutine does not return */
@@ -36742,7 +36714,7 @@ cRBT_GP_GenerateSModelSurfs<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,enum
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.paramArgs[local_158.paramArgCount] = *<args_4>;
+  local_158.paramArgs[local_158.paramArgCount] = *args_4;
   local_158.paramArgCount = local_158.paramArgCount + 1;
   uVar1 = R_TG_AddTask(context,g_R_TG_Def_RBT_GP_GenerateSModelSurfs.m_index,&local_158);
   return uVar1;
@@ -37076,7 +37048,7 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_Util_KickoffToken__(void)
 
 uint __cdecl
 cUtil_KickoffToken<R_TG_Handle,R_TG_Handle>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1)
 
 {
   uint uVar1;
@@ -37087,14 +37059,14 @@ cUtil_KickoffToken<R_TG_Handle,R_TG_Handle>
   local_18 = __security_cookie ^ (ulonglong)auStackY_168;
   memset(&local_138,0,0x118);
   local_138.handleArgCount = local_138.handleArgCount + 1;
-  local_138.handleArgs[0] = &<args_0>->index;
+  local_138.handleArgs[0] = &args_0->index;
   if (0x1d < local_138.handleArgCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.h",0x7a,
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_138.handleArgs[local_138.handleArgCount] = &<args_1>->index;
+  local_138.handleArgs[local_138.handleArgCount] = &args_1->index;
   local_138.handleArgCount = local_138.handleArgCount + 1;
   uVar1 = R_TG_AddTask(context,g_R_TG_Def_Util_KickoffToken.m_index,&local_138);
   return uVar1;
@@ -37172,11 +37144,10 @@ _dynamic_initializer_for__g_R_TG_Def_RBT_EffectLighting_Process_MultilightGrid_C
 
 uint __cdecl
 cRBT_EffectLighting_Process_MultilightGrid_Combine<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>,R_TG_Handle *<args_2>,
-          R_TG_Handle *<args_3>,R_TG_Handle *<args_4>,R_TG_Handle *<args_5>,R_TG_Handle *<args_6>,
-          R_TG_Handle *<args_7>,R_TG_Handle *<args_8>,R_TG_Handle *<args_9>,R_TG_Handle *<args_10>,
-          R_TG_Handle *<args_11>,R_TG_Handle *<args_12>,R_TG_Handle *<args_13>,
-          R_TG_Handle *<args_14>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1,R_TG_Handle *args_2,
+          R_TG_Handle *args_3,R_TG_Handle *args_4,R_TG_Handle *args_5,R_TG_Handle *args_6,
+          R_TG_Handle *args_7,R_TG_Handle *args_8,R_TG_Handle *args_9,R_TG_Handle *args_10,
+          R_TG_Handle *args_11,R_TG_Handle *args_12,R_TG_Handle *args_13,R_TG_Handle *args_14)
 
 {
   uint uVar1;
@@ -37188,8 +37159,8 @@ cRBT_EffectLighting_Process_MultilightGrid_Combine<R_TG_Handle,R_TG_Handle,R_TG_
   memset(&local_138,0,0x118);
   uVar1 = R_TG_AddTask<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
                     (context,g_R_TG_Def_RBT_EffectLighting_Process_MultilightGrid_Combine.m_index,
-                     &local_138,<args_0>,<args_1>,<args_2>,<args_3>,<args_4>,<args_5>,<args_6>,
-                     <args_7>,<args_8>,<args_9>,<args_10>,<args_11>,<args_12>,<args_13>,<args_14>);
+                     &local_138,args_0,args_1,args_2,args_3,args_4,args_5,args_6,args_7,args_8,
+                     args_9,args_10,args_11,args_12,args_13,args_14);
   return uVar1;
 }
 
@@ -37266,7 +37237,7 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_Util_CreatePostOpaqueLumaVRS__
 
 uint __cdecl
 cUtil_CreatePostOpaqueLumaVRS<R_TG_Handle,R_TG_Handle>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1)
 
 {
   uint uVar1;
@@ -37277,14 +37248,14 @@ cUtil_CreatePostOpaqueLumaVRS<R_TG_Handle,R_TG_Handle>
   local_18 = __security_cookie ^ (ulonglong)auStackY_168;
   memset(&local_138,0,0x118);
   local_138.handleArgCount = local_138.handleArgCount + 1;
-  local_138.handleArgs[0] = &<args_0>->index;
+  local_138.handleArgs[0] = &args_0->index;
   if (0x1d < local_138.handleArgCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.h",0x7a,
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_138.handleArgs[local_138.handleArgCount] = &<args_1>->index;
+  local_138.handleArgs[local_138.handleArgCount] = &args_1->index;
   local_138.handleArgCount = local_138.handleArgCount + 1;
   uVar1 = R_TG_AddTask(context,g_R_TG_Def_Util_CreatePostOpaqueLumaVRS.m_index,&local_138);
   return uVar1;
@@ -38172,10 +38143,10 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_RBT_DXR_SpotshadowsVisibility_
 
 uint __cdecl
 cRBT_DXR_SpotshadowsVisibility<R_TG_Handle,int,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,int *<args_1>,R_TG_Handle *<args_2>,
-          R_TG_Handle *<args_3>,R_TG_Handle *<args_4>,R_TG_Handle *<args_5>,R_TG_Handle *<args_6>,
-          R_TG_Handle *<args_7>,R_TG_Handle *<args_8>,R_TG_Handle *<args_9>,R_TG_Handle *<args_10>,
-          R_TG_Handle *<args_11>)
+          (R_TG_Script *context,R_TG_Handle *args_0,int *args_1,R_TG_Handle *args_2,
+          R_TG_Handle *args_3,R_TG_Handle *args_4,R_TG_Handle *args_5,R_TG_Handle *args_6,
+          R_TG_Handle *args_7,R_TG_Handle *args_8,R_TG_Handle *args_9,R_TG_Handle *args_10,
+          R_TG_Handle *args_11)
 
 {
   uint uVar1;
@@ -38186,8 +38157,8 @@ cRBT_DXR_SpotshadowsVisibility<R_TG_Handle,int,R_TG_Handle,R_TG_Handle,R_TG_Hand
   local_28 = __security_cookie ^ (ulonglong)auStackY_1b8;
   memset(&local_148,0,0x118);
   local_148.handleArgCount = local_148.handleArgCount + 1;
-  local_148.handleArgs[0] = &<args_0>->index;
-  if (*<args_1> < 0) {
+  local_148.handleArgs[0] = &args_0->index;
+  if (*args_1 < 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.h",0x8b,
                        ASSERT_TYPE_ASSERT,"(value >= 0)","%s");
@@ -38198,12 +38169,11 @@ cRBT_DXR_SpotshadowsVisibility<R_TG_Handle,int,R_TG_Handle,R_TG_Handle,R_TG_Hand
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_148.paramArgs[local_148.paramArgCount] = *<args_1>;
+  local_148.paramArgs[local_148.paramArgCount] = *args_1;
   local_148.paramArgCount = local_148.paramArgCount + 1;
   uVar1 = R_TG_AddTask<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
-                    (context,g_R_TG_Def_RBT_DXR_SpotshadowsVisibility.m_index,&local_148,<args_2>,
-                     <args_3>,<args_4>,<args_5>,<args_6>,<args_7>,<args_8>,<args_9>,<args_10>,
-                     <args_11>);
+                    (context,g_R_TG_Def_RBT_DXR_SpotshadowsVisibility.m_index,&local_148,args_2,
+                     args_3,args_4,args_5,args_6,args_7,args_8,args_9,args_10,args_11);
   return uVar1;
 }
 
@@ -38792,8 +38762,8 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_Util_CreatePostOpaqueLuma__(vo
 
 uint __cdecl
 cRBT_DV_PipelineClearBuffers<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>,R_TG_Handle *<args_2>,
-          R_TG_Handle *<args_3>,R_TG_Handle *<args_4>,R_TG_Handle *<args_5>,R_TG_Handle *<args_6>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1,R_TG_Handle *args_2,
+          R_TG_Handle *args_3,R_TG_Handle *args_4,R_TG_Handle *args_5,R_TG_Handle *args_6)
 
 {
   uint uVar1;
@@ -38804,8 +38774,8 @@ cRBT_DV_PipelineClearBuffers<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_T
   local_18 = __security_cookie ^ (ulonglong)auStackY_188;
   memset(&local_138,0,0x118);
   uVar1 = R_TG_AddTask<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
-                    (context,g_R_TG_Def_RBT_DV_PipelineClearBuffers.m_index,&local_138,<args_0>,
-                     <args_1>,<args_2>,<args_3>,<args_4>,<args_5>,<args_6>);
+                    (context,g_R_TG_Def_RBT_DV_PipelineClearBuffers.m_index,&local_138,args_0,args_1
+                     ,args_2,args_3,args_4,args_5,args_6);
   return uVar1;
 }
 
@@ -38831,7 +38801,7 @@ cRBT_DV_PipelineClearBuffers<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_T
 
 uint __cdecl
 cUtil_CreatePostOpaqueLuma<R_TG_Handle,R_TG_Handle>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1)
 
 {
   uint uVar1;
@@ -38842,14 +38812,14 @@ cUtil_CreatePostOpaqueLuma<R_TG_Handle,R_TG_Handle>
   local_18 = __security_cookie ^ (ulonglong)auStackY_168;
   memset(&local_138,0,0x118);
   local_138.handleArgCount = local_138.handleArgCount + 1;
-  local_138.handleArgs[0] = &<args_0>->index;
+  local_138.handleArgs[0] = &args_0->index;
   if (0x1d < local_138.handleArgCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.h",0x7a,
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_138.handleArgs[local_138.handleArgCount] = &<args_1>->index;
+  local_138.handleArgs[local_138.handleArgCount] = &args_1->index;
   local_138.handleArgCount = local_138.handleArgCount + 1;
   uVar1 = R_TG_AddTask(context,g_R_TG_Def_Util_CreatePostOpaqueLuma.m_index,&local_138);
   return uVar1;
@@ -38974,13 +38944,12 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_RBT_Resolve_MSAAVelocity4xToFu
 
 uint __cdecl
 cRBT_DrawEmissivePostBlur<enum_GfxEmissivePass,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
-          (R_TG_Script *context,GfxEmissivePass *<args_0>,R_TG_Handle *<args_1>,
-          R_TG_Handle *<args_2>,R_TG_Handle *<args_3>,R_TG_Handle *<args_4>,R_TG_Handle *<args_5>,
-          R_TG_Handle *<args_6>,R_TG_Handle *<args_7>,R_TG_Handle *<args_8>,R_TG_Handle *<args_9>,
-          R_TG_Handle *<args_10>,R_TG_Handle *<args_11>,R_TG_Handle *<args_12>,
-          R_TG_Handle *<args_13>,R_TG_Handle *<args_14>,R_TG_Handle *<args_15>,
-          R_TG_Handle *<args_16>,R_TG_Handle *<args_17>,R_TG_Handle *<args_18>,
-          R_TG_Handle *<args_19>,R_TG_Handle *<args_20>,R_TG_Handle *<args_21>)
+          (R_TG_Script *context,GfxEmissivePass *args_0,R_TG_Handle *args_1,R_TG_Handle *args_2,
+          R_TG_Handle *args_3,R_TG_Handle *args_4,R_TG_Handle *args_5,R_TG_Handle *args_6,
+          R_TG_Handle *args_7,R_TG_Handle *args_8,R_TG_Handle *args_9,R_TG_Handle *args_10,
+          R_TG_Handle *args_11,R_TG_Handle *args_12,R_TG_Handle *args_13,R_TG_Handle *args_14,
+          R_TG_Handle *args_15,R_TG_Handle *args_16,R_TG_Handle *args_17,R_TG_Handle *args_18,
+          R_TG_Handle *args_19,R_TG_Handle *args_20,R_TG_Handle *args_21)
 
 {
   GfxEmissivePass GVar1;
@@ -38990,7 +38959,7 @@ cRBT_DrawEmissivePostBlur<enum_GfxEmissivePass,R_TG_Handle,R_TG_Handle,R_TG_Hand
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_208;
-  GVar1 = *<args_0>;
+  GVar1 = *args_0;
   memset(&local_148,0,0x118);
   if ((int)GVar1 < 0) {
                     /* WARNING: Subroutine does not return */
@@ -39006,10 +38975,9 @@ cRBT_DrawEmissivePostBlur<enum_GfxEmissivePass,R_TG_Handle,R_TG_Handle,R_TG_Hand
   local_148.paramArgs[local_148.paramArgCount] = GVar1;
   local_148.paramArgCount = local_148.paramArgCount + 1;
   uVar2 = R_TG_AddTask<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
-                    (context,g_R_TG_Def_RBT_DrawEmissivePostBlur.m_index,&local_148,<args_1>,
-                     <args_2>,<args_3>,<args_4>,<args_5>,<args_6>,<args_7>,<args_8>,<args_9>,
-                     <args_10>,<args_11>,<args_12>,<args_13>,<args_14>,<args_15>,<args_16>,<args_17>
-                     ,<args_18>,<args_19>,<args_20>,<args_21>);
+                    (context,g_R_TG_Def_RBT_DrawEmissivePostBlur.m_index,&local_148,args_1,args_2,
+                     args_3,args_4,args_5,args_6,args_7,args_8,args_9,args_10,args_11,args_12,
+                     args_13,args_14,args_15,args_16,args_17,args_18,args_19,args_20,args_21);
   return uVar2;
 }
 
@@ -39035,7 +39003,7 @@ cRBT_DrawEmissivePostBlur<enum_GfxEmissivePass,R_TG_Handle,R_TG_Handle,R_TG_Hand
 
 uint __cdecl
 cRBT_Resolve_MSAAVelocity4xToFull<R_TG_Handle,R_TG_Handle>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1)
 
 {
   uint uVar1;
@@ -39046,14 +39014,14 @@ cRBT_Resolve_MSAAVelocity4xToFull<R_TG_Handle,R_TG_Handle>
   local_18 = __security_cookie ^ (ulonglong)auStackY_168;
   memset(&local_138,0,0x118);
   local_138.handleArgCount = local_138.handleArgCount + 1;
-  local_138.handleArgs[0] = &<args_0>->index;
+  local_138.handleArgs[0] = &args_0->index;
   if (0x1d < local_138.handleArgCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.h",0x7a,
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_138.handleArgs[local_138.handleArgCount] = &<args_1>->index;
+  local_138.handleArgs[local_138.handleArgCount] = &args_1->index;
   local_138.handleArgCount = local_138.handleArgCount + 1;
   uVar1 = R_TG_AddTask(context,g_R_TG_Def_RBT_Resolve_MSAAVelocity4xToFull.m_index,&local_138);
   return uVar1;
@@ -39348,10 +39316,10 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_RBT_DrawPrepass__(void)
 
 uint __cdecl
 cRBT_DrawPrepass<enum_GfxWorldPass,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
-          (R_TG_Script *context,GfxWorldPass *<args_0>,R_TG_Handle *<args_1>,R_TG_Handle *<args_2>,
-          R_TG_Handle *<args_3>,R_TG_Handle *<args_4>,R_TG_Handle *<args_5>,R_TG_Handle *<args_6>,
-          R_TG_Handle *<args_7>,R_TG_Handle *<args_8>,R_TG_Handle *<args_9>,R_TG_Handle *<args_10>,
-          R_TG_Handle *<args_11>)
+          (R_TG_Script *context,GfxWorldPass *args_0,R_TG_Handle *args_1,R_TG_Handle *args_2,
+          R_TG_Handle *args_3,R_TG_Handle *args_4,R_TG_Handle *args_5,R_TG_Handle *args_6,
+          R_TG_Handle *args_7,R_TG_Handle *args_8,R_TG_Handle *args_9,R_TG_Handle *args_10,
+          R_TG_Handle *args_11)
 
 {
   GfxWorldPass GVar1;
@@ -39361,7 +39329,7 @@ cRBT_DrawPrepass<enum_GfxWorldPass,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Hand
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_1b8;
-  GVar1 = *<args_0>;
+  GVar1 = *args_0;
   memset(&local_148,0,0x118);
   if ((int)GVar1 < 0) {
                     /* WARNING: Subroutine does not return */
@@ -39377,9 +39345,8 @@ cRBT_DrawPrepass<enum_GfxWorldPass,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Hand
   local_148.paramArgs[local_148.paramArgCount] = GVar1;
   local_148.paramArgCount = local_148.paramArgCount + 1;
   uVar2 = R_TG_AddTask<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
-                    (context,g_R_TG_Def_RBT_DrawPrepass.m_index,&local_148,<args_1>,<args_2>,
-                     <args_3>,<args_4>,<args_5>,<args_6>,<args_7>,<args_8>,<args_9>,<args_10>,
-                     <args_11>);
+                    (context,g_R_TG_Def_RBT_DrawPrepass.m_index,&local_148,args_1,args_2,args_3,
+                     args_4,args_5,args_6,args_7,args_8,args_9,args_10,args_11);
   return uVar2;
 }
 
@@ -39588,8 +39555,8 @@ _dynamic_initializer_for__g_R_TG_Def_RBT_LGV_SampleLightingMultiLightGrid_PrepSa
 
 uint __cdecl
 cRBT_LGV_SampleLightingMultiLightGrid_PrepSamplingListsComputeGroupStartIndices<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>,R_TG_Handle *<args_2>,
-          R_TG_Handle *<args_3>,R_TG_Handle *<args_4>,R_TG_Handle *<args_5>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1,R_TG_Handle *args_2,
+          R_TG_Handle *args_3,R_TG_Handle *args_4,R_TG_Handle *args_5)
 
 {
   uint uVar1;
@@ -39600,14 +39567,14 @@ cRBT_LGV_SampleLightingMultiLightGrid_PrepSamplingListsComputeGroupStartIndices<
   local_38 = __security_cookie ^ (ulonglong)auStackY_188;
   memset(&local_158,0,0x118);
   local_158.handleArgCount = local_158.handleArgCount + 1;
-  local_158.handleArgs[0] = &<args_0>->index;
+  local_158.handleArgs[0] = &args_0->index;
   if (0x1d < local_158.handleArgCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.h",0x7a,
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[local_158.handleArgCount] = &<args_1>->index;
+  local_158.handleArgs[local_158.handleArgCount] = &args_1->index;
   local_158.handleArgCount = local_158.handleArgCount + 1;
   if (0x1d < local_158.handleArgCount) {
                     /* WARNING: Subroutine does not return */
@@ -39615,7 +39582,7 @@ cRBT_LGV_SampleLightingMultiLightGrid_PrepSamplingListsComputeGroupStartIndices<
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[local_158.handleArgCount] = &<args_2>->index;
+  local_158.handleArgs[local_158.handleArgCount] = &args_2->index;
   uVar1 = local_158.handleArgCount + 1;
   if (0x1d < uVar1) {
     local_158.handleArgCount = uVar1;
@@ -39624,7 +39591,7 @@ cRBT_LGV_SampleLightingMultiLightGrid_PrepSamplingListsComputeGroupStartIndices<
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[uVar1] = &<args_3>->index;
+  local_158.handleArgs[uVar1] = &args_3->index;
   uVar1 = local_158.handleArgCount + 2;
   if (0x1d < uVar1) {
     local_158.handleArgCount = uVar1;
@@ -39633,7 +39600,7 @@ cRBT_LGV_SampleLightingMultiLightGrid_PrepSamplingListsComputeGroupStartIndices<
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[uVar1] = &<args_4>->index;
+  local_158.handleArgs[uVar1] = &args_4->index;
   uVar1 = local_158.handleArgCount + 3;
   if (0x1d < uVar1) {
     local_158.handleArgCount = uVar1;
@@ -39642,7 +39609,7 @@ cRBT_LGV_SampleLightingMultiLightGrid_PrepSamplingListsComputeGroupStartIndices<
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[uVar1] = &<args_5>->index;
+  local_158.handleArgs[uVar1] = &args_5->index;
   local_158.handleArgCount = local_158.handleArgCount + 4;
   uVar1 = R_TG_AddTask(context,g_R_TG_Def_RBT_LGV_SampleLightingMultiLightGrid_PrepSamplingListsComputeGroupStartIndices
                                .m_index,&local_158);
@@ -39719,8 +39686,8 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_RBT_DOF_Median__(void)
 
 uint __cdecl
 cRBT_DOF_Median<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>,R_TG_Handle *<args_2>,
-          R_TG_Handle *<args_3>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1,R_TG_Handle *args_2,
+          R_TG_Handle *args_3)
 
 {
   uint uVar1;
@@ -39731,14 +39698,14 @@ cRBT_DOF_Median<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
   local_28 = __security_cookie ^ (ulonglong)auStackY_178;
   memset(&local_148,0,0x118);
   local_148.handleArgCount = local_148.handleArgCount + 1;
-  local_148.handleArgs[0] = &<args_0>->index;
+  local_148.handleArgs[0] = &args_0->index;
   if (0x1d < local_148.handleArgCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.h",0x7a,
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_148.handleArgs[local_148.handleArgCount] = &<args_1>->index;
+  local_148.handleArgs[local_148.handleArgCount] = &args_1->index;
   local_148.handleArgCount = local_148.handleArgCount + 1;
   if (0x1d < local_148.handleArgCount) {
                     /* WARNING: Subroutine does not return */
@@ -39746,7 +39713,7 @@ cRBT_DOF_Median<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_148.handleArgs[local_148.handleArgCount] = &<args_2>->index;
+  local_148.handleArgs[local_148.handleArgCount] = &args_2->index;
   uVar1 = local_148.handleArgCount + 1;
   if (0x1d < uVar1) {
     local_148.handleArgCount = uVar1;
@@ -39755,7 +39722,7 @@ cRBT_DOF_Median<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_148.handleArgs[uVar1] = &<args_3>->index;
+  local_148.handleArgs[uVar1] = &args_3->index;
   local_148.handleArgCount = local_148.handleArgCount + 2;
   uVar1 = R_TG_AddTask(context,g_R_TG_Def_RBT_DOF_Median.m_index,&local_148);
   return uVar1;
@@ -39879,7 +39846,7 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_RBT_SSS_BlurY__(void)
 
 uint __cdecl
 cRBT_DrawSunPost<R_TG_Handle,R_TG_Handle,R_TG_Handle>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>,R_TG_Handle *<args_2>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1,R_TG_Handle *args_2)
 
 {
   uint uVar1;
@@ -39890,14 +39857,14 @@ cRBT_DrawSunPost<R_TG_Handle,R_TG_Handle,R_TG_Handle>
   local_28 = __security_cookie ^ (ulonglong)auStackY_178;
   memset(&local_148,0,0x118);
   local_148.handleArgCount = local_148.handleArgCount + 1;
-  local_148.handleArgs[0] = &<args_0>->index;
+  local_148.handleArgs[0] = &args_0->index;
   if (0x1d < local_148.handleArgCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.h",0x7a,
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_148.handleArgs[local_148.handleArgCount] = &<args_1>->index;
+  local_148.handleArgs[local_148.handleArgCount] = &args_1->index;
   local_148.handleArgCount = local_148.handleArgCount + 1;
   if (0x1d < local_148.handleArgCount) {
                     /* WARNING: Subroutine does not return */
@@ -39905,7 +39872,7 @@ cRBT_DrawSunPost<R_TG_Handle,R_TG_Handle,R_TG_Handle>
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_148.handleArgs[local_148.handleArgCount] = &<args_2>->index;
+  local_148.handleArgs[local_148.handleArgCount] = &args_2->index;
   local_148.handleArgCount = local_148.handleArgCount + 1;
   uVar1 = R_TG_AddTask(context,g_R_TG_Def_RBT_DrawSunPost.m_index,&local_148);
   return uVar1;
@@ -39933,8 +39900,8 @@ cRBT_DrawSunPost<R_TG_Handle,R_TG_Handle,R_TG_Handle>
 
 uint __cdecl
 cRBT_SSS_BlurY<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>,R_TG_Handle *<args_2>,
-          R_TG_Handle *<args_3>,R_TG_Handle *<args_4>,R_TG_Handle *<args_5>,R_TG_Handle *<args_6>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1,R_TG_Handle *args_2,
+          R_TG_Handle *args_3,R_TG_Handle *args_4,R_TG_Handle *args_5,R_TG_Handle *args_6)
 
 {
   uint uVar1;
@@ -39945,8 +39912,8 @@ cRBT_SSS_BlurY<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_
   local_18 = __security_cookie ^ (ulonglong)auStackY_188;
   memset(&local_138,0,0x118);
   uVar1 = R_TG_AddTask<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
-                    (context,g_R_TG_Def_RBT_SSS_BlurY.m_index,&local_138,<args_0>,<args_1>,<args_2>,
-                     <args_3>,<args_4>,<args_5>,<args_6>);
+                    (context,g_R_TG_Def_RBT_SSS_BlurY.m_index,&local_138,args_0,args_1,args_2,args_3
+                     ,args_4,args_5,args_6);
   return uVar1;
 }
 
@@ -40027,11 +39994,11 @@ RBT_PostOpaqueLumaBlit
                         );
     }
   }
-  local_38._0_4_ = local_78._0_4_;
   local_38._4_4_ = local_78._4_4_;
+  local_38._0_4_ = local_78._0_4_;
   local_78._0_8_ = gfxContext->source;
-  local_38._12_4_ = local_78._12_4_;
   local_38._8_4_ = local_78._8_4_;
+  local_38._12_4_ = local_78._12_4_;
   local_78._8_8_ = gfxContext->state;
   local_38._16_4_ = local_78._16_4_;
   local_38._20_4_ = local_78._20_4_;
@@ -40541,7 +40508,7 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_RBT_Resolve_MSAATangentFrame4x
 
 uint __cdecl
 cRBT_GP_GenerateSModelDataGenIndirectArgs<R_TG_Handle,R_TG_Handle,enum_GFX_GP_PASS>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>,GFX_GP_PASS *<args_2>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1,GFX_GP_PASS *args_2)
 
 {
   GFX_GP_PASS GVar1;
@@ -40553,15 +40520,15 @@ cRBT_GP_GenerateSModelDataGenIndirectArgs<R_TG_Handle,R_TG_Handle,enum_GFX_GP_PA
   local_38 = __security_cookie ^ (ulonglong)auStackY_188;
   memset(&local_158,0,0x118);
   local_158.handleArgCount = local_158.handleArgCount + 1;
-  local_158.handleArgs[0] = &<args_0>->index;
+  local_158.handleArgs[0] = &args_0->index;
   if (0x1d < local_158.handleArgCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.h",0x7a,
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  GVar1 = *<args_2>;
-  local_158.handleArgs[local_158.handleArgCount] = &<args_1>->index;
+  GVar1 = *args_2;
+  local_158.handleArgs[local_158.handleArgCount] = &args_1->index;
   local_158.handleArgCount = local_158.handleArgCount + 1;
   if (0x1d < local_158.handleArgCount) {
                     /* WARNING: Subroutine does not return */
@@ -40598,7 +40565,7 @@ cRBT_GP_GenerateSModelDataGenIndirectArgs<R_TG_Handle,R_TG_Handle,enum_GFX_GP_PA
 
 uint __cdecl
 cRBT_Resolve_MSAATangentFrame4xToFull<R_TG_Handle,R_TG_Handle>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1)
 
 {
   uint uVar1;
@@ -40609,14 +40576,14 @@ cRBT_Resolve_MSAATangentFrame4xToFull<R_TG_Handle,R_TG_Handle>
   local_18 = __security_cookie ^ (ulonglong)auStackY_168;
   memset(&local_138,0,0x118);
   local_138.handleArgCount = local_138.handleArgCount + 1;
-  local_138.handleArgs[0] = &<args_0>->index;
+  local_138.handleArgs[0] = &args_0->index;
   if (0x1d < local_138.handleArgCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.h",0x7a,
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_138.handleArgs[local_138.handleArgCount] = &<args_1>->index;
+  local_138.handleArgs[local_138.handleArgCount] = &args_1->index;
   local_138.handleArgCount = local_138.handleArgCount + 1;
   uVar1 = R_TG_AddTask(context,g_R_TG_Def_RBT_Resolve_MSAATangentFrame4xToFull.m_index,&local_138);
   return uVar1;
@@ -40949,8 +40916,8 @@ R_TGS_EffectLighting
           R_TG_Handle *outSH,R_TG_Handle *outFog,R_TG_Handle syncToken)
 
 {
-  R_TG_Handle *<args_5>;
-  R_TG_Handle *<args_4>;
+  R_TG_Handle *args_5;
+  R_TG_Handle *args_4;
   R_TG_DefTemplate<R_TG_Def_RBT_EffectLighting_Process> index;
   R_TG_Handle local_res20 [2];
   undefined1 auStackY_218 [32];
@@ -41309,16 +41276,16 @@ R_TGS_EffectLighting
     R_TG_AddTask(pScript,index.m_index,&local_168);
   }
   local_188 = EFFECT_LIGHTING_LIGHTMAP_GENERATE;
-  <args_4> = &local_180;
-  <args_5> = &local_184;
+  args_4 = &local_180;
+  args_5 = &local_184;
   if (!lightGrid) {
-    <args_4> = &nullTexture;
-    <args_5> = &nullTexture;
+    args_4 = &nullTexture;
+    args_5 = &nullTexture;
   }
   cRBT_EffectLighting_Process<enum_EffectLightingProcessType,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
-            (pScript,&local_188,outColor,outSH,outFog,<args_4>,<args_5>,&volScattering,
-             &volExtinction,&sunShadow0,&sunShadow1,&transSunShadow,&transSunShadowMask,
-             &reflectionGrid,&spotShadowsStaleCache,local_res20,&syncToken);
+            (pScript,&local_188,outColor,outSH,outFog,args_4,args_5,&volScattering,&volExtinction,
+             &sunShadow0,&sunShadow1,&transSunShadow,&transSunShadowMask,&reflectionGrid,
+             &spotShadowsStaleCache,local_res20,&syncToken);
   memset(&local_168,0,0x118);
   local_168.paramArgs[local_168.paramArgCount] = 1;
   local_168.paramArgCount = local_168.paramArgCount + 1;
@@ -41879,7 +41846,7 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_Util_CreateSceneLightingSSS__(
 
 uint __cdecl
 cUtil_CreateSceneLightingSSS<R_TG_Handle,R_TG_Handle,unsigned_int>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>,uint *<args_2>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1,uint *args_2)
 
 {
   uint uVar1;
@@ -41890,15 +41857,15 @@ cUtil_CreateSceneLightingSSS<R_TG_Handle,R_TG_Handle,unsigned_int>
   local_38 = __security_cookie ^ (ulonglong)auStackY_188;
   memset(&local_158,0,0x118);
   local_158.handleArgCount = local_158.handleArgCount + 1;
-  local_158.handleArgs[0] = &<args_0>->index;
+  local_158.handleArgs[0] = &args_0->index;
   if (0x1d < local_158.handleArgCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.h",0x7a,
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  uVar1 = *<args_2>;
-  local_158.handleArgs[local_158.handleArgCount] = &<args_1>->index;
+  uVar1 = *args_2;
+  local_158.handleArgs[local_158.handleArgCount] = &args_1->index;
   local_158.handleArgCount = local_158.handleArgCount + 1;
   if (0x1d < local_158.handleArgCount) {
                     /* WARNING: Subroutine does not return */
@@ -42649,7 +42616,7 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_RBT_DV_CreateClearMaterialDebu
 
 uint __cdecl
 cRBT_DV_CreateClearMaterialDebugInfo<R_TG_Handle,R_TG_Handle,R_TG_Handle>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>,R_TG_Handle *<args_2>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1,R_TG_Handle *args_2)
 
 {
   uint uVar1;
@@ -42660,14 +42627,14 @@ cRBT_DV_CreateClearMaterialDebugInfo<R_TG_Handle,R_TG_Handle,R_TG_Handle>
   local_28 = __security_cookie ^ (ulonglong)auStackY_178;
   memset(&local_148,0,0x118);
   local_148.handleArgCount = local_148.handleArgCount + 1;
-  local_148.handleArgs[0] = &<args_0>->index;
+  local_148.handleArgs[0] = &args_0->index;
   if (0x1d < local_148.handleArgCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.h",0x7a,
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_148.handleArgs[local_148.handleArgCount] = &<args_1>->index;
+  local_148.handleArgs[local_148.handleArgCount] = &args_1->index;
   local_148.handleArgCount = local_148.handleArgCount + 1;
   if (0x1d < local_148.handleArgCount) {
                     /* WARNING: Subroutine does not return */
@@ -42675,7 +42642,7 @@ cRBT_DV_CreateClearMaterialDebugInfo<R_TG_Handle,R_TG_Handle,R_TG_Handle>
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_148.handleArgs[local_148.handleArgCount] = &<args_2>->index;
+  local_148.handleArgs[local_148.handleArgCount] = &args_2->index;
   local_148.handleArgCount = local_148.handleArgCount + 1;
   uVar1 = R_TG_AddTask(context,g_R_TG_Def_RBT_DV_CreateClearMaterialDebugInfo.m_index,&local_148);
   return uVar1;
@@ -42751,7 +42718,7 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_RBT_DOF_Sharpen__(void)
 
 uint __cdecl
 cRBT_DOF_Sharpen<R_TG_Handle,R_TG_Handle>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1)
 
 {
   uint uVar1;
@@ -42762,14 +42729,14 @@ cRBT_DOF_Sharpen<R_TG_Handle,R_TG_Handle>
   local_18 = __security_cookie ^ (ulonglong)auStackY_168;
   memset(&local_138,0,0x118);
   local_138.handleArgCount = local_138.handleArgCount + 1;
-  local_138.handleArgs[0] = &<args_0>->index;
+  local_138.handleArgs[0] = &args_0->index;
   if (0x1d < local_138.handleArgCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.h",0x7a,
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_138.handleArgs[local_138.handleArgCount] = &<args_1>->index;
+  local_138.handleArgs[local_138.handleArgCount] = &args_1->index;
   local_138.handleArgCount = local_138.handleArgCount + 1;
   uVar1 = R_TG_AddTask(context,g_R_TG_Def_RBT_DOF_Sharpen.m_index,&local_138);
   return uVar1;
@@ -42845,8 +42812,8 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_RBT_GaussianFilterHdrImage__(v
 
 uint __cdecl
 cRBT_GaussianFilterHdrImage<R_TG_Handle,R_TG_Handle,unsigned_int,int,float>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>,uint *<args_2>,
-          int *<args_3>,float *<args_4>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1,uint *args_2,int *args_3,
+          float *args_4)
 
 {
   uint uVar1;
@@ -42857,15 +42824,15 @@ cRBT_GaussianFilterHdrImage<R_TG_Handle,R_TG_Handle,unsigned_int,int,float>
   local_38 = __security_cookie ^ (ulonglong)auStackY_198;
   memset(&local_158,0,0x118);
   local_158.handleArgCount = local_158.handleArgCount + 1;
-  local_158.handleArgs[0] = &<args_0>->index;
+  local_158.handleArgs[0] = &args_0->index;
   if (0x1d < local_158.handleArgCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.h",0x7a,
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  uVar1 = *<args_2>;
-  local_158.handleArgs[local_158.handleArgCount] = &<args_1>->index;
+  uVar1 = *args_2;
+  local_158.handleArgs[local_158.handleArgCount] = &args_1->index;
   local_158.handleArgCount = local_158.handleArgCount + 1;
   if (0x1d < local_158.handleArgCount) {
                     /* WARNING: Subroutine does not return */
@@ -42875,7 +42842,7 @@ cRBT_GaussianFilterHdrImage<R_TG_Handle,R_TG_Handle,unsigned_int,int,float>
   }
   local_158.paramArgs[local_158.paramArgCount] = uVar1;
   local_158.paramArgCount = local_158.paramArgCount + 1;
-  if (*<args_3> < 0) {
+  if (*args_3 < 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.h",0x8b,
                        ASSERT_TYPE_ASSERT,"(value >= 0)","%s");
@@ -42886,7 +42853,7 @@ cRBT_GaussianFilterHdrImage<R_TG_Handle,R_TG_Handle,unsigned_int,int,float>
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.paramArgs[local_158.paramArgCount] = *<args_3>;
+  local_158.paramArgs[local_158.paramArgCount] = *args_3;
   local_158.paramArgCount = local_158.paramArgCount + 1;
   if (0x1d < local_158.handleArgCount) {
                     /* WARNING: Subroutine does not return */
@@ -42894,7 +42861,7 @@ cRBT_GaussianFilterHdrImage<R_TG_Handle,R_TG_Handle,unsigned_int,int,float>
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.paramArgs[local_158.paramArgCount] = (uint)*<args_4>;
+  local_158.paramArgs[local_158.paramArgCount] = (uint)*args_4;
   local_158.paramArgCount = local_158.paramArgCount + 1;
   uVar1 = R_TG_AddTask(context,g_R_TG_Def_RBT_GaussianFilterHdrImage.m_index,&local_158);
   return uVar1;
@@ -43489,8 +43456,8 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_RBT_Resolve_CompactFmask__(voi
 
 uint __cdecl
 cRBT_Flare_CalculateOcclusion<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>,R_TG_Handle *<args_2>,
-          R_TG_Handle *<args_3>,R_TG_Handle *<args_4>,R_TG_Handle *<args_5>,R_TG_Handle *<args_6>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1,R_TG_Handle *args_2,
+          R_TG_Handle *args_3,R_TG_Handle *args_4,R_TG_Handle *args_5,R_TG_Handle *args_6)
 
 {
   uint uVar1;
@@ -43501,8 +43468,8 @@ cRBT_Flare_CalculateOcclusion<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_
   local_18 = __security_cookie ^ (ulonglong)auStackY_188;
   memset(&local_138,0,0x118);
   uVar1 = R_TG_AddTask<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
-                    (context,g_R_TG_Def_RBT_Flare_CalculateOcclusion.m_index,&local_138,<args_0>,
-                     <args_1>,<args_2>,<args_3>,<args_4>,<args_5>,<args_6>);
+                    (context,g_R_TG_Def_RBT_Flare_CalculateOcclusion.m_index,&local_138,args_0,
+                     args_1,args_2,args_3,args_4,args_5,args_6);
   return uVar1;
 }
 
@@ -43528,7 +43495,7 @@ cRBT_Flare_CalculateOcclusion<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_
 
 uint __cdecl
 cRBT_Resolve_CompactFmask<R_TG_Handle,R_TG_Handle,R_TG_Handle>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>,R_TG_Handle *<args_2>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1,R_TG_Handle *args_2)
 
 {
   uint uVar1;
@@ -43539,14 +43506,14 @@ cRBT_Resolve_CompactFmask<R_TG_Handle,R_TG_Handle,R_TG_Handle>
   local_28 = __security_cookie ^ (ulonglong)auStackY_178;
   memset(&local_148,0,0x118);
   local_148.handleArgCount = local_148.handleArgCount + 1;
-  local_148.handleArgs[0] = &<args_0>->index;
+  local_148.handleArgs[0] = &args_0->index;
   if (0x1d < local_148.handleArgCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.h",0x7a,
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_148.handleArgs[local_148.handleArgCount] = &<args_1>->index;
+  local_148.handleArgs[local_148.handleArgCount] = &args_1->index;
   local_148.handleArgCount = local_148.handleArgCount + 1;
   if (0x1d < local_148.handleArgCount) {
                     /* WARNING: Subroutine does not return */
@@ -43554,7 +43521,7 @@ cRBT_Resolve_CompactFmask<R_TG_Handle,R_TG_Handle,R_TG_Handle>
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_148.handleArgs[local_148.handleArgCount] = &<args_2>->index;
+  local_148.handleArgs[local_148.handleArgCount] = &args_2->index;
   local_148.handleArgCount = local_148.handleArgCount + 1;
   uVar1 = R_TG_AddTask(context,g_R_TG_Def_RBT_Resolve_CompactFmask.m_index,&local_148);
   return uVar1;
@@ -43670,9 +43637,9 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_RBT_PostOpaqueProcessesLuma__(
 
 uint __cdecl
 cRBT_PostOpaqueProcessesLuma<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>,R_TG_Handle *<args_2>,
-          R_TG_Handle *<args_3>,R_TG_Handle *<args_4>,R_TG_Handle *<args_5>,R_TG_Handle *<args_6>,
-          R_TG_Handle *<args_7>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1,R_TG_Handle *args_2,
+          R_TG_Handle *args_3,R_TG_Handle *args_4,R_TG_Handle *args_5,R_TG_Handle *args_6,
+          R_TG_Handle *args_7)
 
 {
   uint uVar1;
@@ -43683,8 +43650,8 @@ cRBT_PostOpaqueProcessesLuma<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_T
   local_18 = __security_cookie ^ (ulonglong)auStackY_198;
   memset(&local_138,0,0x118);
   uVar1 = R_TG_AddTask<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
-                    (context,g_R_TG_Def_RBT_PostOpaqueProcessesLuma.m_index,&local_138,<args_0>,
-                     <args_1>,<args_2>,<args_3>,<args_4>,<args_5>,<args_6>,<args_7>);
+                    (context,g_R_TG_Def_RBT_PostOpaqueProcessesLuma.m_index,&local_138,args_0,args_1
+                     ,args_2,args_3,args_4,args_5,args_6,args_7);
   return uVar1;
 }
 
@@ -43807,8 +43774,8 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_RBT_VOL_Scattering__(void)
 
 uint __cdecl
 cRBT_DXR_SpotshadowsTemporalDenoiser<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>,R_TG_Handle *<args_2>,
-          R_TG_Handle *<args_3>,R_TG_Handle *<args_4>,R_TG_Handle *<args_5>,R_TG_Handle *<args_6>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1,R_TG_Handle *args_2,
+          R_TG_Handle *args_3,R_TG_Handle *args_4,R_TG_Handle *args_5,R_TG_Handle *args_6)
 
 {
   uint uVar1;
@@ -43820,7 +43787,7 @@ cRBT_DXR_SpotshadowsTemporalDenoiser<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Ha
   memset(&local_138,0,0x118);
   uVar1 = R_TG_AddTask<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
                     (context,g_R_TG_Def_RBT_DXR_SpotshadowsTemporalDenoiser.m_index,&local_138,
-                     <args_0>,<args_1>,<args_2>,<args_3>,<args_4>,<args_5>,<args_6>);
+                     args_0,args_1,args_2,args_3,args_4,args_5,args_6);
   return uVar1;
 }
 
@@ -43846,11 +43813,11 @@ cRBT_DXR_SpotshadowsTemporalDenoiser<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Ha
 
 uint __cdecl
 cRBT_VOL_Scattering<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,int>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>,R_TG_Handle *<args_2>,
-          R_TG_Handle *<args_3>,R_TG_Handle *<args_4>,R_TG_Handle *<args_5>,R_TG_Handle *<args_6>,
-          R_TG_Handle *<args_7>,R_TG_Handle *<args_8>,R_TG_Handle *<args_9>,R_TG_Handle *<args_10>,
-          R_TG_Handle *<args_11>,R_TG_Handle *<args_12>,R_TG_Handle *<args_13>,
-          R_TG_Handle *<args_14>,R_TG_Handle *<args_15>,R_TG_Handle *<args_16>,int *<args_17>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1,R_TG_Handle *args_2,
+          R_TG_Handle *args_3,R_TG_Handle *args_4,R_TG_Handle *args_5,R_TG_Handle *args_6,
+          R_TG_Handle *args_7,R_TG_Handle *args_8,R_TG_Handle *args_9,R_TG_Handle *args_10,
+          R_TG_Handle *args_11,R_TG_Handle *args_12,R_TG_Handle *args_13,R_TG_Handle *args_14,
+          R_TG_Handle *args_15,R_TG_Handle *args_16,int *args_17)
 
 {
   uint uVar1;
@@ -43861,19 +43828,19 @@ cRBT_VOL_Scattering<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,
   local_28 = __security_cookie ^ (ulonglong)auStackY_1e8;
   memset(&local_148,0,0x118);
   local_148.handleArgCount = local_148.handleArgCount + 1;
-  local_148.handleArgs[0] = &<args_0>->index;
+  local_148.handleArgs[0] = &args_0->index;
   if (0x1d < local_148.handleArgCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.h",0x7a,
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_148.handleArgs[local_148.handleArgCount] = &<args_1>->index;
+  local_148.handleArgs[local_148.handleArgCount] = &args_1->index;
   local_148.handleArgCount = local_148.handleArgCount + 1;
   uVar1 = R_TG_AddTask<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,int>
-                    (context,g_R_TG_Def_RBT_VOL_Scattering.m_index,&local_148,<args_2>,<args_3>,
-                     <args_4>,<args_5>,<args_6>,<args_7>,<args_8>,<args_9>,<args_10>,<args_11>,
-                     <args_12>,<args_13>,<args_14>,<args_15>,<args_16>,<args_17>);
+                    (context,g_R_TG_Def_RBT_VOL_Scattering.m_index,&local_148,args_2,args_3,args_4,
+                     args_5,args_6,args_7,args_8,args_9,args_10,args_11,args_12,args_13,args_14,
+                     args_15,args_16,args_17);
   return uVar1;
 }
 
@@ -44139,14 +44106,13 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_RBT_DrawDecal__(void)
 
 uint __cdecl
 cRBT_DrawDecal<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>,R_TG_Handle *<args_2>,
-          R_TG_Handle *<args_3>,R_TG_Handle *<args_4>,R_TG_Handle *<args_5>,R_TG_Handle *<args_6>,
-          R_TG_Handle *<args_7>,R_TG_Handle *<args_8>,R_TG_Handle *<args_9>,R_TG_Handle *<args_10>,
-          R_TG_Handle *<args_11>,R_TG_Handle *<args_12>,R_TG_Handle *<args_13>,
-          R_TG_Handle *<args_14>,R_TG_Handle *<args_15>,R_TG_Handle *<args_16>,
-          R_TG_Handle *<args_17>,R_TG_Handle *<args_18>,R_TG_Handle *<args_19>,
-          R_TG_Handle *<args_20>,R_TG_Handle *<args_21>,R_TG_Handle *<args_22>,
-          R_TG_Handle *<args_23>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1,R_TG_Handle *args_2,
+          R_TG_Handle *args_3,R_TG_Handle *args_4,R_TG_Handle *args_5,R_TG_Handle *args_6,
+          R_TG_Handle *args_7,R_TG_Handle *args_8,R_TG_Handle *args_9,R_TG_Handle *args_10,
+          R_TG_Handle *args_11,R_TG_Handle *args_12,R_TG_Handle *args_13,R_TG_Handle *args_14,
+          R_TG_Handle *args_15,R_TG_Handle *args_16,R_TG_Handle *args_17,R_TG_Handle *args_18,
+          R_TG_Handle *args_19,R_TG_Handle *args_20,R_TG_Handle *args_21,R_TG_Handle *args_22,
+          R_TG_Handle *args_23)
 
 {
   uint uVar1;
@@ -44157,10 +44123,10 @@ cRBT_DrawDecal<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_
   local_18 = __security_cookie ^ (ulonglong)auStackY_218;
   memset(&local_138,0,0x118);
   uVar1 = R_TG_AddTask<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
-                    (context,g_R_TG_Def_RBT_DrawDecal.m_index,&local_138,<args_0>,<args_1>,<args_2>,
-                     <args_3>,<args_4>,<args_5>,<args_6>,<args_7>,<args_8>,<args_9>,<args_10>,
-                     <args_11>,<args_12>,<args_13>,<args_14>,<args_15>,<args_16>,<args_17>,<args_18>
-                     ,<args_19>,<args_20>,<args_21>,<args_22>,<args_23>);
+                    (context,g_R_TG_Def_RBT_DrawDecal.m_index,&local_138,args_0,args_1,args_2,args_3
+                     ,args_4,args_5,args_6,args_7,args_8,args_9,args_10,args_11,args_12,args_13,
+                     args_14,args_15,args_16,args_17,args_18,args_19,args_20,args_21,args_22,args_23
+                    );
   return uVar1;
 }
 
@@ -44639,7 +44605,7 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_RBT_HalfRes_DownsampleDepth__(
 
 uint __cdecl
 cRBT_HalfRes_DownsampleDepth<R_TG_Handle,R_TG_Handle>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1)
 
 {
   uint uVar1;
@@ -44650,14 +44616,14 @@ cRBT_HalfRes_DownsampleDepth<R_TG_Handle,R_TG_Handle>
   local_18 = __security_cookie ^ (ulonglong)auStackY_168;
   memset(&local_138,0,0x118);
   local_138.handleArgCount = local_138.handleArgCount + 1;
-  local_138.handleArgs[0] = &<args_0>->index;
+  local_138.handleArgs[0] = &args_0->index;
   if (0x1d < local_138.handleArgCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.h",0x7a,
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_138.handleArgs[local_138.handleArgCount] = &<args_1>->index;
+  local_138.handleArgs[local_138.handleArgCount] = &args_1->index;
   local_138.handleArgCount = local_138.handleArgCount + 1;
   uVar1 = R_TG_AddTask(context,g_R_TG_Def_RBT_HalfRes_DownsampleDepth.m_index,&local_138);
   return uVar1;
@@ -44761,7 +44727,7 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_RBT_SSS_AsyncClear__(void)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "D3D12_RESOURCE_STATES": Some values do not have unique names */
 
-uint __cdecl cRBT_SSS_AsyncClear<R_TG_Handle>(R_TG_Script *context,R_TG_Handle *<args_0>)
+uint __cdecl cRBT_SSS_AsyncClear<R_TG_Handle>(R_TG_Script *context,R_TG_Handle *args_0)
 
 {
   uint uVar1;
@@ -44772,7 +44738,7 @@ uint __cdecl cRBT_SSS_AsyncClear<R_TG_Handle>(R_TG_Script *context,R_TG_Handle *
   local_18 = __security_cookie ^ (ulonglong)auStack_158;
   memset(&local_138,0,0x118);
   local_138.handleArgCount = local_138.handleArgCount + 1;
-  local_138.handleArgs[0] = &<args_0>->index;
+  local_138.handleArgs[0] = &args_0->index;
   uVar1 = R_TG_AddTask(context,g_R_TG_Def_RBT_SSS_AsyncClear.m_index,&local_138);
   return uVar1;
 }
@@ -44978,9 +44944,9 @@ _dynamic_initializer_for__g_R_TG_Def_RBT_LGV_SampleLightingMultiLightGrid_Sample
 
 uint __cdecl
 cRBT_LGV_SampleLightingMultiLightGrid_Sample<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>,R_TG_Handle *<args_2>,
-          R_TG_Handle *<args_3>,R_TG_Handle *<args_4>,R_TG_Handle *<args_5>,R_TG_Handle *<args_6>,
-          R_TG_Handle *<args_7>,R_TG_Handle *<args_8>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1,R_TG_Handle *args_2,
+          R_TG_Handle *args_3,R_TG_Handle *args_4,R_TG_Handle *args_5,R_TG_Handle *args_6,
+          R_TG_Handle *args_7,R_TG_Handle *args_8)
 
 {
   uint uVar1;
@@ -44992,8 +44958,7 @@ cRBT_LGV_SampleLightingMultiLightGrid_Sample<R_TG_Handle,R_TG_Handle,R_TG_Handle
   memset(&local_138,0,0x118);
   uVar1 = R_TG_AddTask<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
                     (context,g_R_TG_Def_RBT_LGV_SampleLightingMultiLightGrid_Sample.m_index,
-                     &local_138,<args_0>,<args_1>,<args_2>,<args_3>,<args_4>,<args_5>,<args_6>,
-                     <args_7>,<args_8>);
+                     &local_138,args_0,args_1,args_2,args_3,args_4,args_5,args_6,args_7,args_8);
   return uVar1;
 }
 
@@ -45583,9 +45548,9 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_RBT_Tonemap_Filter__(void)
 
 uint __cdecl
 cRBT_GP_GenerateSModelSurfData<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,enum_GFX_GP_PASS,R_TG_Handle,R_TG_Handle,R_TG_Handle,enum_GFX_GP_PASS>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>,R_TG_Handle *<args_2>,
-          R_TG_Handle *<args_3>,GFX_GP_PASS *<args_4>,R_TG_Handle *<args_5>,R_TG_Handle *<args_6>,
-          R_TG_Handle *<args_7>,GFX_GP_PASS *<args_8>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1,R_TG_Handle *args_2,
+          R_TG_Handle *args_3,GFX_GP_PASS *args_4,R_TG_Handle *args_5,R_TG_Handle *args_6,
+          R_TG_Handle *args_7,GFX_GP_PASS *args_8)
 
 {
   uint uVar1;
@@ -45596,10 +45561,10 @@ cRBT_GP_GenerateSModelSurfData<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,e
   local_18 = __security_cookie ^ (ulonglong)auStackY_198;
   memset(&local_138,0,0x118);
   local_138.handleArgCount = local_138.handleArgCount + 1;
-  local_138.handleArgs[0] = &<args_0>->index;
+  local_138.handleArgs[0] = &args_0->index;
   uVar1 = R_TG_AddTask<R_TG_Handle,R_TG_Handle,enum_GFX_GP_PASS,R_TG_Handle,R_TG_Handle,R_TG_Handle,enum_GFX_GP_PASS>
-                    (context,g_R_TG_Def_RBT_GP_GenerateSModelSurfData.m_index,&local_138,<args_1>,
-                     <args_2>,<args_3>,<args_4>,<args_5>,<args_6>,<args_7>,<args_8>);
+                    (context,g_R_TG_Def_RBT_GP_GenerateSModelSurfData.m_index,&local_138,args_1,
+                     args_2,args_3,args_4,args_5,args_6,args_7,args_8);
   return uVar1;
 }
 
@@ -45625,7 +45590,7 @@ cRBT_GP_GenerateSModelSurfData<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,e
 
 uint __cdecl
 cRBT_Resolve_DilateCompactFmask<R_TG_Handle,R_TG_Handle>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1)
 
 {
   uint uVar1;
@@ -45636,14 +45601,14 @@ cRBT_Resolve_DilateCompactFmask<R_TG_Handle,R_TG_Handle>
   local_18 = __security_cookie ^ (ulonglong)auStackY_168;
   memset(&local_138,0,0x118);
   local_138.handleArgCount = local_138.handleArgCount + 1;
-  local_138.handleArgs[0] = &<args_0>->index;
+  local_138.handleArgs[0] = &args_0->index;
   if (0x1d < local_138.handleArgCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.h",0x7a,
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_138.handleArgs[local_138.handleArgCount] = &<args_1>->index;
+  local_138.handleArgs[local_138.handleArgCount] = &args_1->index;
   local_138.handleArgCount = local_138.handleArgCount + 1;
   uVar1 = R_TG_AddTask(context,g_R_TG_Def_RBT_Resolve_DilateCompactFmask.m_index,&local_138);
   return uVar1;
@@ -45671,9 +45636,9 @@ cRBT_Resolve_DilateCompactFmask<R_TG_Handle,R_TG_Handle>
 
 uint __cdecl
 cRBT_Tonemap_Filter<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>,R_TG_Handle *<args_2>,
-          R_TG_Handle *<args_3>,R_TG_Handle *<args_4>,R_TG_Handle *<args_5>,R_TG_Handle *<args_6>,
-          R_TG_Handle *<args_7>,R_TG_Handle *<args_8>,R_TG_Handle *<args_9>,R_TG_Handle *<args_10>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1,R_TG_Handle *args_2,
+          R_TG_Handle *args_3,R_TG_Handle *args_4,R_TG_Handle *args_5,R_TG_Handle *args_6,
+          R_TG_Handle *args_7,R_TG_Handle *args_8,R_TG_Handle *args_9,R_TG_Handle *args_10)
 
 {
   uint uVar1;
@@ -45684,9 +45649,8 @@ cRBT_Tonemap_Filter<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,
   local_18 = __security_cookie ^ (ulonglong)auStackY_1a8;
   memset(&local_138,0,0x118);
   uVar1 = R_TG_AddTask<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
-                    (context,g_R_TG_Def_RBT_Tonemap_Filter.m_index,&local_138,<args_0>,<args_1>,
-                     <args_2>,<args_3>,<args_4>,<args_5>,<args_6>,<args_7>,<args_8>,<args_9>,
-                     <args_10>);
+                    (context,g_R_TG_Def_RBT_Tonemap_Filter.m_index,&local_138,args_0,args_1,args_2,
+                     args_3,args_4,args_5,args_6,args_7,args_8,args_9,args_10);
   return uVar1;
 }
 
@@ -45809,8 +45773,8 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_RBT_HalfRes_Upsample__(void)
 
 uint __cdecl
 cRBT_GaussianFilterHdrImageToMip<R_TG_Handle,int,R_TG_Handle,unsigned_int,unsigned_int,float>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,int *<args_1>,R_TG_Handle *<args_2>,
-          uint *<args_3>,uint *<args_4>,float *<args_5>)
+          (R_TG_Script *context,R_TG_Handle *args_0,int *args_1,R_TG_Handle *args_2,uint *args_3,
+          uint *args_4,float *args_5)
 
 {
   uint uVar1;
@@ -45821,8 +45785,8 @@ cRBT_GaussianFilterHdrImageToMip<R_TG_Handle,int,R_TG_Handle,unsigned_int,unsign
   local_38 = __security_cookie ^ (ulonglong)auStackY_198;
   memset(&local_158,0,0x118);
   local_158.handleArgCount = local_158.handleArgCount + 1;
-  local_158.handleArgs[0] = &<args_0>->index;
-  if (*<args_1> < 0) {
+  local_158.handleArgs[0] = &args_0->index;
+  if (*args_1 < 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.h",0x8b,
                        ASSERT_TYPE_ASSERT,"(value >= 0)","%s");
@@ -45833,7 +45797,7 @@ cRBT_GaussianFilterHdrImageToMip<R_TG_Handle,int,R_TG_Handle,unsigned_int,unsign
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.paramArgs[local_158.paramArgCount] = *<args_1>;
+  local_158.paramArgs[local_158.paramArgCount] = *args_1;
   local_158.paramArgCount = local_158.paramArgCount + 1;
   if (0x1d < local_158.handleArgCount) {
                     /* WARNING: Subroutine does not return */
@@ -45841,7 +45805,7 @@ cRBT_GaussianFilterHdrImageToMip<R_TG_Handle,int,R_TG_Handle,unsigned_int,unsign
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[local_158.handleArgCount] = &<args_2>->index;
+  local_158.handleArgs[local_158.handleArgCount] = &args_2->index;
   local_158.handleArgCount = local_158.handleArgCount + 1;
   if (0x1d < local_158.handleArgCount) {
                     /* WARNING: Subroutine does not return */
@@ -45849,7 +45813,7 @@ cRBT_GaussianFilterHdrImageToMip<R_TG_Handle,int,R_TG_Handle,unsigned_int,unsign
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.paramArgs[local_158.paramArgCount] = *<args_3>;
+  local_158.paramArgs[local_158.paramArgCount] = *args_3;
   local_158.paramArgCount = local_158.paramArgCount + 1;
   if (0x1d < local_158.handleArgCount) {
                     /* WARNING: Subroutine does not return */
@@ -45857,7 +45821,7 @@ cRBT_GaussianFilterHdrImageToMip<R_TG_Handle,int,R_TG_Handle,unsigned_int,unsign
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.paramArgs[local_158.paramArgCount] = *<args_4>;
+  local_158.paramArgs[local_158.paramArgCount] = *args_4;
   local_158.paramArgCount = local_158.paramArgCount + 1;
   if (0x1d < local_158.handleArgCount) {
                     /* WARNING: Subroutine does not return */
@@ -45865,7 +45829,7 @@ cRBT_GaussianFilterHdrImageToMip<R_TG_Handle,int,R_TG_Handle,unsigned_int,unsign
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.paramArgs[local_158.paramArgCount] = (uint)*<args_5>;
+  local_158.paramArgs[local_158.paramArgCount] = (uint)*args_5;
   local_158.paramArgCount = local_158.paramArgCount + 1;
   uVar1 = R_TG_AddTask(context,g_R_TG_Def_RBT_GaussianFilterHdrImageToMip.m_index,&local_158);
   return uVar1;
@@ -45893,8 +45857,8 @@ cRBT_GaussianFilterHdrImageToMip<R_TG_Handle,int,R_TG_Handle,unsigned_int,unsign
 
 uint __cdecl
 cRBT_GaussianFilterHdrImageToMip<R_TG_Handle,unsigned_int,R_TG_Handle,int,unsigned_int,float>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,uint *<args_1>,R_TG_Handle *<args_2>,
-          int *<args_3>,uint *<args_4>,float *<args_5>)
+          (R_TG_Script *context,R_TG_Handle *args_0,uint *args_1,R_TG_Handle *args_2,int *args_3,
+          uint *args_4,float *args_5)
 
 {
   uint uVar1;
@@ -45905,14 +45869,14 @@ cRBT_GaussianFilterHdrImageToMip<R_TG_Handle,unsigned_int,R_TG_Handle,int,unsign
   local_38 = __security_cookie ^ (ulonglong)auStackY_198;
   memset(&local_158,0,0x118);
   local_158.handleArgCount = local_158.handleArgCount + 1;
-  local_158.handleArgs[0] = &<args_0>->index;
+  local_158.handleArgs[0] = &args_0->index;
   if (0x1d < local_158.handleArgCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.h",0x83,
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.paramArgs[local_158.paramArgCount] = *<args_1>;
+  local_158.paramArgs[local_158.paramArgCount] = *args_1;
   local_158.paramArgCount = local_158.paramArgCount + 1;
   if (0x1d < local_158.handleArgCount) {
                     /* WARNING: Subroutine does not return */
@@ -45920,9 +45884,9 @@ cRBT_GaussianFilterHdrImageToMip<R_TG_Handle,unsigned_int,R_TG_Handle,int,unsign
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[local_158.handleArgCount] = &<args_2>->index;
+  local_158.handleArgs[local_158.handleArgCount] = &args_2->index;
   local_158.handleArgCount = local_158.handleArgCount + 1;
-  if (*<args_3> < 0) {
+  if (*args_3 < 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.h",0x8b,
                        ASSERT_TYPE_ASSERT,"(value >= 0)","%s");
@@ -45933,7 +45897,7 @@ cRBT_GaussianFilterHdrImageToMip<R_TG_Handle,unsigned_int,R_TG_Handle,int,unsign
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.paramArgs[local_158.paramArgCount] = *<args_3>;
+  local_158.paramArgs[local_158.paramArgCount] = *args_3;
   local_158.paramArgCount = local_158.paramArgCount + 1;
   if (0x1d < local_158.handleArgCount) {
                     /* WARNING: Subroutine does not return */
@@ -45941,7 +45905,7 @@ cRBT_GaussianFilterHdrImageToMip<R_TG_Handle,unsigned_int,R_TG_Handle,int,unsign
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.paramArgs[local_158.paramArgCount] = *<args_4>;
+  local_158.paramArgs[local_158.paramArgCount] = *args_4;
   local_158.paramArgCount = local_158.paramArgCount + 1;
   if (0x1d < local_158.handleArgCount) {
                     /* WARNING: Subroutine does not return */
@@ -45949,7 +45913,7 @@ cRBT_GaussianFilterHdrImageToMip<R_TG_Handle,unsigned_int,R_TG_Handle,int,unsign
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.paramArgs[local_158.paramArgCount] = (uint)*<args_5>;
+  local_158.paramArgs[local_158.paramArgCount] = (uint)*args_5;
   local_158.paramArgCount = local_158.paramArgCount + 1;
   uVar1 = R_TG_AddTask(context,g_R_TG_Def_RBT_GaussianFilterHdrImageToMip.m_index,&local_158);
   return uVar1;
@@ -45977,8 +45941,8 @@ cRBT_GaussianFilterHdrImageToMip<R_TG_Handle,unsigned_int,R_TG_Handle,int,unsign
 
 uint __cdecl
 cRBT_HalfRes_Upsample<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>,R_TG_Handle *<args_2>,
-          R_TG_Handle *<args_3>,R_TG_Handle *<args_4>,R_TG_Handle *<args_5>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1,R_TG_Handle *args_2,
+          R_TG_Handle *args_3,R_TG_Handle *args_4,R_TG_Handle *args_5)
 
 {
   uint uVar1;
@@ -45989,14 +45953,14 @@ cRBT_HalfRes_Upsample<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handl
   local_38 = __security_cookie ^ (ulonglong)auStackY_188;
   memset(&local_158,0,0x118);
   local_158.handleArgCount = local_158.handleArgCount + 1;
-  local_158.handleArgs[0] = &<args_0>->index;
+  local_158.handleArgs[0] = &args_0->index;
   if (0x1d < local_158.handleArgCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.h",0x7a,
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[local_158.handleArgCount] = &<args_1>->index;
+  local_158.handleArgs[local_158.handleArgCount] = &args_1->index;
   local_158.handleArgCount = local_158.handleArgCount + 1;
   if (0x1d < local_158.handleArgCount) {
                     /* WARNING: Subroutine does not return */
@@ -46004,7 +45968,7 @@ cRBT_HalfRes_Upsample<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handl
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[local_158.handleArgCount] = &<args_2>->index;
+  local_158.handleArgs[local_158.handleArgCount] = &args_2->index;
   uVar1 = local_158.handleArgCount + 1;
   if (0x1d < uVar1) {
     local_158.handleArgCount = uVar1;
@@ -46013,7 +45977,7 @@ cRBT_HalfRes_Upsample<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handl
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[uVar1] = &<args_3>->index;
+  local_158.handleArgs[uVar1] = &args_3->index;
   uVar1 = local_158.handleArgCount + 2;
   if (0x1d < uVar1) {
     local_158.handleArgCount = uVar1;
@@ -46022,7 +45986,7 @@ cRBT_HalfRes_Upsample<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handl
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[uVar1] = &<args_4>->index;
+  local_158.handleArgs[uVar1] = &args_4->index;
   uVar1 = local_158.handleArgCount + 3;
   if (0x1d < uVar1) {
     local_158.handleArgCount = uVar1;
@@ -46031,7 +45995,7 @@ cRBT_HalfRes_Upsample<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handl
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[uVar1] = &<args_5>->index;
+  local_158.handleArgs[uVar1] = &args_5->index;
   local_158.handleArgCount = local_158.handleArgCount + 4;
   uVar1 = R_TG_AddTask(context,g_R_TG_Def_RBT_HalfRes_Upsample.m_index,&local_158);
   return uVar1;
@@ -46481,7 +46445,7 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_RBT_DV_PipelineCullingPart0__(
 
 uint __cdecl
 cRBT_DV_PipelineCullingPart0<R_TG_Handle,R_TG_Handle,R_TG_Handle>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>,R_TG_Handle *<args_2>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1,R_TG_Handle *args_2)
 
 {
   uint uVar1;
@@ -46492,14 +46456,14 @@ cRBT_DV_PipelineCullingPart0<R_TG_Handle,R_TG_Handle,R_TG_Handle>
   local_28 = __security_cookie ^ (ulonglong)auStackY_178;
   memset(&local_148,0,0x118);
   local_148.handleArgCount = local_148.handleArgCount + 1;
-  local_148.handleArgs[0] = &<args_0>->index;
+  local_148.handleArgs[0] = &args_0->index;
   if (0x1d < local_148.handleArgCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.h",0x7a,
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_148.handleArgs[local_148.handleArgCount] = &<args_1>->index;
+  local_148.handleArgs[local_148.handleArgCount] = &args_1->index;
   local_148.handleArgCount = local_148.handleArgCount + 1;
   if (0x1d < local_148.handleArgCount) {
                     /* WARNING: Subroutine does not return */
@@ -46507,7 +46471,7 @@ cRBT_DV_PipelineCullingPart0<R_TG_Handle,R_TG_Handle,R_TG_Handle>
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_148.handleArgs[local_148.handleArgCount] = &<args_2>->index;
+  local_148.handleArgs[local_148.handleArgCount] = &args_2->index;
   local_148.handleArgCount = local_148.handleArgCount + 1;
   uVar1 = R_TG_AddTask(context,g_R_TG_Def_RBT_DV_PipelineCullingPart0.m_index,&local_148);
   return uVar1;
@@ -46613,9 +46577,9 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_RBT_DOF_Upsample__(void)
 
 uint __cdecl
 cRBT_DOF_Upsample<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>,R_TG_Handle *<args_2>,
-          R_TG_Handle *<args_3>,R_TG_Handle *<args_4>,R_TG_Handle *<args_5>,R_TG_Handle *<args_6>,
-          R_TG_Handle *<args_7>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1,R_TG_Handle *args_2,
+          R_TG_Handle *args_3,R_TG_Handle *args_4,R_TG_Handle *args_5,R_TG_Handle *args_6,
+          R_TG_Handle *args_7)
 
 {
   uint uVar1;
@@ -46626,8 +46590,8 @@ cRBT_DOF_Upsample<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_
   local_18 = __security_cookie ^ (ulonglong)auStackY_198;
   memset(&local_138,0,0x118);
   uVar1 = R_TG_AddTask<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
-                    (context,g_R_TG_Def_RBT_DOF_Upsample.m_index,&local_138,<args_0>,<args_1>,
-                     <args_2>,<args_3>,<args_4>,<args_5>,<args_6>,<args_7>);
+                    (context,g_R_TG_Def_RBT_DOF_Upsample.m_index,&local_138,args_0,args_1,args_2,
+                     args_3,args_4,args_5,args_6,args_7);
   return uVar1;
 }
 
@@ -46827,8 +46791,8 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_RBT_Flare_CalculateOcclusionIn
 
 uint __cdecl
 cRBT_Flare_CalculateOcclusionInlineResolve<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>,R_TG_Handle *<args_2>,
-          R_TG_Handle *<args_3>,R_TG_Handle *<args_4>,R_TG_Handle *<args_5>,R_TG_Handle *<args_6>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1,R_TG_Handle *args_2,
+          R_TG_Handle *args_3,R_TG_Handle *args_4,R_TG_Handle *args_5,R_TG_Handle *args_6)
 
 {
   uint uVar1;
@@ -46840,7 +46804,7 @@ cRBT_Flare_CalculateOcclusionInlineResolve<R_TG_Handle,R_TG_Handle,R_TG_Handle,R
   memset(&local_138,0,0x118);
   uVar1 = R_TG_AddTask<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
                     (context,g_R_TG_Def_RBT_Flare_CalculateOcclusionInlineResolve.m_index,&local_138
-                     ,<args_0>,<args_1>,<args_2>,<args_3>,<args_4>,<args_5>,<args_6>);
+                     ,args_0,args_1,args_2,args_3,args_4,args_5,args_6);
   return uVar1;
 }
 
@@ -46914,8 +46878,8 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_RBT_PostOpaqueProcesses__(void
 
 uint __cdecl
 cRBT_PostOpaqueProcesses<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>,R_TG_Handle *<args_2>,
-          R_TG_Handle *<args_3>,R_TG_Handle *<args_4>,R_TG_Handle *<args_5>,R_TG_Handle *<args_6>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1,R_TG_Handle *args_2,
+          R_TG_Handle *args_3,R_TG_Handle *args_4,R_TG_Handle *args_5,R_TG_Handle *args_6)
 
 {
   uint uVar1;
@@ -46926,8 +46890,8 @@ cRBT_PostOpaqueProcesses<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Ha
   local_18 = __security_cookie ^ (ulonglong)auStackY_188;
   memset(&local_138,0,0x118);
   uVar1 = R_TG_AddTask<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
-                    (context,g_R_TG_Def_RBT_PostOpaqueProcesses.m_index,&local_138,<args_0>,<args_1>
-                     ,<args_2>,<args_3>,<args_4>,<args_5>,<args_6>);
+                    (context,g_R_TG_Def_RBT_PostOpaqueProcesses.m_index,&local_138,args_0,args_1,
+                     args_2,args_3,args_4,args_5,args_6);
   return uVar1;
 }
 
@@ -47173,8 +47137,8 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_RBT_VOL_CreateResourcesScatter
 
 uint __cdecl
 cRBT_VOL_CreateResourcesScattering<R_TG_Handle,R_TG_Handle,R_TG_Handle,unsigned_int,unsigned_int,unsigned_int,unsigned_int>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>,R_TG_Handle *<args_2>,
-          uint *<args_3>,uint *<args_4>,uint *<args_5>,uint *<args_6>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1,R_TG_Handle *args_2,
+          uint *args_3,uint *args_4,uint *args_5,uint *args_6)
 
 {
   uint uVar1;
@@ -47185,14 +47149,14 @@ cRBT_VOL_CreateResourcesScattering<R_TG_Handle,R_TG_Handle,R_TG_Handle,unsigned_
   local_38 = __security_cookie ^ (ulonglong)auStackY_188;
   memset(&local_158,0,0x118);
   local_158.handleArgCount = local_158.handleArgCount + 1;
-  local_158.handleArgs[0] = &<args_0>->index;
+  local_158.handleArgs[0] = &args_0->index;
   if (0x1d < local_158.handleArgCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.h",0x7a,
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[local_158.handleArgCount] = &<args_1>->index;
+  local_158.handleArgs[local_158.handleArgCount] = &args_1->index;
   local_158.handleArgCount = local_158.handleArgCount + 1;
   if (0x1d < local_158.handleArgCount) {
                     /* WARNING: Subroutine does not return */
@@ -47200,7 +47164,7 @@ cRBT_VOL_CreateResourcesScattering<R_TG_Handle,R_TG_Handle,R_TG_Handle,unsigned_
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[local_158.handleArgCount] = &<args_2>->index;
+  local_158.handleArgs[local_158.handleArgCount] = &args_2->index;
   local_158.handleArgCount = local_158.handleArgCount + 1;
   if (0x1d < local_158.handleArgCount) {
                     /* WARNING: Subroutine does not return */
@@ -47208,7 +47172,7 @@ cRBT_VOL_CreateResourcesScattering<R_TG_Handle,R_TG_Handle,R_TG_Handle,unsigned_
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.paramArgs[local_158.paramArgCount] = *<args_3>;
+  local_158.paramArgs[local_158.paramArgCount] = *args_3;
   local_158.paramArgCount = local_158.paramArgCount + 1;
   if (0x1d < local_158.handleArgCount) {
                     /* WARNING: Subroutine does not return */
@@ -47216,7 +47180,7 @@ cRBT_VOL_CreateResourcesScattering<R_TG_Handle,R_TG_Handle,R_TG_Handle,unsigned_
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.paramArgs[local_158.paramArgCount] = *<args_4>;
+  local_158.paramArgs[local_158.paramArgCount] = *args_4;
   local_158.paramArgCount = local_158.paramArgCount + 1;
   if (0x1d < local_158.handleArgCount) {
                     /* WARNING: Subroutine does not return */
@@ -47224,7 +47188,7 @@ cRBT_VOL_CreateResourcesScattering<R_TG_Handle,R_TG_Handle,R_TG_Handle,unsigned_
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.paramArgs[local_158.paramArgCount] = *<args_5>;
+  local_158.paramArgs[local_158.paramArgCount] = *args_5;
   local_158.paramArgCount = local_158.paramArgCount + 1;
   if (0x1d < local_158.handleArgCount) {
                     /* WARNING: Subroutine does not return */
@@ -47232,7 +47196,7 @@ cRBT_VOL_CreateResourcesScattering<R_TG_Handle,R_TG_Handle,R_TG_Handle,unsigned_
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.paramArgs[local_158.paramArgCount] = *<args_6>;
+  local_158.paramArgs[local_158.paramArgCount] = *args_6;
   local_158.paramArgCount = local_158.paramArgCount + 1;
   uVar1 = R_TG_AddTask(context,g_R_TG_Def_RBT_VOL_CreateResourcesScattering.m_index,&local_158);
   return uVar1;
@@ -47525,8 +47489,8 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_RBT_SSS_TileMaskClear__(void)
 
 uint __cdecl
 cRBT_Resolve_CopySampleFromMSAA<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>,R_TG_Handle *<args_2>,
-          R_TG_Handle *<args_3>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1,R_TG_Handle *args_2,
+          R_TG_Handle *args_3)
 
 {
   uint uVar1;
@@ -47537,14 +47501,14 @@ cRBT_Resolve_CopySampleFromMSAA<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
   local_28 = __security_cookie ^ (ulonglong)auStackY_178;
   memset(&local_148,0,0x118);
   local_148.handleArgCount = local_148.handleArgCount + 1;
-  local_148.handleArgs[0] = &<args_0>->index;
+  local_148.handleArgs[0] = &args_0->index;
   if (0x1d < local_148.handleArgCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.h",0x7a,
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_148.handleArgs[local_148.handleArgCount] = &<args_1>->index;
+  local_148.handleArgs[local_148.handleArgCount] = &args_1->index;
   local_148.handleArgCount = local_148.handleArgCount + 1;
   if (0x1d < local_148.handleArgCount) {
                     /* WARNING: Subroutine does not return */
@@ -47552,7 +47516,7 @@ cRBT_Resolve_CopySampleFromMSAA<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_148.handleArgs[local_148.handleArgCount] = &<args_2>->index;
+  local_148.handleArgs[local_148.handleArgCount] = &args_2->index;
   uVar1 = local_148.handleArgCount + 1;
   if (0x1d < uVar1) {
     local_148.handleArgCount = uVar1;
@@ -47561,7 +47525,7 @@ cRBT_Resolve_CopySampleFromMSAA<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_148.handleArgs[uVar1] = &<args_3>->index;
+  local_148.handleArgs[uVar1] = &args_3->index;
   local_148.handleArgCount = local_148.handleArgCount + 2;
   uVar1 = R_TG_AddTask(context,g_R_TG_Def_RBT_Resolve_CopySampleFromMSAA.m_index,&local_148);
   return uVar1;
@@ -47816,8 +47780,8 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_RBT_DXR_SpotshadowsSpatialDeno
 
 uint __cdecl
 cRBT_DXR_SpotshadowsSpatialDenoiser<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>,R_TG_Handle *<args_2>,
-          R_TG_Handle *<args_3>,R_TG_Handle *<args_4>,R_TG_Handle *<args_5>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1,R_TG_Handle *args_2,
+          R_TG_Handle *args_3,R_TG_Handle *args_4,R_TG_Handle *args_5)
 
 {
   uint uVar1;
@@ -47828,14 +47792,14 @@ cRBT_DXR_SpotshadowsSpatialDenoiser<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Han
   local_38 = __security_cookie ^ (ulonglong)auStackY_188;
   memset(&local_158,0,0x118);
   local_158.handleArgCount = local_158.handleArgCount + 1;
-  local_158.handleArgs[0] = &<args_0>->index;
+  local_158.handleArgs[0] = &args_0->index;
   if (0x1d < local_158.handleArgCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.h",0x7a,
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[local_158.handleArgCount] = &<args_1>->index;
+  local_158.handleArgs[local_158.handleArgCount] = &args_1->index;
   local_158.handleArgCount = local_158.handleArgCount + 1;
   if (0x1d < local_158.handleArgCount) {
                     /* WARNING: Subroutine does not return */
@@ -47843,7 +47807,7 @@ cRBT_DXR_SpotshadowsSpatialDenoiser<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Han
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[local_158.handleArgCount] = &<args_2>->index;
+  local_158.handleArgs[local_158.handleArgCount] = &args_2->index;
   uVar1 = local_158.handleArgCount + 1;
   if (0x1d < uVar1) {
     local_158.handleArgCount = uVar1;
@@ -47852,7 +47816,7 @@ cRBT_DXR_SpotshadowsSpatialDenoiser<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Han
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[uVar1] = &<args_3>->index;
+  local_158.handleArgs[uVar1] = &args_3->index;
   uVar1 = local_158.handleArgCount + 2;
   if (0x1d < uVar1) {
     local_158.handleArgCount = uVar1;
@@ -47861,7 +47825,7 @@ cRBT_DXR_SpotshadowsSpatialDenoiser<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Han
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[uVar1] = &<args_4>->index;
+  local_158.handleArgs[uVar1] = &args_4->index;
   uVar1 = local_158.handleArgCount + 3;
   if (0x1d < uVar1) {
     local_158.handleArgCount = uVar1;
@@ -47870,7 +47834,7 @@ cRBT_DXR_SpotshadowsSpatialDenoiser<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Han
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[uVar1] = &<args_5>->index;
+  local_158.handleArgs[uVar1] = &args_5->index;
   local_158.handleArgCount = local_158.handleArgCount + 4;
   uVar1 = R_TG_AddTask(context,g_R_TG_Def_RBT_DXR_SpotshadowsSpatialDenoiser.m_index,&local_158);
   return uVar1;
@@ -47982,8 +47946,8 @@ _dynamic_initializer_for__g_R_TG_Def_RBT_LGV_SampleLightingMultiLightGrid_Combin
 
 uint __cdecl
 cRBT_LGV_SampleLightingMultiLightGrid_Combine<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>,R_TG_Handle *<args_2>,
-          R_TG_Handle *<args_3>,R_TG_Handle *<args_4>,R_TG_Handle *<args_5>,R_TG_Handle *<args_6>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1,R_TG_Handle *args_2,
+          R_TG_Handle *args_3,R_TG_Handle *args_4,R_TG_Handle *args_5,R_TG_Handle *args_6)
 
 {
   uint uVar1;
@@ -47995,7 +47959,7 @@ cRBT_LGV_SampleLightingMultiLightGrid_Combine<R_TG_Handle,R_TG_Handle,R_TG_Handl
   memset(&local_138,0,0x118);
   uVar1 = R_TG_AddTask<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
                     (context,g_R_TG_Def_RBT_LGV_SampleLightingMultiLightGrid_Combine.m_index,
-                     &local_138,<args_0>,<args_1>,<args_2>,<args_3>,<args_4>,<args_5>,<args_6>);
+                     &local_138,args_0,args_1,args_2,args_3,args_4,args_5,args_6);
   return uVar1;
 }
 
@@ -48504,7 +48468,7 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_RBT_DV_PipelineCullingPart0Ind
 
 uint __cdecl
 cRBT_DV_PipelineCullingPart0IndirectArgs<R_TG_Handle,R_TG_Handle>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1)
 
 {
   uint uVar1;
@@ -48515,14 +48479,14 @@ cRBT_DV_PipelineCullingPart0IndirectArgs<R_TG_Handle,R_TG_Handle>
   local_18 = __security_cookie ^ (ulonglong)auStackY_168;
   memset(&local_138,0,0x118);
   local_138.handleArgCount = local_138.handleArgCount + 1;
-  local_138.handleArgs[0] = &<args_0>->index;
+  local_138.handleArgs[0] = &args_0->index;
   if (0x1d < local_138.handleArgCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.h",0x7a,
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_138.handleArgs[local_138.handleArgCount] = &<args_1>->index;
+  local_138.handleArgs[local_138.handleArgCount] = &args_1->index;
   local_138.handleArgCount = local_138.handleArgCount + 1;
   uVar1 = R_TG_AddTask(context,g_R_TG_Def_RBT_DV_PipelineCullingPart0IndirectArgs.m_index,&local_138
                       );
@@ -48739,8 +48703,8 @@ RBT_Resolve_CopyFrom4xMS
   uStack_bc = *(undefined4 *)((longlong)&pRVar1[4].m_tracking.m_location + 4);
   local_38._0_4_ = local_d8._0_4_;
   local_38._4_4_ = local_d8._4_4_;
-  local_38._8_4_ = local_d8._8_4_;
   local_38._12_4_ = local_d8._12_4_;
+  local_38._8_4_ = local_d8._8_4_;
   local_38._16_4_ = uStack_c8;
   local_38._20_4_ = uStack_c4;
   local_38._24_4_ = uStack_c0;
@@ -48764,9 +48728,10 @@ RBT_Resolve_CopyFrom4xMS
     }
   }
   local_38._0_4_ = local_d8._0_4_;
+  local_38._4_4_ = local_d8._4_4_;
   local_d8._0_8_ = gfxContext->source;
-  local_38._8_4_ = local_d8._8_4_;
   local_38._12_4_ = local_d8._12_4_;
+  local_38._8_4_ = local_d8._8_4_;
   local_d8._8_8_ = gfxContext->state;
   local_38._16_4_ = uStack_c8;
   local_38._20_4_ = uStack_c4;
@@ -49000,9 +48965,9 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_RBTD_DrawEmissiveOverdraw__(vo
 
 uint __cdecl
 cRBTD_DrawEmissiveOverdraw<enum_GfxEmissivePass,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
-          (R_TG_Script *context,GfxEmissivePass *<args_0>,R_TG_Handle *<args_1>,
-          R_TG_Handle *<args_2>,R_TG_Handle *<args_3>,R_TG_Handle *<args_4>,R_TG_Handle *<args_5>,
-          R_TG_Handle *<args_6>,R_TG_Handle *<args_7>)
+          (R_TG_Script *context,GfxEmissivePass *args_0,R_TG_Handle *args_1,R_TG_Handle *args_2,
+          R_TG_Handle *args_3,R_TG_Handle *args_4,R_TG_Handle *args_5,R_TG_Handle *args_6,
+          R_TG_Handle *args_7)
 
 {
   GfxEmissivePass GVar1;
@@ -49012,7 +48977,7 @@ cRBTD_DrawEmissiveOverdraw<enum_GfxEmissivePass,R_TG_Handle,R_TG_Handle,R_TG_Han
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_198;
-  GVar1 = *<args_0>;
+  GVar1 = *args_0;
   memset(&local_148,0,0x118);
   if ((int)GVar1 < 0) {
                     /* WARNING: Subroutine does not return */
@@ -49028,8 +48993,8 @@ cRBTD_DrawEmissiveOverdraw<enum_GfxEmissivePass,R_TG_Handle,R_TG_Handle,R_TG_Han
   local_148.paramArgs[local_148.paramArgCount] = GVar1;
   local_148.paramArgCount = local_148.paramArgCount + 1;
   uVar2 = R_TG_AddTask<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
-                    (context,g_R_TG_Def_RBTD_DrawEmissiveOverdraw.m_index,&local_148,<args_1>,
-                     <args_2>,<args_3>,<args_4>,<args_5>,<args_6>,<args_7>);
+                    (context,g_R_TG_Def_RBTD_DrawEmissiveOverdraw.m_index,&local_148,args_1,args_2,
+                     args_3,args_4,args_5,args_6,args_7);
   return uVar2;
 }
 
@@ -49106,7 +49071,7 @@ _dynamic_initializer_for__g_R_TG_Def_RBT_GP_GenerateSubMeshWorkgroupGenIndirectA
 
 uint __cdecl
 cRBT_GP_GenerateSubMeshWorkgroupGenIndirectArgs<R_TG_Handle,R_TG_Handle,enum_GFX_GP_PASS>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>,GFX_GP_PASS *<args_2>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1,GFX_GP_PASS *args_2)
 
 {
   GFX_GP_PASS GVar1;
@@ -49118,15 +49083,15 @@ cRBT_GP_GenerateSubMeshWorkgroupGenIndirectArgs<R_TG_Handle,R_TG_Handle,enum_GFX
   local_38 = __security_cookie ^ (ulonglong)auStackY_188;
   memset(&local_158,0,0x118);
   local_158.handleArgCount = local_158.handleArgCount + 1;
-  local_158.handleArgs[0] = &<args_0>->index;
+  local_158.handleArgs[0] = &args_0->index;
   if (0x1d < local_158.handleArgCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.h",0x7a,
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  GVar1 = *<args_2>;
-  local_158.handleArgs[local_158.handleArgCount] = &<args_1>->index;
+  GVar1 = *args_2;
+  local_158.handleArgs[local_158.handleArgCount] = &args_1->index;
   local_158.handleArgCount = local_158.handleArgCount + 1;
   if (0x1d < local_158.handleArgCount) {
                     /* WARNING: Subroutine does not return */
@@ -49648,8 +49613,8 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_RBT_Tonemap_Filter_SMAA__(void
 
 uint __cdecl
 cRBT_Resolve_CopyFrom4xMS<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>,R_TG_Handle *<args_2>,
-          R_TG_Handle *<args_3>,R_TG_Handle *<args_4>,R_TG_Handle *<args_5>,R_TG_Handle *<args_6>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1,R_TG_Handle *args_2,
+          R_TG_Handle *args_3,R_TG_Handle *args_4,R_TG_Handle *args_5,R_TG_Handle *args_6)
 
 {
   uint uVar1;
@@ -49660,8 +49625,8 @@ cRBT_Resolve_CopyFrom4xMS<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_H
   local_18 = __security_cookie ^ (ulonglong)auStackY_188;
   memset(&local_138,0,0x118);
   uVar1 = R_TG_AddTask<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
-                    (context,g_R_TG_Def_RBT_Resolve_CopyFrom4xMS.m_index,&local_138,<args_0>,
-                     <args_1>,<args_2>,<args_3>,<args_4>,<args_5>,<args_6>);
+                    (context,g_R_TG_Def_RBT_Resolve_CopyFrom4xMS.m_index,&local_138,args_0,args_1,
+                     args_2,args_3,args_4,args_5,args_6);
   return uVar1;
 }
 
@@ -49687,10 +49652,10 @@ cRBT_Resolve_CopyFrom4xMS<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_H
 
 uint __cdecl
 cRBT_Tonemap_Filter_SMAA<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>,R_TG_Handle *<args_2>,
-          R_TG_Handle *<args_3>,R_TG_Handle *<args_4>,R_TG_Handle *<args_5>,R_TG_Handle *<args_6>,
-          R_TG_Handle *<args_7>,R_TG_Handle *<args_8>,R_TG_Handle *<args_9>,R_TG_Handle *<args_10>,
-          R_TG_Handle *<args_11>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1,R_TG_Handle *args_2,
+          R_TG_Handle *args_3,R_TG_Handle *args_4,R_TG_Handle *args_5,R_TG_Handle *args_6,
+          R_TG_Handle *args_7,R_TG_Handle *args_8,R_TG_Handle *args_9,R_TG_Handle *args_10,
+          R_TG_Handle *args_11)
 
 {
   uint uVar1;
@@ -49701,9 +49666,8 @@ cRBT_Tonemap_Filter_SMAA<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Ha
   local_18 = __security_cookie ^ (ulonglong)auStackY_1b8;
   memset(&local_138,0,0x118);
   uVar1 = R_TG_AddTask<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
-                    (context,g_R_TG_Def_RBT_Tonemap_Filter_SMAA.m_index,&local_138,<args_0>,<args_1>
-                     ,<args_2>,<args_3>,<args_4>,<args_5>,<args_6>,<args_7>,<args_8>,<args_9>,
-                     <args_10>,<args_11>);
+                    (context,g_R_TG_Def_RBT_Tonemap_Filter_SMAA.m_index,&local_138,args_0,args_1,
+                     args_2,args_3,args_4,args_5,args_6,args_7,args_8,args_9,args_10,args_11);
   return uVar1;
 }
 
@@ -50262,7 +50226,7 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_RBT_Flare_Draw_VRS__(void)
 
 uint __cdecl
 cRBT_Flare_Draw_VRS<R_TG_Handle,R_TG_Handle,R_TG_Handle>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>,R_TG_Handle *<args_2>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1,R_TG_Handle *args_2)
 
 {
   uint uVar1;
@@ -50273,14 +50237,14 @@ cRBT_Flare_Draw_VRS<R_TG_Handle,R_TG_Handle,R_TG_Handle>
   local_28 = __security_cookie ^ (ulonglong)auStackY_178;
   memset(&local_148,0,0x118);
   local_148.handleArgCount = local_148.handleArgCount + 1;
-  local_148.handleArgs[0] = &<args_0>->index;
+  local_148.handleArgs[0] = &args_0->index;
   if (0x1d < local_148.handleArgCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.h",0x7a,
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_148.handleArgs[local_148.handleArgCount] = &<args_1>->index;
+  local_148.handleArgs[local_148.handleArgCount] = &args_1->index;
   local_148.handleArgCount = local_148.handleArgCount + 1;
   if (0x1d < local_148.handleArgCount) {
                     /* WARNING: Subroutine does not return */
@@ -50288,7 +50252,7 @@ cRBT_Flare_Draw_VRS<R_TG_Handle,R_TG_Handle,R_TG_Handle>
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_148.handleArgs[local_148.handleArgCount] = &<args_2>->index;
+  local_148.handleArgs[local_148.handleArgCount] = &args_2->index;
   local_148.handleArgCount = local_148.handleArgCount + 1;
   uVar1 = R_TG_AddTask(context,g_R_TG_Def_RBT_Flare_Draw_VRS.m_index,&local_148);
   return uVar1;
@@ -50558,9 +50522,9 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_RBT_VOL_Accumulate__(void)
 
 uint __cdecl
 cRBT_VOL_Accumulate<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,unsigned_int,unsigned_int>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>,R_TG_Handle *<args_2>,
-          R_TG_Handle *<args_3>,R_TG_Handle *<args_4>,R_TG_Handle *<args_5>,R_TG_Handle *<args_6>,
-          R_TG_Handle *<args_7>,uint *<args_8>,uint *<args_9>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1,R_TG_Handle *args_2,
+          R_TG_Handle *args_3,R_TG_Handle *args_4,R_TG_Handle *args_5,R_TG_Handle *args_6,
+          R_TG_Handle *args_7,uint *args_8,uint *args_9)
 
 {
   uint uVar1;
@@ -50571,10 +50535,10 @@ cRBT_VOL_Accumulate<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,
   local_18 = __security_cookie ^ (ulonglong)auStackY_198;
   memset(&local_138,0,0x118);
   local_138.handleArgCount = local_138.handleArgCount + 1;
-  local_138.handleArgs[0] = &<args_0>->index;
+  local_138.handleArgs[0] = &args_0->index;
   uVar1 = R_TG_AddTask<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,unsigned_int,unsigned_int>
-                    (context,g_R_TG_Def_RBT_VOL_Accumulate.m_index,&local_138,<args_1>,<args_2>,
-                     <args_3>,<args_4>,<args_5>,<args_6>,<args_7>,<args_8>,<args_9>);
+                    (context,g_R_TG_Def_RBT_VOL_Accumulate.m_index,&local_138,args_1,args_2,args_3,
+                     args_4,args_5,args_6,args_7,args_8,args_9);
   return uVar1;
 }
 
@@ -50922,7 +50886,7 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_RBTD_ShowEmissiveOverdraw__(vo
 
 uint __cdecl
 cRBTD_ShowEmissiveOverdraw<R_TG_Handle,R_TG_Handle>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1)
 
 {
   uint uVar1;
@@ -50933,14 +50897,14 @@ cRBTD_ShowEmissiveOverdraw<R_TG_Handle,R_TG_Handle>
   local_18 = __security_cookie ^ (ulonglong)auStackY_168;
   memset(&local_138,0,0x118);
   local_138.handleArgCount = local_138.handleArgCount + 1;
-  local_138.handleArgs[0] = &<args_0>->index;
+  local_138.handleArgs[0] = &args_0->index;
   if (0x1d < local_138.handleArgCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.h",0x7a,
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_138.handleArgs[local_138.handleArgCount] = &<args_1>->index;
+  local_138.handleArgs[local_138.handleArgCount] = &args_1->index;
   local_138.handleArgCount = local_138.handleArgCount + 1;
   uVar1 = R_TG_AddTask(context,g_R_TG_Def_RBTD_ShowEmissiveOverdraw.m_index,&local_138);
   return uVar1;
@@ -51016,9 +50980,9 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_RBT_DV_PipelineCullingPart1__(
 
 uint __cdecl
 cRBT_DV_PipelineCullingPart1<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>,R_TG_Handle *<args_2>,
-          R_TG_Handle *<args_3>,R_TG_Handle *<args_4>,R_TG_Handle *<args_5>,R_TG_Handle *<args_6>,
-          R_TG_Handle *<args_7>,R_TG_Handle *<args_8>,R_TG_Handle *<args_9>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1,R_TG_Handle *args_2,
+          R_TG_Handle *args_3,R_TG_Handle *args_4,R_TG_Handle *args_5,R_TG_Handle *args_6,
+          R_TG_Handle *args_7,R_TG_Handle *args_8,R_TG_Handle *args_9)
 
 {
   uint uVar1;
@@ -51029,9 +50993,8 @@ cRBT_DV_PipelineCullingPart1<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_T
   local_18 = __security_cookie ^ (ulonglong)auStackY_1a8;
   memset(&local_138,0,0x118);
   uVar1 = R_TG_AddTask<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
-                    (context,g_R_TG_Def_RBT_DV_PipelineCullingPart1.m_index,&local_138,<args_0>,
-                     <args_1>,<args_2>,<args_3>,<args_4>,<args_5>,<args_6>,<args_7>,<args_8>,
-                     <args_9>);
+                    (context,g_R_TG_Def_RBT_DV_PipelineCullingPart1.m_index,&local_138,args_0,args_1
+                     ,args_2,args_3,args_4,args_5,args_6,args_7,args_8,args_9);
   return uVar1;
 }
 
@@ -51107,8 +51070,8 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_RBT_GP_GenerateBatchSubMeshOff
 
 uint __cdecl
 cRBT_GP_GenerateBatchSubMeshOffsets<R_TG_Handle,R_TG_Handle,R_TG_Handle,enum_GFX_GP_PASS>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>,R_TG_Handle *<args_2>,
-          GFX_GP_PASS *<args_3>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1,R_TG_Handle *args_2,
+          GFX_GP_PASS *args_3)
 
 {
   uint uVar1;
@@ -51119,14 +51082,14 @@ cRBT_GP_GenerateBatchSubMeshOffsets<R_TG_Handle,R_TG_Handle,R_TG_Handle,enum_GFX
   local_38 = __security_cookie ^ (ulonglong)auStackY_188;
   memset(&local_158,0,0x118);
   local_158.handleArgCount = local_158.handleArgCount + 1;
-  local_158.handleArgs[0] = &<args_0>->index;
+  local_158.handleArgs[0] = &args_0->index;
   if (0x1d < local_158.handleArgCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.h",0x7a,
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[local_158.handleArgCount] = &<args_1>->index;
+  local_158.handleArgs[local_158.handleArgCount] = &args_1->index;
   local_158.handleArgCount = local_158.handleArgCount + 1;
   if (0x1d < local_158.handleArgCount) {
                     /* WARNING: Subroutine does not return */
@@ -51134,7 +51097,7 @@ cRBT_GP_GenerateBatchSubMeshOffsets<R_TG_Handle,R_TG_Handle,R_TG_Handle,enum_GFX
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[local_158.handleArgCount] = &<args_2>->index;
+  local_158.handleArgs[local_158.handleArgCount] = &args_2->index;
   local_158.handleArgCount = local_158.handleArgCount + 1;
   if (0x1d < local_158.handleArgCount) {
                     /* WARNING: Subroutine does not return */
@@ -51142,7 +51105,7 @@ cRBT_GP_GenerateBatchSubMeshOffsets<R_TG_Handle,R_TG_Handle,R_TG_Handle,enum_GFX
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.paramArgs[local_158.paramArgCount] = *<args_3>;
+  local_158.paramArgs[local_158.paramArgCount] = *args_3;
   local_158.paramArgCount = local_158.paramArgCount + 1;
   uVar1 = R_TG_AddTask(context,g_R_TG_Def_RBT_GP_GenerateBatchSubMeshOffsets.m_index,&local_158);
   return uVar1;
@@ -51326,7 +51289,7 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_RBT_Flare_Draw__(void)
 
 uint __cdecl
 cRBT_Flare_Draw<R_TG_Handle,R_TG_Handle,R_TG_Handle>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>,R_TG_Handle *<args_2>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1,R_TG_Handle *args_2)
 
 {
   uint uVar1;
@@ -51337,14 +51300,14 @@ cRBT_Flare_Draw<R_TG_Handle,R_TG_Handle,R_TG_Handle>
   local_28 = __security_cookie ^ (ulonglong)auStackY_178;
   memset(&local_148,0,0x118);
   local_148.handleArgCount = local_148.handleArgCount + 1;
-  local_148.handleArgs[0] = &<args_0>->index;
+  local_148.handleArgs[0] = &args_0->index;
   if (0x1d < local_148.handleArgCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.h",0x7a,
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_148.handleArgs[local_148.handleArgCount] = &<args_1>->index;
+  local_148.handleArgs[local_148.handleArgCount] = &args_1->index;
   local_148.handleArgCount = local_148.handleArgCount + 1;
   if (0x1d < local_148.handleArgCount) {
                     /* WARNING: Subroutine does not return */
@@ -51352,7 +51315,7 @@ cRBT_Flare_Draw<R_TG_Handle,R_TG_Handle,R_TG_Handle>
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_148.handleArgs[local_148.handleArgCount] = &<args_2>->index;
+  local_148.handleArgs[local_148.handleArgCount] = &args_2->index;
   local_148.handleArgCount = local_148.handleArgCount + 1;
   uVar1 = R_TG_AddTask(context,g_R_TG_Def_RBT_Flare_Draw.m_index,&local_148);
   return uVar1;
@@ -51731,8 +51694,7 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_RBT_VOL_ClearIndirectScatterin
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "D3D12_RESOURCE_STATES": Some values do not have unique names */
 
-uint __cdecl
-cRBT_VOL_ClearIndirectScattering<R_TG_Handle>(R_TG_Script *context,R_TG_Handle *<args_0>)
+uint __cdecl cRBT_VOL_ClearIndirectScattering<R_TG_Handle>(R_TG_Script *context,R_TG_Handle *args_0)
 
 {
   uint uVar1;
@@ -51743,7 +51705,7 @@ cRBT_VOL_ClearIndirectScattering<R_TG_Handle>(R_TG_Script *context,R_TG_Handle *
   local_18 = __security_cookie ^ (ulonglong)auStack_158;
   memset(&local_138,0,0x118);
   local_138.handleArgCount = local_138.handleArgCount + 1;
-  local_138.handleArgs[0] = &<args_0>->index;
+  local_138.handleArgs[0] = &args_0->index;
   uVar1 = R_TG_AddTask(context,g_R_TG_Def_RBT_VOL_ClearIndirectScattering.m_index,&local_138);
   return uVar1;
 }
@@ -51819,10 +51781,10 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_RBT_Tonemap_Filter_TemporalSMA
 
 uint __cdecl
 cRBT_Tonemap_Filter_TemporalSMAA<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>,R_TG_Handle *<args_2>,
-          R_TG_Handle *<args_3>,R_TG_Handle *<args_4>,R_TG_Handle *<args_5>,R_TG_Handle *<args_6>,
-          R_TG_Handle *<args_7>,R_TG_Handle *<args_8>,R_TG_Handle *<args_9>,R_TG_Handle *<args_10>,
-          R_TG_Handle *<args_11>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1,R_TG_Handle *args_2,
+          R_TG_Handle *args_3,R_TG_Handle *args_4,R_TG_Handle *args_5,R_TG_Handle *args_6,
+          R_TG_Handle *args_7,R_TG_Handle *args_8,R_TG_Handle *args_9,R_TG_Handle *args_10,
+          R_TG_Handle *args_11)
 
 {
   uint uVar1;
@@ -51833,9 +51795,9 @@ cRBT_Tonemap_Filter_TemporalSMAA<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle
   local_18 = __security_cookie ^ (ulonglong)auStackY_1b8;
   memset(&local_138,0,0x118);
   uVar1 = R_TG_AddTask<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
-                    (context,g_R_TG_Def_RBT_Tonemap_Filter_TemporalSMAA.m_index,&local_138,<args_0>,
-                     <args_1>,<args_2>,<args_3>,<args_4>,<args_5>,<args_6>,<args_7>,<args_8>,
-                     <args_9>,<args_10>,<args_11>);
+                    (context,g_R_TG_Def_RBT_Tonemap_Filter_TemporalSMAA.m_index,&local_138,args_0,
+                     args_1,args_2,args_3,args_4,args_5,args_6,args_7,args_8,args_9,args_10,args_11)
+  ;
   return uVar1;
 }
 
@@ -52422,12 +52384,10 @@ RBT_PostTransResolve_Mask
   local_68._12_4_ = local_108._12_4_;
   local_108._12_4_ = local_e8._12_4_;
   auStack_f8 = auVar3;
-  local_68._20_4_ = auStack_f8._4_4_;
-  local_68._16_4_ = auStack_f8._0_4_;
   local_68._24_4_ = auStack_f8._8_4_;
   local_68._28_4_ = auStack_f8._12_4_;
   local_68._16_4_ = auStack_f8._0_4_;
-  local_68._24_4_ = auStack_f8._8_4_;
+  local_68._20_4_ = auStack_f8._4_4_;
   if ((local_e8._0_4_ & 0xffff) == 0) {
     local_88._16_4_ = *(undefined4 *)&pRVar1[2].m_tracking.m_name;
     local_88._20_4_ = *(undefined4 *)((longlong)&pRVar1[2].m_tracking.m_name + 4);
@@ -52593,7 +52553,7 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_RBT_DV_PipelineCullingPart2__(
 
 uint __cdecl
 cRBT_DV_PipelineCullingPart2<R_TG_Handle,R_TG_Handle,R_TG_Handle>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>,R_TG_Handle *<args_2>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1,R_TG_Handle *args_2)
 
 {
   uint uVar1;
@@ -52604,14 +52564,14 @@ cRBT_DV_PipelineCullingPart2<R_TG_Handle,R_TG_Handle,R_TG_Handle>
   local_28 = __security_cookie ^ (ulonglong)auStackY_178;
   memset(&local_148,0,0x118);
   local_148.handleArgCount = local_148.handleArgCount + 1;
-  local_148.handleArgs[0] = &<args_0>->index;
+  local_148.handleArgs[0] = &args_0->index;
   if (0x1d < local_148.handleArgCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.h",0x7a,
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_148.handleArgs[local_148.handleArgCount] = &<args_1>->index;
+  local_148.handleArgs[local_148.handleArgCount] = &args_1->index;
   local_148.handleArgCount = local_148.handleArgCount + 1;
   if (0x1d < local_148.handleArgCount) {
                     /* WARNING: Subroutine does not return */
@@ -52619,7 +52579,7 @@ cRBT_DV_PipelineCullingPart2<R_TG_Handle,R_TG_Handle,R_TG_Handle>
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_148.handleArgs[local_148.handleArgCount] = &<args_2>->index;
+  local_148.handleArgs[local_148.handleArgCount] = &args_2->index;
   local_148.handleArgCount = local_148.handleArgCount + 1;
   uVar1 = R_TG_AddTask(context,g_R_TG_Def_RBT_DV_PipelineCullingPart2.m_index,&local_148);
   return uVar1;
@@ -53007,8 +52967,8 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_RBT_GP_GenerateBatchSubMeshInd
 
 uint __cdecl
 cRBT_GP_GenerateBatchSubMeshIndirectArgs<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,enum_GFX_GP_PASS>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>,R_TG_Handle *<args_2>,
-          R_TG_Handle *<args_3>,GFX_GP_PASS *<args_4>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1,R_TG_Handle *args_2,
+          R_TG_Handle *args_3,GFX_GP_PASS *args_4)
 
 {
   uint uVar1;
@@ -53019,14 +52979,14 @@ cRBT_GP_GenerateBatchSubMeshIndirectArgs<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_T
   local_38 = __security_cookie ^ (ulonglong)auStackY_188;
   memset(&local_158,0,0x118);
   local_158.handleArgCount = local_158.handleArgCount + 1;
-  local_158.handleArgs[0] = &<args_0>->index;
+  local_158.handleArgs[0] = &args_0->index;
   if (0x1d < local_158.handleArgCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.h",0x7a,
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[local_158.handleArgCount] = &<args_1>->index;
+  local_158.handleArgs[local_158.handleArgCount] = &args_1->index;
   local_158.handleArgCount = local_158.handleArgCount + 1;
   if (0x1d < local_158.handleArgCount) {
                     /* WARNING: Subroutine does not return */
@@ -53034,7 +52994,7 @@ cRBT_GP_GenerateBatchSubMeshIndirectArgs<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_T
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[local_158.handleArgCount] = &<args_2>->index;
+  local_158.handleArgs[local_158.handleArgCount] = &args_2->index;
   uVar1 = local_158.handleArgCount + 1;
   if (0x1d < uVar1) {
     local_158.handleArgCount = uVar1;
@@ -53043,7 +53003,7 @@ cRBT_GP_GenerateBatchSubMeshIndirectArgs<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_T
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[uVar1] = &<args_3>->index;
+  local_158.handleArgs[uVar1] = &args_3->index;
   local_158.handleArgCount = local_158.handleArgCount + 2;
   if (0x1d < local_158.handleArgCount) {
                     /* WARNING: Subroutine does not return */
@@ -53051,7 +53011,7 @@ cRBT_GP_GenerateBatchSubMeshIndirectArgs<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_T
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.paramArgs[local_158.paramArgCount] = *<args_4>;
+  local_158.paramArgs[local_158.paramArgCount] = *args_4;
   local_158.paramArgCount = local_158.paramArgCount + 1;
   uVar1 = R_TG_AddTask(context,g_R_TG_Def_RBT_GP_GenerateBatchSubMeshIndirectArgs.m_index,&local_158
                       );
@@ -53129,8 +53089,8 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_RBT_VOL_FillIndirectScattering
 
 uint __cdecl
 cRBT_VOL_FillIndirectScattering<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,unsigned_int>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>,R_TG_Handle *<args_2>,
-          R_TG_Handle *<args_3>,R_TG_Handle *<args_4>,R_TG_Handle *<args_5>,uint *<args_6>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1,R_TG_Handle *args_2,
+          R_TG_Handle *args_3,R_TG_Handle *args_4,R_TG_Handle *args_5,uint *args_6)
 
 {
   uint uVar1;
@@ -53141,18 +53101,18 @@ cRBT_VOL_FillIndirectScattering<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,
   local_28 = __security_cookie ^ (ulonglong)auStackY_188;
   memset(&local_148,0,0x118);
   local_148.handleArgCount = local_148.handleArgCount + 1;
-  local_148.handleArgs[0] = &<args_0>->index;
+  local_148.handleArgs[0] = &args_0->index;
   if (0x1d < local_148.handleArgCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.h",0x7a,
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_148.handleArgs[local_148.handleArgCount] = &<args_1>->index;
+  local_148.handleArgs[local_148.handleArgCount] = &args_1->index;
   local_148.handleArgCount = local_148.handleArgCount + 1;
   uVar1 = R_TG_AddTask<R_TG_Handle,R_TG_Handle,R_TG_Handle,unsigned_int>
-                    (context,g_R_TG_Def_RBT_VOL_FillIndirectScattering.m_index,&local_148,<args_2>,
-                     <args_3>,<args_4>,<args_5>,<args_6>);
+                    (context,g_R_TG_Def_RBT_VOL_FillIndirectScattering.m_index,&local_148,args_2,
+                     args_3,args_4,args_5,args_6);
   return uVar1;
 }
 
@@ -53392,8 +53352,8 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_RBT_PostTransResolve_Mask__(vo
 
 uint __cdecl
 cRBT_PostTransResolve_Mask<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>,R_TG_Handle *<args_2>,
-          R_TG_Handle *<args_3>,R_TG_Handle *<args_4>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1,R_TG_Handle *args_2,
+          R_TG_Handle *args_3,R_TG_Handle *args_4)
 
 {
   uint uVar1;
@@ -53404,14 +53364,14 @@ cRBT_PostTransResolve_Mask<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_
   local_38 = __security_cookie ^ (ulonglong)auStackY_188;
   memset(&local_158,0,0x118);
   local_158.handleArgCount = local_158.handleArgCount + 1;
-  local_158.handleArgs[0] = &<args_0>->index;
+  local_158.handleArgs[0] = &args_0->index;
   if (0x1d < local_158.handleArgCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.h",0x7a,
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[local_158.handleArgCount] = &<args_1>->index;
+  local_158.handleArgs[local_158.handleArgCount] = &args_1->index;
   local_158.handleArgCount = local_158.handleArgCount + 1;
   if (0x1d < local_158.handleArgCount) {
                     /* WARNING: Subroutine does not return */
@@ -53419,7 +53379,7 @@ cRBT_PostTransResolve_Mask<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[local_158.handleArgCount] = &<args_2>->index;
+  local_158.handleArgs[local_158.handleArgCount] = &args_2->index;
   uVar1 = local_158.handleArgCount + 1;
   if (0x1d < uVar1) {
     local_158.handleArgCount = uVar1;
@@ -53428,7 +53388,7 @@ cRBT_PostTransResolve_Mask<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[uVar1] = &<args_3>->index;
+  local_158.handleArgs[uVar1] = &args_3->index;
   uVar1 = local_158.handleArgCount + 2;
   if (0x1d < uVar1) {
     local_158.handleArgCount = uVar1;
@@ -53437,7 +53397,7 @@ cRBT_PostTransResolve_Mask<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[uVar1] = &<args_4>->index;
+  local_158.handleArgs[uVar1] = &args_4->index;
   local_158.handleArgCount = local_158.handleArgCount + 3;
   uVar1 = R_TG_AddTask(context,g_R_TG_Def_RBT_PostTransResolve_Mask.m_index,&local_158);
   return uVar1;
@@ -53866,8 +53826,8 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_RBT_DV_PipelineIndirectArgs__(
 
 uint __cdecl
 cRBT_DV_PipelineIndirectArgs<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>,R_TG_Handle *<args_2>,
-          R_TG_Handle *<args_3>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1,R_TG_Handle *args_2,
+          R_TG_Handle *args_3)
 
 {
   uint uVar1;
@@ -53878,14 +53838,14 @@ cRBT_DV_PipelineIndirectArgs<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
   local_28 = __security_cookie ^ (ulonglong)auStackY_178;
   memset(&local_148,0,0x118);
   local_148.handleArgCount = local_148.handleArgCount + 1;
-  local_148.handleArgs[0] = &<args_0>->index;
+  local_148.handleArgs[0] = &args_0->index;
   if (0x1d < local_148.handleArgCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.h",0x7a,
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_148.handleArgs[local_148.handleArgCount] = &<args_1>->index;
+  local_148.handleArgs[local_148.handleArgCount] = &args_1->index;
   local_148.handleArgCount = local_148.handleArgCount + 1;
   if (0x1d < local_148.handleArgCount) {
                     /* WARNING: Subroutine does not return */
@@ -53893,7 +53853,7 @@ cRBT_DV_PipelineIndirectArgs<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_148.handleArgs[local_148.handleArgCount] = &<args_2>->index;
+  local_148.handleArgs[local_148.handleArgCount] = &args_2->index;
   uVar1 = local_148.handleArgCount + 1;
   if (0x1d < uVar1) {
     local_148.handleArgCount = uVar1;
@@ -53902,7 +53862,7 @@ cRBT_DV_PipelineIndirectArgs<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_148.handleArgs[uVar1] = &<args_3>->index;
+  local_148.handleArgs[uVar1] = &args_3->index;
   local_148.handleArgCount = local_148.handleArgCount + 2;
   uVar1 = R_TG_AddTask(context,g_R_TG_Def_RBT_DV_PipelineIndirectArgs.m_index,&local_148);
   return uVar1;
@@ -53979,7 +53939,7 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_RBTD_VOL_ShowVolumetricDebug__
 
 uint __cdecl
 cRBTD_VOL_ShowVolumetricDebug<R_TG_Handle,R_TG_Handle>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1)
 
 {
   uint uVar1;
@@ -53990,14 +53950,14 @@ cRBTD_VOL_ShowVolumetricDebug<R_TG_Handle,R_TG_Handle>
   local_18 = __security_cookie ^ (ulonglong)auStackY_168;
   memset(&local_138,0,0x118);
   local_138.handleArgCount = local_138.handleArgCount + 1;
-  local_138.handleArgs[0] = &<args_0>->index;
+  local_138.handleArgs[0] = &args_0->index;
   if (0x1d < local_138.handleArgCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.h",0x7a,
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_138.handleArgs[local_138.handleArgCount] = &<args_1>->index;
+  local_138.handleArgs[local_138.handleArgCount] = &args_1->index;
   local_138.handleArgCount = local_138.handleArgCount + 1;
   uVar1 = R_TG_AddTask(context,g_R_TG_Def_RBTD_VOL_ShowVolumetricDebug.m_index,&local_138);
   return uVar1;
@@ -54353,8 +54313,8 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_RBT_SSR_DeferredTraceLQ__(void
 
 uint __cdecl
 cRBT_SSR_DeferredTraceLQ<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>,R_TG_Handle *<args_2>,
-          R_TG_Handle *<args_3>,R_TG_Handle *<args_4>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1,R_TG_Handle *args_2,
+          R_TG_Handle *args_3,R_TG_Handle *args_4)
 
 {
   uint uVar1;
@@ -54365,14 +54325,14 @@ cRBT_SSR_DeferredTraceLQ<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Ha
   local_38 = __security_cookie ^ (ulonglong)auStackY_188;
   memset(&local_158,0,0x118);
   local_158.handleArgCount = local_158.handleArgCount + 1;
-  local_158.handleArgs[0] = &<args_0>->index;
+  local_158.handleArgs[0] = &args_0->index;
   if (0x1d < local_158.handleArgCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.h",0x7a,
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[local_158.handleArgCount] = &<args_1>->index;
+  local_158.handleArgs[local_158.handleArgCount] = &args_1->index;
   local_158.handleArgCount = local_158.handleArgCount + 1;
   if (0x1d < local_158.handleArgCount) {
                     /* WARNING: Subroutine does not return */
@@ -54380,7 +54340,7 @@ cRBT_SSR_DeferredTraceLQ<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Ha
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[local_158.handleArgCount] = &<args_2>->index;
+  local_158.handleArgs[local_158.handleArgCount] = &args_2->index;
   uVar1 = local_158.handleArgCount + 1;
   if (0x1d < uVar1) {
     local_158.handleArgCount = uVar1;
@@ -54389,7 +54349,7 @@ cRBT_SSR_DeferredTraceLQ<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Ha
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[uVar1] = &<args_3>->index;
+  local_158.handleArgs[uVar1] = &args_3->index;
   uVar1 = local_158.handleArgCount + 2;
   if (0x1d < uVar1) {
     local_158.handleArgCount = uVar1;
@@ -54398,7 +54358,7 @@ cRBT_SSR_DeferredTraceLQ<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Ha
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[uVar1] = &<args_4>->index;
+  local_158.handleArgs[uVar1] = &args_4->index;
   local_158.handleArgCount = local_158.handleArgCount + 3;
   uVar1 = R_TG_AddTask(context,g_R_TG_Def_RBT_SSR_DeferredTraceLQ.m_index,&local_158);
   return uVar1;
@@ -54594,8 +54554,9 @@ RBT_PostTransResolve_Vrs
   local_68._12_4_ = local_108._12_4_;
   local_108._12_4_ = local_e8._12_4_;
   auStack_f8 = auVar3;
-  local_68._28_4_ = auStack_f8._12_4_;
   local_68._16_4_ = auStack_f8._0_4_;
+  local_68._24_4_ = auStack_f8._8_4_;
+  local_68._28_4_ = auStack_f8._12_4_;
   local_68._20_4_ = auStack_f8._4_4_;
   if ((local_e8._0_4_ & 0xffff) == 0) {
     local_a8._8_4_ = local_e8._8_4_;
@@ -54716,9 +54677,9 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_RBT_GP_GenerateSubMeshWorkgrou
 
 uint __cdecl
 cRBT_GP_GenerateSubMeshWorkgroups<R_TG_Handle,R_TG_Handle,R_TG_Handle,enum_GFX_GP_PASS,R_TG_Handle,R_TG_Handle,R_TG_Handle,enum_GFX_GP_PASS>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>,R_TG_Handle *<args_2>,
-          GFX_GP_PASS *<args_3>,R_TG_Handle *<args_4>,R_TG_Handle *<args_5>,R_TG_Handle *<args_6>,
-          GFX_GP_PASS *<args_7>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1,R_TG_Handle *args_2,
+          GFX_GP_PASS *args_3,R_TG_Handle *args_4,R_TG_Handle *args_5,R_TG_Handle *args_6,
+          GFX_GP_PASS *args_7)
 
 {
   uint uVar1;
@@ -54729,8 +54690,8 @@ cRBT_GP_GenerateSubMeshWorkgroups<R_TG_Handle,R_TG_Handle,R_TG_Handle,enum_GFX_G
   local_18 = __security_cookie ^ (ulonglong)auStackY_198;
   memset(&local_138,0,0x118);
   uVar1 = R_TG_AddTask<R_TG_Handle,R_TG_Handle,enum_GFX_GP_PASS,R_TG_Handle,R_TG_Handle,R_TG_Handle,enum_GFX_GP_PASS>
-                    (context,g_R_TG_Def_RBT_GP_GenerateSubMeshWorkgroups.m_index,&local_138,<args_0>
-                     ,<args_1>,<args_2>,<args_3>,<args_4>,<args_5>,<args_6>,<args_7>);
+                    (context,g_R_TG_Def_RBT_GP_GenerateSubMeshWorkgroups.m_index,&local_138,args_0,
+                     args_1,args_2,args_3,args_4,args_5,args_6,args_7);
   return uVar1;
 }
 
@@ -54804,7 +54765,7 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_RBTD_RefShaderOverlay__(void)
 
 uint __cdecl
 cRBTD_RefShaderOverlay<R_TG_Handle,R_TG_Handle>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1)
 
 {
   uint uVar1;
@@ -54815,14 +54776,14 @@ cRBTD_RefShaderOverlay<R_TG_Handle,R_TG_Handle>
   local_18 = __security_cookie ^ (ulonglong)auStackY_168;
   memset(&local_138,0,0x118);
   local_138.handleArgCount = local_138.handleArgCount + 1;
-  local_138.handleArgs[0] = &<args_0>->index;
+  local_138.handleArgs[0] = &args_0->index;
   if (0x1d < local_138.handleArgCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.h",0x7a,
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_138.handleArgs[local_138.handleArgCount] = &<args_1>->index;
+  local_138.handleArgs[local_138.handleArgCount] = &args_1->index;
   local_138.handleArgCount = local_138.handleArgCount + 1;
   uVar1 = R_TG_AddTask(context,g_R_TG_Def_RBTD_RefShaderOverlay.m_index,&local_138);
   return uVar1;
@@ -54898,7 +54859,7 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_RBT_PostTransResolve_Vrs__(voi
 
 uint __cdecl
 cRBT_PostTransResolve_Vrs<R_TG_Handle,R_TG_Handle,R_TG_Handle>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>,R_TG_Handle *<args_2>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1,R_TG_Handle *args_2)
 
 {
   uint uVar1;
@@ -54909,14 +54870,14 @@ cRBT_PostTransResolve_Vrs<R_TG_Handle,R_TG_Handle,R_TG_Handle>
   local_28 = __security_cookie ^ (ulonglong)auStackY_178;
   memset(&local_148,0,0x118);
   local_148.handleArgCount = local_148.handleArgCount + 1;
-  local_148.handleArgs[0] = &<args_0>->index;
+  local_148.handleArgs[0] = &args_0->index;
   if (0x1d < local_148.handleArgCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.h",0x7a,
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_148.handleArgs[local_148.handleArgCount] = &<args_1>->index;
+  local_148.handleArgs[local_148.handleArgCount] = &args_1->index;
   local_148.handleArgCount = local_148.handleArgCount + 1;
   if (0x1d < local_148.handleArgCount) {
                     /* WARNING: Subroutine does not return */
@@ -54924,7 +54885,7 @@ cRBT_PostTransResolve_Vrs<R_TG_Handle,R_TG_Handle,R_TG_Handle>
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_148.handleArgs[local_148.handleArgCount] = &<args_2>->index;
+  local_148.handleArgs[local_148.handleArgCount] = &args_2->index;
   local_148.handleArgCount = local_148.handleArgCount + 1;
   uVar1 = R_TG_AddTask(context,g_R_TG_Def_RBT_PostTransResolve_Vrs.m_index,&local_148);
   return uVar1;
@@ -55234,8 +55195,8 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_RBT_SSR_DeferredTraceLQInlineR
 
 uint __cdecl
 cRBT_SSR_DeferredTraceLQInlineResolve<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>,R_TG_Handle *<args_2>,
-          R_TG_Handle *<args_3>,R_TG_Handle *<args_4>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1,R_TG_Handle *args_2,
+          R_TG_Handle *args_3,R_TG_Handle *args_4)
 
 {
   uint uVar1;
@@ -55246,14 +55207,14 @@ cRBT_SSR_DeferredTraceLQInlineResolve<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_H
   local_38 = __security_cookie ^ (ulonglong)auStackY_188;
   memset(&local_158,0,0x118);
   local_158.handleArgCount = local_158.handleArgCount + 1;
-  local_158.handleArgs[0] = &<args_0>->index;
+  local_158.handleArgs[0] = &args_0->index;
   if (0x1d < local_158.handleArgCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.h",0x7a,
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[local_158.handleArgCount] = &<args_1>->index;
+  local_158.handleArgs[local_158.handleArgCount] = &args_1->index;
   local_158.handleArgCount = local_158.handleArgCount + 1;
   if (0x1d < local_158.handleArgCount) {
                     /* WARNING: Subroutine does not return */
@@ -55261,7 +55222,7 @@ cRBT_SSR_DeferredTraceLQInlineResolve<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_H
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[local_158.handleArgCount] = &<args_2>->index;
+  local_158.handleArgs[local_158.handleArgCount] = &args_2->index;
   uVar1 = local_158.handleArgCount + 1;
   if (0x1d < uVar1) {
     local_158.handleArgCount = uVar1;
@@ -55270,7 +55231,7 @@ cRBT_SSR_DeferredTraceLQInlineResolve<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_H
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[uVar1] = &<args_3>->index;
+  local_158.handleArgs[uVar1] = &args_3->index;
   uVar1 = local_158.handleArgCount + 2;
   if (0x1d < uVar1) {
     local_158.handleArgCount = uVar1;
@@ -55279,7 +55240,7 @@ cRBT_SSR_DeferredTraceLQInlineResolve<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_H
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[uVar1] = &<args_4>->index;
+  local_158.handleArgs[uVar1] = &args_4->index;
   local_158.handleArgCount = local_158.handleArgCount + 3;
   uVar1 = R_TG_AddTask(context,g_R_TG_Def_RBT_SSR_DeferredTraceLQInlineResolve.m_index,&local_158);
   return uVar1;
@@ -55327,7 +55288,6 @@ RBTD_Screenshot_CapturePipelineStage
   local_48._28_4_ = *(undefined4 *)((longlong)&(pRVar1->m_tracking).m_location + 4);
   local_28._0_4_ = local_48._0_4_;
   local_28._4_4_ = local_48._4_4_;
-  local_28._0_4_ = local_48._0_4_;
   local_28._8_4_ = local_48._8_4_;
   local_28._12_4_ = local_48._12_4_;
   local_28._16_4_ = local_48._16_4_;
@@ -55352,10 +55312,11 @@ RBTD_Screenshot_CapturePipelineStage
                         );
     }
   }
+  local_28._0_4_ = local_48._0_4_;
   local_28._4_4_ = local_48._4_4_;
   local_48._0_8_ = gfxContext->source;
-  local_28._12_4_ = local_48._12_4_;
   local_28._8_4_ = local_48._8_4_;
+  local_28._12_4_ = local_48._12_4_;
   local_48._8_8_ = gfxContext->state;
   local_28._16_4_ = local_48._16_4_;
   local_28._20_4_ = local_48._20_4_;
@@ -55437,8 +55398,8 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_RBT_DV_PipelineGenerateCluster
 
 uint __cdecl
 cRBT_DV_PipelineGenerateClusteringData<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>,R_TG_Handle *<args_2>,
-          R_TG_Handle *<args_3>,R_TG_Handle *<args_4>,R_TG_Handle *<args_5>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1,R_TG_Handle *args_2,
+          R_TG_Handle *args_3,R_TG_Handle *args_4,R_TG_Handle *args_5)
 
 {
   uint uVar1;
@@ -55449,14 +55410,14 @@ cRBT_DV_PipelineGenerateClusteringData<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_
   local_38 = __security_cookie ^ (ulonglong)auStackY_188;
   memset(&local_158,0,0x118);
   local_158.handleArgCount = local_158.handleArgCount + 1;
-  local_158.handleArgs[0] = &<args_0>->index;
+  local_158.handleArgs[0] = &args_0->index;
   if (0x1d < local_158.handleArgCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.h",0x7a,
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[local_158.handleArgCount] = &<args_1>->index;
+  local_158.handleArgs[local_158.handleArgCount] = &args_1->index;
   local_158.handleArgCount = local_158.handleArgCount + 1;
   if (0x1d < local_158.handleArgCount) {
                     /* WARNING: Subroutine does not return */
@@ -55464,7 +55425,7 @@ cRBT_DV_PipelineGenerateClusteringData<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[local_158.handleArgCount] = &<args_2>->index;
+  local_158.handleArgs[local_158.handleArgCount] = &args_2->index;
   uVar1 = local_158.handleArgCount + 1;
   if (0x1d < uVar1) {
     local_158.handleArgCount = uVar1;
@@ -55473,7 +55434,7 @@ cRBT_DV_PipelineGenerateClusteringData<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[uVar1] = &<args_3>->index;
+  local_158.handleArgs[uVar1] = &args_3->index;
   uVar1 = local_158.handleArgCount + 2;
   if (0x1d < uVar1) {
     local_158.handleArgCount = uVar1;
@@ -55482,7 +55443,7 @@ cRBT_DV_PipelineGenerateClusteringData<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[uVar1] = &<args_4>->index;
+  local_158.handleArgs[uVar1] = &args_4->index;
   uVar1 = local_158.handleArgCount + 3;
   if (0x1d < uVar1) {
     local_158.handleArgCount = uVar1;
@@ -55491,7 +55452,7 @@ cRBT_DV_PipelineGenerateClusteringData<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[uVar1] = &<args_5>->index;
+  local_158.handleArgs[uVar1] = &args_5->index;
   local_158.handleArgCount = local_158.handleArgCount + 4;
   uVar1 = R_TG_AddTask(context,g_R_TG_Def_RBT_DV_PipelineGenerateClusteringData.m_index,&local_158);
   return uVar1;
@@ -56458,7 +56419,7 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_RBTD_Screenshot_CapturePipelin
 
 uint __cdecl
 cRBTD_Screenshot_CapturePipelineStage<R_TG_Handle,enum_GfxScreenshotPipelineStage>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,GfxScreenshotPipelineStage *<args_1>)
+          (R_TG_Script *context,R_TG_Handle *args_0,GfxScreenshotPipelineStage *args_1)
 
 {
   uint uVar1;
@@ -56469,9 +56430,9 @@ cRBTD_Screenshot_CapturePipelineStage<R_TG_Handle,enum_GfxScreenshotPipelineStag
   local_18 = __security_cookie ^ (ulonglong)auStack_158;
   memset(&local_138,0,0x118);
   local_138.handleArgCount = local_138.handleArgCount + 1;
-  local_138.handleArgs[0] = &<args_0>->index;
+  local_138.handleArgs[0] = &args_0->index;
   uVar1 = R_TG_AddTask<>(context,g_R_TG_Def_RBTD_Screenshot_CapturePipelineStage.m_index,&local_138,
-                         *<args_1>);
+                         *args_1);
   return uVar1;
 }
 
@@ -56902,8 +56863,8 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_RBT_SSR_DeferredTraceHQ__(void
 
 uint __cdecl
 cRBT_SSR_DeferredTraceHQ<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>,R_TG_Handle *<args_2>,
-          R_TG_Handle *<args_3>,R_TG_Handle *<args_4>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1,R_TG_Handle *args_2,
+          R_TG_Handle *args_3,R_TG_Handle *args_4)
 
 {
   uint uVar1;
@@ -56914,14 +56875,14 @@ cRBT_SSR_DeferredTraceHQ<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Ha
   local_38 = __security_cookie ^ (ulonglong)auStackY_188;
   memset(&local_158,0,0x118);
   local_158.handleArgCount = local_158.handleArgCount + 1;
-  local_158.handleArgs[0] = &<args_0>->index;
+  local_158.handleArgs[0] = &args_0->index;
   if (0x1d < local_158.handleArgCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.h",0x7a,
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[local_158.handleArgCount] = &<args_1>->index;
+  local_158.handleArgs[local_158.handleArgCount] = &args_1->index;
   local_158.handleArgCount = local_158.handleArgCount + 1;
   if (0x1d < local_158.handleArgCount) {
                     /* WARNING: Subroutine does not return */
@@ -56929,7 +56890,7 @@ cRBT_SSR_DeferredTraceHQ<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Ha
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[local_158.handleArgCount] = &<args_2>->index;
+  local_158.handleArgs[local_158.handleArgCount] = &args_2->index;
   uVar1 = local_158.handleArgCount + 1;
   if (0x1d < uVar1) {
     local_158.handleArgCount = uVar1;
@@ -56938,7 +56899,7 @@ cRBT_SSR_DeferredTraceHQ<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Ha
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[uVar1] = &<args_3>->index;
+  local_158.handleArgs[uVar1] = &args_3->index;
   uVar1 = local_158.handleArgCount + 2;
   if (0x1d < uVar1) {
     local_158.handleArgCount = uVar1;
@@ -56947,7 +56908,7 @@ cRBT_SSR_DeferredTraceHQ<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Ha
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[uVar1] = &<args_4>->index;
+  local_158.handleArgs[uVar1] = &args_4->index;
   local_158.handleArgCount = local_158.handleArgCount + 3;
   uVar1 = R_TG_AddTask(context,g_R_TG_Def_RBT_SSR_DeferredTraceHQ.m_index,&local_158);
   return uVar1;
@@ -57024,8 +56985,8 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_RBT_PostTransResolve_Mask_Vrs_
 
 uint __cdecl
 cRBT_PostTransResolve_Mask_Vrs<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>,R_TG_Handle *<args_2>,
-          R_TG_Handle *<args_3>,R_TG_Handle *<args_4>,R_TG_Handle *<args_5>,R_TG_Handle *<args_6>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1,R_TG_Handle *args_2,
+          R_TG_Handle *args_3,R_TG_Handle *args_4,R_TG_Handle *args_5,R_TG_Handle *args_6)
 
 {
   uint uVar1;
@@ -57036,8 +56997,8 @@ cRBT_PostTransResolve_Mask_Vrs<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R
   local_18 = __security_cookie ^ (ulonglong)auStackY_188;
   memset(&local_138,0,0x118);
   uVar1 = R_TG_AddTask<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
-                    (context,g_R_TG_Def_RBT_PostTransResolve_Mask_Vrs.m_index,&local_138,<args_0>,
-                     <args_1>,<args_2>,<args_3>,<args_4>,<args_5>,<args_6>);
+                    (context,g_R_TG_Def_RBT_PostTransResolve_Mask_Vrs.m_index,&local_138,args_0,
+                     args_1,args_2,args_3,args_4,args_5,args_6);
   return uVar1;
 }
 
@@ -57420,10 +57381,10 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_RBT_SunShadow_BlitCache_CS__(v
 
 uint __cdecl
 cRBT_GP_CullClusters<R_TG_Handle,R_TG_Handle,R_TG_Handle,enum_GFX_GP_PASS,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,enum_GFX_GP_PASS,bool,bool>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>,R_TG_Handle *<args_2>,
-          GFX_GP_PASS *<args_3>,R_TG_Handle *<args_4>,R_TG_Handle *<args_5>,R_TG_Handle *<args_6>,
-          R_TG_Handle *<args_7>,R_TG_Handle *<args_8>,R_TG_Handle *<args_9>,R_TG_Handle *<args_10>,
-          GFX_GP_PASS *<args_11>,bool *<args_12>,bool *<args_13>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1,R_TG_Handle *args_2,
+          GFX_GP_PASS *args_3,R_TG_Handle *args_4,R_TG_Handle *args_5,R_TG_Handle *args_6,
+          R_TG_Handle *args_7,R_TG_Handle *args_8,R_TG_Handle *args_9,R_TG_Handle *args_10,
+          GFX_GP_PASS *args_11,bool *args_12,bool *args_13)
 
 {
   uint uVar1;
@@ -57434,11 +57395,10 @@ cRBT_GP_CullClusters<R_TG_Handle,R_TG_Handle,R_TG_Handle,enum_GFX_GP_PASS,R_TG_H
   local_18 = __security_cookie ^ (ulonglong)auStackY_1b8;
   memset(&local_138,0,0x118);
   local_138.handleArgCount = local_138.handleArgCount + 1;
-  local_138.handleArgs[0] = &<args_0>->index;
+  local_138.handleArgs[0] = &args_0->index;
   uVar1 = R_TG_AddTask<R_TG_Handle,enum_GFX_GP_PASS,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,enum_GFX_GP_PASS,bool,bool>
-                    (context,g_R_TG_Def_RBT_GP_CullClusters.m_index,&local_138,<args_1>,<args_2>,
-                     <args_3>,<args_4>,<args_5>,<args_6>,<args_7>,<args_8>,<args_9>,<args_10>,
-                     <args_11>,<args_12>,<args_13>);
+                    (context,g_R_TG_Def_RBT_GP_CullClusters.m_index,&local_138,args_1,args_2,args_3,
+                     args_4,args_5,args_6,args_7,args_8,args_9,args_10,args_11,args_12,args_13);
   return uVar1;
 }
 
@@ -57464,8 +57424,8 @@ cRBT_GP_CullClusters<R_TG_Handle,R_TG_Handle,R_TG_Handle,enum_GFX_GP_PASS,R_TG_H
 
 uint __cdecl
 cRBT_SunShadow_BlitCache_CS<R_TG_Handle,R_TG_Handle,unsigned_int,R_TG_Handle,R_TG_Handle>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>,uint *<args_2>,
-          R_TG_Handle *<args_3>,R_TG_Handle *<args_4>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1,uint *args_2,
+          R_TG_Handle *args_3,R_TG_Handle *args_4)
 
 {
   uint uVar1;
@@ -57476,15 +57436,15 @@ cRBT_SunShadow_BlitCache_CS<R_TG_Handle,R_TG_Handle,unsigned_int,R_TG_Handle,R_T
   local_38 = __security_cookie ^ (ulonglong)auStackY_188;
   memset(&local_158,0,0x118);
   local_158.handleArgCount = local_158.handleArgCount + 1;
-  local_158.handleArgs[0] = &<args_0>->index;
+  local_158.handleArgs[0] = &args_0->index;
   if (0x1d < local_158.handleArgCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.h",0x7a,
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  uVar1 = *<args_2>;
-  local_158.handleArgs[local_158.handleArgCount] = &<args_1>->index;
+  uVar1 = *args_2;
+  local_158.handleArgs[local_158.handleArgCount] = &args_1->index;
   local_158.handleArgCount = local_158.handleArgCount + 1;
   if (0x1d < local_158.handleArgCount) {
                     /* WARNING: Subroutine does not return */
@@ -57500,7 +57460,7 @@ cRBT_SunShadow_BlitCache_CS<R_TG_Handle,R_TG_Handle,unsigned_int,R_TG_Handle,R_T
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[local_158.handleArgCount] = &<args_3>->index;
+  local_158.handleArgs[local_158.handleArgCount] = &args_3->index;
   uVar1 = local_158.handleArgCount + 1;
   if (0x1d < uVar1) {
     local_158.handleArgCount = uVar1;
@@ -57509,7 +57469,7 @@ cRBT_SunShadow_BlitCache_CS<R_TG_Handle,R_TG_Handle,unsigned_int,R_TG_Handle,R_T
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[uVar1] = &<args_4>->index;
+  local_158.handleArgs[uVar1] = &args_4->index;
   local_158.handleArgCount = local_158.handleArgCount + 2;
   uVar1 = R_TG_AddTask(context,g_R_TG_Def_RBT_SunShadow_BlitCache_CS.m_index,&local_158);
   return uVar1;
@@ -57586,9 +57546,9 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_RBT_DV_PipelineStreamingData__
 
 uint __cdecl
 cRBT_DV_PipelineStreamingData<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>,R_TG_Handle *<args_2>,
-          R_TG_Handle *<args_3>,R_TG_Handle *<args_4>,R_TG_Handle *<args_5>,R_TG_Handle *<args_6>,
-          R_TG_Handle *<args_7>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1,R_TG_Handle *args_2,
+          R_TG_Handle *args_3,R_TG_Handle *args_4,R_TG_Handle *args_5,R_TG_Handle *args_6,
+          R_TG_Handle *args_7)
 
 {
   uint uVar1;
@@ -57599,8 +57559,8 @@ cRBT_DV_PipelineStreamingData<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_
   local_18 = __security_cookie ^ (ulonglong)auStackY_198;
   memset(&local_138,0,0x118);
   uVar1 = R_TG_AddTask<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
-                    (context,g_R_TG_Def_RBT_DV_PipelineStreamingData.m_index,&local_138,<args_0>,
-                     <args_1>,<args_2>,<args_3>,<args_4>,<args_5>,<args_6>,<args_7>);
+                    (context,g_R_TG_Def_RBT_DV_PipelineStreamingData.m_index,&local_138,args_0,
+                     args_1,args_2,args_3,args_4,args_5,args_6,args_7);
   return uVar1;
 }
 
@@ -57675,8 +57635,8 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_RBT_SSR_DeferredTraceHQInlineR
 
 uint __cdecl
 cRBT_SSR_DeferredTraceHQInlineResolve<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>,R_TG_Handle *<args_2>,
-          R_TG_Handle *<args_3>,R_TG_Handle *<args_4>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1,R_TG_Handle *args_2,
+          R_TG_Handle *args_3,R_TG_Handle *args_4)
 
 {
   uint uVar1;
@@ -57687,14 +57647,14 @@ cRBT_SSR_DeferredTraceHQInlineResolve<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_H
   local_38 = __security_cookie ^ (ulonglong)auStackY_188;
   memset(&local_158,0,0x118);
   local_158.handleArgCount = local_158.handleArgCount + 1;
-  local_158.handleArgs[0] = &<args_0>->index;
+  local_158.handleArgs[0] = &args_0->index;
   if (0x1d < local_158.handleArgCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.h",0x7a,
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[local_158.handleArgCount] = &<args_1>->index;
+  local_158.handleArgs[local_158.handleArgCount] = &args_1->index;
   local_158.handleArgCount = local_158.handleArgCount + 1;
   if (0x1d < local_158.handleArgCount) {
                     /* WARNING: Subroutine does not return */
@@ -57702,7 +57662,7 @@ cRBT_SSR_DeferredTraceHQInlineResolve<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_H
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[local_158.handleArgCount] = &<args_2>->index;
+  local_158.handleArgs[local_158.handleArgCount] = &args_2->index;
   uVar1 = local_158.handleArgCount + 1;
   if (0x1d < uVar1) {
     local_158.handleArgCount = uVar1;
@@ -57711,7 +57671,7 @@ cRBT_SSR_DeferredTraceHQInlineResolve<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_H
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[uVar1] = &<args_3>->index;
+  local_158.handleArgs[uVar1] = &args_3->index;
   uVar1 = local_158.handleArgCount + 2;
   if (0x1d < uVar1) {
     local_158.handleArgCount = uVar1;
@@ -57720,7 +57680,7 @@ cRBT_SSR_DeferredTraceHQInlineResolve<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_H
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[uVar1] = &<args_4>->index;
+  local_158.handleArgs[uVar1] = &args_4->index;
   local_158.handleArgCount = local_158.handleArgCount + 3;
   uVar1 = R_TG_AddTask(context,g_R_TG_Def_RBT_SSR_DeferredTraceHQInlineResolve.m_index,&local_158);
   return uVar1;
@@ -58105,7 +58065,7 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_RBT_SunShadow_ClearCascade__(v
 
 uint __cdecl
 cRBT_SunShadow_ClearCascade<R_TG_Handle,R_TG_Handle,R_TG_Handle>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>,R_TG_Handle *<args_2>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1,R_TG_Handle *args_2)
 
 {
   uint uVar1;
@@ -58116,14 +58076,14 @@ cRBT_SunShadow_ClearCascade<R_TG_Handle,R_TG_Handle,R_TG_Handle>
   local_28 = __security_cookie ^ (ulonglong)auStackY_178;
   memset(&local_148,0,0x118);
   local_148.handleArgCount = local_148.handleArgCount + 1;
-  local_148.handleArgs[0] = &<args_0>->index;
+  local_148.handleArgs[0] = &args_0->index;
   if (0x1d < local_148.handleArgCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.h",0x7a,
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_148.handleArgs[local_148.handleArgCount] = &<args_1>->index;
+  local_148.handleArgs[local_148.handleArgCount] = &args_1->index;
   local_148.handleArgCount = local_148.handleArgCount + 1;
   if (0x1d < local_148.handleArgCount) {
                     /* WARNING: Subroutine does not return */
@@ -58131,7 +58091,7 @@ cRBT_SunShadow_ClearCascade<R_TG_Handle,R_TG_Handle,R_TG_Handle>
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_148.handleArgs[local_148.handleArgCount] = &<args_2>->index;
+  local_148.handleArgs[local_148.handleArgCount] = &args_2->index;
   local_148.handleArgCount = local_148.handleArgCount + 1;
   uVar1 = R_TG_AddTask(context,g_R_TG_Def_RBT_SunShadow_ClearCascade.m_index,&local_148);
   return uVar1;
@@ -58208,7 +58168,7 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_RBT_DV_PipelineStreamingDataTr
 
 uint __cdecl
 cRBT_DV_PipelineStreamingDataTransfer<R_TG_Handle,R_TG_Handle>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1)
 
 {
   uint uVar1;
@@ -58219,14 +58179,14 @@ cRBT_DV_PipelineStreamingDataTransfer<R_TG_Handle,R_TG_Handle>
   local_18 = __security_cookie ^ (ulonglong)auStackY_168;
   memset(&local_138,0,0x118);
   local_138.handleArgCount = local_138.handleArgCount + 1;
-  local_138.handleArgs[0] = &<args_0>->index;
+  local_138.handleArgs[0] = &args_0->index;
   if (0x1d < local_138.handleArgCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.h",0x7a,
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_138.handleArgs[local_138.handleArgCount] = &<args_1>->index;
+  local_138.handleArgs[local_138.handleArgCount] = &args_1->index;
   local_138.handleArgCount = local_138.handleArgCount + 1;
   uVar1 = R_TG_AddTask(context,g_R_TG_Def_RBT_DV_PipelineStreamingDataTransfer.m_index,&local_138);
   return uVar1;
@@ -58329,7 +58289,7 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_RBT_SSR_DeferredWaterTrace_Cre
 
 uint __cdecl
 cRBT_SSR_DeferredWaterTrace_CreateRT_LQ<R_TG_Handle,R_TG_Handle>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1)
 
 {
   uint uVar1;
@@ -58340,14 +58300,14 @@ cRBT_SSR_DeferredWaterTrace_CreateRT_LQ<R_TG_Handle,R_TG_Handle>
   local_18 = __security_cookie ^ (ulonglong)auStackY_168;
   memset(&local_138,0,0x118);
   local_138.handleArgCount = local_138.handleArgCount + 1;
-  local_138.handleArgs[0] = &<args_0>->index;
+  local_138.handleArgs[0] = &args_0->index;
   if (0x1d < local_138.handleArgCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.h",0x7a,
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_138.handleArgs[local_138.handleArgCount] = &<args_1>->index;
+  local_138.handleArgs[local_138.handleArgCount] = &args_1->index;
   local_138.handleArgCount = local_138.handleArgCount + 1;
   uVar1 = R_TG_AddTask(context,g_R_TG_Def_RBT_SSR_DeferredWaterTrace_CreateRT_LQ.m_index,&local_138)
   ;
@@ -58470,8 +58430,8 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_RBT_GP_GenerateSubMeshClusterO
 
 uint __cdecl
 cRBT_GP_GenerateSubMeshClusterOffsets<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,enum_GFX_GP_PASS>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>,R_TG_Handle *<args_2>,
-          R_TG_Handle *<args_3>,GFX_GP_PASS *<args_4>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1,R_TG_Handle *args_2,
+          R_TG_Handle *args_3,GFX_GP_PASS *args_4)
 
 {
   uint uVar1;
@@ -58482,14 +58442,14 @@ cRBT_GP_GenerateSubMeshClusterOffsets<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_H
   local_38 = __security_cookie ^ (ulonglong)auStackY_188;
   memset(&local_158,0,0x118);
   local_158.handleArgCount = local_158.handleArgCount + 1;
-  local_158.handleArgs[0] = &<args_0>->index;
+  local_158.handleArgs[0] = &args_0->index;
   if (0x1d < local_158.handleArgCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.h",0x7a,
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[local_158.handleArgCount] = &<args_1>->index;
+  local_158.handleArgs[local_158.handleArgCount] = &args_1->index;
   local_158.handleArgCount = local_158.handleArgCount + 1;
   if (0x1d < local_158.handleArgCount) {
                     /* WARNING: Subroutine does not return */
@@ -58497,7 +58457,7 @@ cRBT_GP_GenerateSubMeshClusterOffsets<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_H
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[local_158.handleArgCount] = &<args_2>->index;
+  local_158.handleArgs[local_158.handleArgCount] = &args_2->index;
   uVar1 = local_158.handleArgCount + 1;
   if (0x1d < uVar1) {
     local_158.handleArgCount = uVar1;
@@ -58506,7 +58466,7 @@ cRBT_GP_GenerateSubMeshClusterOffsets<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_H
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[uVar1] = &<args_3>->index;
+  local_158.handleArgs[uVar1] = &args_3->index;
   local_158.handleArgCount = local_158.handleArgCount + 2;
   if (0x1d < local_158.handleArgCount) {
                     /* WARNING: Subroutine does not return */
@@ -58514,7 +58474,7 @@ cRBT_GP_GenerateSubMeshClusterOffsets<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_H
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.paramArgs[local_158.paramArgCount] = *<args_4>;
+  local_158.paramArgs[local_158.paramArgCount] = *args_4;
   local_158.paramArgCount = local_158.paramArgCount + 1;
   uVar1 = R_TG_AddTask(context,g_R_TG_Def_RBT_GP_GenerateSubMeshClusterOffsets.m_index,&local_158);
   return uVar1;
@@ -58662,7 +58622,7 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_RBT_SSR_DeferredWaterTrace_Cre
 
 uint __cdecl
 cRBT_SSR_DeferredWaterTrace_CreateRT_HQ<R_TG_Handle,R_TG_Handle>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1)
 
 {
   uint uVar1;
@@ -58673,14 +58633,14 @@ cRBT_SSR_DeferredWaterTrace_CreateRT_HQ<R_TG_Handle,R_TG_Handle>
   local_18 = __security_cookie ^ (ulonglong)auStackY_168;
   memset(&local_138,0,0x118);
   local_138.handleArgCount = local_138.handleArgCount + 1;
-  local_138.handleArgs[0] = &<args_0>->index;
+  local_138.handleArgs[0] = &args_0->index;
   if (0x1d < local_138.handleArgCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.h",0x7a,
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_138.handleArgs[local_138.handleArgCount] = &<args_1>->index;
+  local_138.handleArgs[local_138.handleArgCount] = &args_1->index;
   local_138.handleArgCount = local_138.handleArgCount + 1;
   uVar1 = R_TG_AddTask(context,g_R_TG_Def_RBT_SSR_DeferredWaterTrace_CreateRT_HQ.m_index,&local_138)
   ;
@@ -59273,8 +59233,8 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_RBT_SSR_DeferredWaterTrace__(v
 
 uint __cdecl
 cRBT_SSR_DeferredWaterTrace<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>,R_TG_Handle *<args_2>,
-          R_TG_Handle *<args_3>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1,R_TG_Handle *args_2,
+          R_TG_Handle *args_3)
 
 {
   uint uVar1;
@@ -59285,14 +59245,14 @@ cRBT_SSR_DeferredWaterTrace<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
   local_28 = __security_cookie ^ (ulonglong)auStackY_178;
   memset(&local_148,0,0x118);
   local_148.handleArgCount = local_148.handleArgCount + 1;
-  local_148.handleArgs[0] = &<args_0>->index;
+  local_148.handleArgs[0] = &args_0->index;
   if (0x1d < local_148.handleArgCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.h",0x7a,
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_148.handleArgs[local_148.handleArgCount] = &<args_1>->index;
+  local_148.handleArgs[local_148.handleArgCount] = &args_1->index;
   local_148.handleArgCount = local_148.handleArgCount + 1;
   if (0x1d < local_148.handleArgCount) {
                     /* WARNING: Subroutine does not return */
@@ -59300,7 +59260,7 @@ cRBT_SSR_DeferredWaterTrace<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_148.handleArgs[local_148.handleArgCount] = &<args_2>->index;
+  local_148.handleArgs[local_148.handleArgCount] = &args_2->index;
   uVar1 = local_148.handleArgCount + 1;
   if (0x1d < uVar1) {
     local_148.handleArgCount = uVar1;
@@ -59309,7 +59269,7 @@ cRBT_SSR_DeferredWaterTrace<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_148.handleArgs[uVar1] = &<args_3>->index;
+  local_148.handleArgs[uVar1] = &args_3->index;
   local_148.handleArgCount = local_148.handleArgCount + 2;
   uVar1 = R_TG_AddTask(context,g_R_TG_Def_RBT_SSR_DeferredWaterTrace.m_index,&local_148);
   return uVar1;
@@ -59386,8 +59346,8 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_RBT_DV_PipelineGenerateDrawDat
 
 uint __cdecl
 cRBT_DV_PipelineGenerateDrawData<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>,R_TG_Handle *<args_2>,
-          R_TG_Handle *<args_3>,R_TG_Handle *<args_4>,R_TG_Handle *<args_5>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1,R_TG_Handle *args_2,
+          R_TG_Handle *args_3,R_TG_Handle *args_4,R_TG_Handle *args_5)
 
 {
   uint uVar1;
@@ -59398,14 +59358,14 @@ cRBT_DV_PipelineGenerateDrawData<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle
   local_38 = __security_cookie ^ (ulonglong)auStackY_188;
   memset(&local_158,0,0x118);
   local_158.handleArgCount = local_158.handleArgCount + 1;
-  local_158.handleArgs[0] = &<args_0>->index;
+  local_158.handleArgs[0] = &args_0->index;
   if (0x1d < local_158.handleArgCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.h",0x7a,
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[local_158.handleArgCount] = &<args_1>->index;
+  local_158.handleArgs[local_158.handleArgCount] = &args_1->index;
   local_158.handleArgCount = local_158.handleArgCount + 1;
   if (0x1d < local_158.handleArgCount) {
                     /* WARNING: Subroutine does not return */
@@ -59413,7 +59373,7 @@ cRBT_DV_PipelineGenerateDrawData<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[local_158.handleArgCount] = &<args_2>->index;
+  local_158.handleArgs[local_158.handleArgCount] = &args_2->index;
   uVar1 = local_158.handleArgCount + 1;
   if (0x1d < uVar1) {
     local_158.handleArgCount = uVar1;
@@ -59422,7 +59382,7 @@ cRBT_DV_PipelineGenerateDrawData<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[uVar1] = &<args_3>->index;
+  local_158.handleArgs[uVar1] = &args_3->index;
   uVar1 = local_158.handleArgCount + 2;
   if (0x1d < uVar1) {
     local_158.handleArgCount = uVar1;
@@ -59431,7 +59391,7 @@ cRBT_DV_PipelineGenerateDrawData<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[uVar1] = &<args_4>->index;
+  local_158.handleArgs[uVar1] = &args_4->index;
   uVar1 = local_158.handleArgCount + 3;
   if (0x1d < uVar1) {
     local_158.handleArgCount = uVar1;
@@ -59440,7 +59400,7 @@ cRBT_DV_PipelineGenerateDrawData<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[uVar1] = &<args_5>->index;
+  local_158.handleArgs[uVar1] = &args_5->index;
   local_158.handleArgCount = local_158.handleArgCount + 4;
   uVar1 = R_TG_AddTask(context,g_R_TG_Def_RBT_DV_PipelineGenerateDrawData.m_index,&local_158);
   return uVar1;
@@ -59800,8 +59760,8 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_RBT_GP_GenerateSubMeshClusterI
 
 uint __cdecl
 cRBT_GP_GenerateSubMeshClusterIndirectArgs<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,enum_GFX_GP_PASS>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>,R_TG_Handle *<args_2>,
-          R_TG_Handle *<args_3>,GFX_GP_PASS *<args_4>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1,R_TG_Handle *args_2,
+          R_TG_Handle *args_3,GFX_GP_PASS *args_4)
 
 {
   uint uVar1;
@@ -59812,14 +59772,14 @@ cRBT_GP_GenerateSubMeshClusterIndirectArgs<R_TG_Handle,R_TG_Handle,R_TG_Handle,R
   local_38 = __security_cookie ^ (ulonglong)auStackY_188;
   memset(&local_158,0,0x118);
   local_158.handleArgCount = local_158.handleArgCount + 1;
-  local_158.handleArgs[0] = &<args_0>->index;
+  local_158.handleArgs[0] = &args_0->index;
   if (0x1d < local_158.handleArgCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.h",0x7a,
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[local_158.handleArgCount] = &<args_1>->index;
+  local_158.handleArgs[local_158.handleArgCount] = &args_1->index;
   local_158.handleArgCount = local_158.handleArgCount + 1;
   if (0x1d < local_158.handleArgCount) {
                     /* WARNING: Subroutine does not return */
@@ -59827,7 +59787,7 @@ cRBT_GP_GenerateSubMeshClusterIndirectArgs<R_TG_Handle,R_TG_Handle,R_TG_Handle,R
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[local_158.handleArgCount] = &<args_2>->index;
+  local_158.handleArgs[local_158.handleArgCount] = &args_2->index;
   uVar1 = local_158.handleArgCount + 1;
   if (0x1d < uVar1) {
     local_158.handleArgCount = uVar1;
@@ -59836,7 +59796,7 @@ cRBT_GP_GenerateSubMeshClusterIndirectArgs<R_TG_Handle,R_TG_Handle,R_TG_Handle,R
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[uVar1] = &<args_3>->index;
+  local_158.handleArgs[uVar1] = &args_3->index;
   local_158.handleArgCount = local_158.handleArgCount + 2;
   if (0x1d < local_158.handleArgCount) {
                     /* WARNING: Subroutine does not return */
@@ -59844,7 +59804,7 @@ cRBT_GP_GenerateSubMeshClusterIndirectArgs<R_TG_Handle,R_TG_Handle,R_TG_Handle,R
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.paramArgs[local_158.paramArgCount] = *<args_4>;
+  local_158.paramArgs[local_158.paramArgCount] = *args_4;
   local_158.paramArgCount = local_158.paramArgCount + 1;
   uVar1 = R_TG_AddTask(context,g_R_TG_Def_RBT_GP_GenerateSubMeshClusterIndirectArgs.m_index,
                        &local_158);
@@ -59981,7 +59941,7 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_RBT_Lens_Convolution__(void)
 
 uint __cdecl
 cRBT_Lens_Convolution<R_TG_Handle,R_TG_Handle>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1)
 
 {
   uint uVar1;
@@ -59992,14 +59952,14 @@ cRBT_Lens_Convolution<R_TG_Handle,R_TG_Handle>
   local_18 = __security_cookie ^ (ulonglong)auStackY_168;
   memset(&local_138,0,0x118);
   local_138.handleArgCount = local_138.handleArgCount + 1;
-  local_138.handleArgs[0] = &<args_0>->index;
+  local_138.handleArgs[0] = &args_0->index;
   if (0x1d < local_138.handleArgCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.h",0x7a,
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_138.handleArgs[local_138.handleArgCount] = &<args_1>->index;
+  local_138.handleArgs[local_138.handleArgCount] = &args_1->index;
   local_138.handleArgCount = local_138.handleArgCount + 1;
   uVar1 = R_TG_AddTask(context,g_R_TG_Def_RBT_Lens_Convolution.m_index,&local_138);
   return uVar1;
@@ -60687,9 +60647,9 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_RBT_DV_PipelineGenerateMateria
 
 uint __cdecl
 cRBT_DV_PipelineGenerateMaterialDebugInfo<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>,R_TG_Handle *<args_2>,
-          R_TG_Handle *<args_3>,R_TG_Handle *<args_4>,R_TG_Handle *<args_5>,R_TG_Handle *<args_6>,
-          R_TG_Handle *<args_7>,R_TG_Handle *<args_8>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1,R_TG_Handle *args_2,
+          R_TG_Handle *args_3,R_TG_Handle *args_4,R_TG_Handle *args_5,R_TG_Handle *args_6,
+          R_TG_Handle *args_7,R_TG_Handle *args_8)
 
 {
   uint uVar1;
@@ -60701,8 +60661,7 @@ cRBT_DV_PipelineGenerateMaterialDebugInfo<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_
   memset(&local_138,0,0x118);
   uVar1 = R_TG_AddTask<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
                     (context,g_R_TG_Def_RBT_DV_PipelineGenerateMaterialDebugInfo.m_index,&local_138,
-                     <args_0>,<args_1>,<args_2>,<args_3>,<args_4>,<args_5>,<args_6>,<args_7>,
-                     <args_8>);
+                     args_0,args_1,args_2,args_3,args_4,args_5,args_6,args_7,args_8);
   return uVar1;
 }
 
@@ -60776,7 +60735,7 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_RBT_Lens_ScopeClear__(void)
 
 uint __cdecl
 cRBT_Lens_ScopeClear<R_TG_Handle,R_TG_Handle>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1)
 
 {
   uint uVar1;
@@ -60787,14 +60746,14 @@ cRBT_Lens_ScopeClear<R_TG_Handle,R_TG_Handle>
   local_18 = __security_cookie ^ (ulonglong)auStackY_168;
   memset(&local_138,0,0x118);
   local_138.handleArgCount = local_138.handleArgCount + 1;
-  local_138.handleArgs[0] = &<args_0>->index;
+  local_138.handleArgs[0] = &args_0->index;
   if (0x1d < local_138.handleArgCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.h",0x7a,
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_138.handleArgs[local_138.handleArgCount] = &<args_1>->index;
+  local_138.handleArgs[local_138.handleArgCount] = &args_1->index;
   local_138.handleArgCount = local_138.handleArgCount + 1;
   uVar1 = R_TG_AddTask(context,g_R_TG_Def_RBT_Lens_ScopeClear.m_index,&local_138);
   return uVar1;
@@ -61429,7 +61388,7 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_RBT_Lens_ScopeDistortion__(voi
 
 uint __cdecl
 cRBT_Lens_ScopeDistortion<R_TG_Handle,unsigned_int,unsigned_int>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,uint *<args_1>,uint *<args_2>)
+          (R_TG_Script *context,R_TG_Handle *args_0,uint *args_1,uint *args_2)
 
 {
   uint uVar1;
@@ -61440,14 +61399,14 @@ cRBT_Lens_ScopeDistortion<R_TG_Handle,unsigned_int,unsigned_int>
   local_28 = __security_cookie ^ (ulonglong)auStackY_178;
   memset(&local_148,0,0x118);
   local_148.handleArgCount = local_148.handleArgCount + 1;
-  local_148.handleArgs[0] = &<args_0>->index;
+  local_148.handleArgs[0] = &args_0->index;
   if (0x1d < local_148.handleArgCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.h",0x83,
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_148.paramArgs[local_148.paramArgCount] = *<args_1>;
+  local_148.paramArgs[local_148.paramArgCount] = *args_1;
   local_148.paramArgCount = local_148.paramArgCount + 1;
   if (0x1d < local_148.handleArgCount) {
                     /* WARNING: Subroutine does not return */
@@ -61455,7 +61414,7 @@ cRBT_Lens_ScopeDistortion<R_TG_Handle,unsigned_int,unsigned_int>
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_148.paramArgs[local_148.paramArgCount] = *<args_2>;
+  local_148.paramArgs[local_148.paramArgCount] = *args_2;
   local_148.paramArgCount = local_148.paramArgCount + 1;
   uVar1 = R_TG_AddTask(context,g_R_TG_Def_RBT_Lens_ScopeDistortion.m_index,&local_148);
   return uVar1;
@@ -61581,10 +61540,10 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_RBT_SunShadow_DrawCascade__(vo
 
 uint __cdecl
 cRBT_GP_GenerateClusterWorkgroupsAndVisBits<R_TG_Handle,R_TG_Handle,R_TG_Handle,enum_GFX_GP_PASS,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,enum_GFX_GP_PASS>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>,R_TG_Handle *<args_2>,
-          GFX_GP_PASS *<args_3>,R_TG_Handle *<args_4>,R_TG_Handle *<args_5>,R_TG_Handle *<args_6>,
-          R_TG_Handle *<args_7>,R_TG_Handle *<args_8>,R_TG_Handle *<args_9>,R_TG_Handle *<args_10>,
-          R_TG_Handle *<args_11>,GFX_GP_PASS *<args_12>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1,R_TG_Handle *args_2,
+          GFX_GP_PASS *args_3,R_TG_Handle *args_4,R_TG_Handle *args_5,R_TG_Handle *args_6,
+          R_TG_Handle *args_7,R_TG_Handle *args_8,R_TG_Handle *args_9,R_TG_Handle *args_10,
+          R_TG_Handle *args_11,GFX_GP_PASS *args_12)
 
 {
   uint uVar1;
@@ -61595,11 +61554,11 @@ cRBT_GP_GenerateClusterWorkgroupsAndVisBits<R_TG_Handle,R_TG_Handle,R_TG_Handle,
   local_18 = __security_cookie ^ (ulonglong)auStackY_1b8;
   memset(&local_138,0,0x118);
   local_138.handleArgCount = local_138.handleArgCount + 1;
-  local_138.handleArgs[0] = &<args_0>->index;
+  local_138.handleArgs[0] = &args_0->index;
   uVar1 = R_TG_AddTask<R_TG_Handle,enum_GFX_GP_PASS,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,enum_GFX_GP_PASS>
                     (context,g_R_TG_Def_RBT_GP_GenerateClusterWorkgroupsAndVisBits.m_index,
-                     &local_138,<args_1>,<args_2>,<args_3>,<args_4>,<args_5>,<args_6>,<args_7>,
-                     <args_8>,<args_9>,<args_10>,<args_11>,<args_12>);
+                     &local_138,args_1,args_2,args_3,args_4,args_5,args_6,args_7,args_8,args_9,
+                     args_10,args_11,args_12);
   return uVar1;
 }
 
@@ -61625,9 +61584,9 @@ cRBT_GP_GenerateClusterWorkgroupsAndVisBits<R_TG_Handle,R_TG_Handle,R_TG_Handle,
 
 uint __cdecl
 cRBT_SunShadow_DrawCascade<R_TG_Handle,enum_GfxDrawListType,enum_MaterialTechniqueType,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,GfxDrawListType *<args_1>,
-          MaterialTechniqueType *<args_2>,R_TG_Handle *<args_3>,R_TG_Handle *<args_4>,
-          R_TG_Handle *<args_5>,R_TG_Handle *<args_6>,R_TG_Handle *<args_7>)
+          (R_TG_Script *context,R_TG_Handle *args_0,GfxDrawListType *args_1,
+          MaterialTechniqueType *args_2,R_TG_Handle *args_3,R_TG_Handle *args_4,R_TG_Handle *args_5,
+          R_TG_Handle *args_6,R_TG_Handle *args_7)
 
 {
   uint uVar1;
@@ -61638,8 +61597,8 @@ cRBT_SunShadow_DrawCascade<R_TG_Handle,enum_GfxDrawListType,enum_MaterialTechniq
   local_38 = __security_cookie ^ (ulonglong)auStackY_188;
   memset(&local_158,0,0x118);
   local_158.handleArgCount = local_158.handleArgCount + 1;
-  local_158.handleArgs[0] = &<args_0>->index;
-  if ((int)*<args_1> < 0) {
+  local_158.handleArgs[0] = &args_0->index;
+  if ((int)*args_1 < 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.h",0x8b,
                        ASSERT_TYPE_ASSERT,"(value >= 0)","%s");
@@ -61650,9 +61609,9 @@ cRBT_SunShadow_DrawCascade<R_TG_Handle,enum_GfxDrawListType,enum_MaterialTechniq
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.paramArgs[local_158.paramArgCount] = *<args_1>;
+  local_158.paramArgs[local_158.paramArgCount] = *args_1;
   local_158.paramArgCount = local_158.paramArgCount + 1;
-  if ((int)*<args_2> < 0) {
+  if ((int)*args_2 < 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.h",0x8b,
                        ASSERT_TYPE_ASSERT,"(value >= 0)","%s");
@@ -61663,7 +61622,7 @@ cRBT_SunShadow_DrawCascade<R_TG_Handle,enum_GfxDrawListType,enum_MaterialTechniq
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.paramArgs[local_158.paramArgCount] = *<args_2>;
+  local_158.paramArgs[local_158.paramArgCount] = *args_2;
   local_158.paramArgCount = local_158.paramArgCount + 1;
   if (0x1d < local_158.handleArgCount) {
                     /* WARNING: Subroutine does not return */
@@ -61671,7 +61630,7 @@ cRBT_SunShadow_DrawCascade<R_TG_Handle,enum_GfxDrawListType,enum_MaterialTechniq
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[local_158.handleArgCount] = &<args_3>->index;
+  local_158.handleArgs[local_158.handleArgCount] = &args_3->index;
   uVar1 = local_158.handleArgCount + 1;
   if (0x1d < uVar1) {
     local_158.handleArgCount = uVar1;
@@ -61680,7 +61639,7 @@ cRBT_SunShadow_DrawCascade<R_TG_Handle,enum_GfxDrawListType,enum_MaterialTechniq
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[uVar1] = &<args_4>->index;
+  local_158.handleArgs[uVar1] = &args_4->index;
   uVar1 = local_158.handleArgCount + 2;
   if (0x1d < uVar1) {
     local_158.handleArgCount = uVar1;
@@ -61689,7 +61648,7 @@ cRBT_SunShadow_DrawCascade<R_TG_Handle,enum_GfxDrawListType,enum_MaterialTechniq
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[uVar1] = &<args_5>->index;
+  local_158.handleArgs[uVar1] = &args_5->index;
   uVar1 = local_158.handleArgCount + 3;
   if (0x1d < uVar1) {
     local_158.handleArgCount = uVar1;
@@ -61698,7 +61657,7 @@ cRBT_SunShadow_DrawCascade<R_TG_Handle,enum_GfxDrawListType,enum_MaterialTechniq
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[uVar1] = &<args_6>->index;
+  local_158.handleArgs[uVar1] = &args_6->index;
   uVar1 = local_158.handleArgCount + 4;
   if (0x1d < uVar1) {
     local_158.handleArgCount = uVar1;
@@ -61707,7 +61666,7 @@ cRBT_SunShadow_DrawCascade<R_TG_Handle,enum_GfxDrawListType,enum_MaterialTechniq
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[uVar1] = &<args_7>->index;
+  local_158.handleArgs[uVar1] = &args_7->index;
   local_158.handleArgCount = local_158.handleArgCount + 5;
   uVar1 = R_TG_AddTask(context,g_R_TG_Def_RBT_SunShadow_DrawCascade.m_index,&local_158);
   return uVar1;
@@ -61807,7 +61766,7 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_RBT_Lens_ForceReadBuffer__(voi
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "D3D12_RESOURCE_STATES": Some values do not have unique names */
 
-uint __cdecl cRBT_Lens_ForceReadBuffer<R_TG_Handle>(R_TG_Script *context,R_TG_Handle *<args_0>)
+uint __cdecl cRBT_Lens_ForceReadBuffer<R_TG_Handle>(R_TG_Script *context,R_TG_Handle *args_0)
 
 {
   uint uVar1;
@@ -61818,7 +61777,7 @@ uint __cdecl cRBT_Lens_ForceReadBuffer<R_TG_Handle>(R_TG_Script *context,R_TG_Ha
   local_18 = __security_cookie ^ (ulonglong)auStack_158;
   memset(&local_138,0,0x118);
   local_138.handleArgCount = local_138.handleArgCount + 1;
-  local_138.handleArgs[0] = &<args_0>->index;
+  local_138.handleArgs[0] = &args_0->index;
   uVar1 = R_TG_AddTask(context,g_R_TG_Def_RBT_Lens_ForceReadBuffer.m_index,&local_138);
   return uVar1;
 }
@@ -61894,9 +61853,9 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_RBT_DV_PipelineCopyDebugInfo__
 
 uint __cdecl
 cRBT_DV_PipelineCopyDebugInfo<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>,R_TG_Handle *<args_2>,
-          R_TG_Handle *<args_3>,R_TG_Handle *<args_4>,R_TG_Handle *<args_5>,R_TG_Handle *<args_6>,
-          R_TG_Handle *<args_7>,R_TG_Handle *<args_8>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1,R_TG_Handle *args_2,
+          R_TG_Handle *args_3,R_TG_Handle *args_4,R_TG_Handle *args_5,R_TG_Handle *args_6,
+          R_TG_Handle *args_7,R_TG_Handle *args_8)
 
 {
   uint uVar1;
@@ -61907,8 +61866,8 @@ cRBT_DV_PipelineCopyDebugInfo<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_
   local_18 = __security_cookie ^ (ulonglong)auStackY_198;
   memset(&local_138,0,0x118);
   uVar1 = R_TG_AddTask<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
-                    (context,g_R_TG_Def_RBT_DV_PipelineCopyDebugInfo.m_index,&local_138,<args_0>,
-                     <args_1>,<args_2>,<args_3>,<args_4>,<args_5>,<args_6>,<args_7>,<args_8>);
+                    (context,g_R_TG_Def_RBT_DV_PipelineCopyDebugInfo.m_index,&local_138,args_0,
+                     args_1,args_2,args_3,args_4,args_5,args_6,args_7,args_8);
   return uVar1;
 }
 
@@ -61985,7 +61944,7 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_RBT_SunShadow_CreateTranslucen
 
 uint __cdecl
 cRBT_SunShadow_CreateTranslucent<R_TG_Handle,unsigned_int>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,uint *<args_1>)
+          (R_TG_Script *context,R_TG_Handle *args_0,uint *args_1)
 
 {
   uint uVar1;
@@ -61996,14 +61955,14 @@ cRBT_SunShadow_CreateTranslucent<R_TG_Handle,unsigned_int>
   local_18 = __security_cookie ^ (ulonglong)auStackY_168;
   memset(&local_138,0,0x118);
   local_138.handleArgCount = local_138.handleArgCount + 1;
-  local_138.handleArgs[0] = &<args_0>->index;
+  local_138.handleArgs[0] = &args_0->index;
   if (0x1d < local_138.handleArgCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.h",0x83,
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_138.paramArgs[local_138.paramArgCount] = *<args_1>;
+  local_138.paramArgs[local_138.paramArgCount] = *args_1;
   local_138.paramArgCount = local_138.paramArgCount + 1;
   uVar1 = R_TG_AddTask(context,g_R_TG_Def_RBT_SunShadow_CreateTranslucent.m_index,&local_138);
   return uVar1;
@@ -62750,8 +62709,8 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_RBT_CompositeStaticVelocity__(
 
 uint __cdecl
 cRBT_CompositeStaticVelocity<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>,R_TG_Handle *<args_2>,
-          R_TG_Handle *<args_3>,R_TG_Handle *<args_4>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1,R_TG_Handle *args_2,
+          R_TG_Handle *args_3,R_TG_Handle *args_4)
 
 {
   uint uVar1;
@@ -62762,14 +62721,14 @@ cRBT_CompositeStaticVelocity<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_T
   local_38 = __security_cookie ^ (ulonglong)auStackY_188;
   memset(&local_158,0,0x118);
   local_158.handleArgCount = local_158.handleArgCount + 1;
-  local_158.handleArgs[0] = &<args_0>->index;
+  local_158.handleArgs[0] = &args_0->index;
   if (0x1d < local_158.handleArgCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.h",0x7a,
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[local_158.handleArgCount] = &<args_1>->index;
+  local_158.handleArgs[local_158.handleArgCount] = &args_1->index;
   local_158.handleArgCount = local_158.handleArgCount + 1;
   if (0x1d < local_158.handleArgCount) {
                     /* WARNING: Subroutine does not return */
@@ -62777,7 +62736,7 @@ cRBT_CompositeStaticVelocity<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_T
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[local_158.handleArgCount] = &<args_2>->index;
+  local_158.handleArgs[local_158.handleArgCount] = &args_2->index;
   uVar1 = local_158.handleArgCount + 1;
   if (0x1d < uVar1) {
     local_158.handleArgCount = uVar1;
@@ -62786,7 +62745,7 @@ cRBT_CompositeStaticVelocity<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_T
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[uVar1] = &<args_3>->index;
+  local_158.handleArgs[uVar1] = &args_3->index;
   uVar1 = local_158.handleArgCount + 2;
   if (0x1d < uVar1) {
     local_158.handleArgCount = uVar1;
@@ -62795,7 +62754,7 @@ cRBT_CompositeStaticVelocity<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_T
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[uVar1] = &<args_4>->index;
+  local_158.handleArgs[uVar1] = &args_4->index;
   local_158.handleArgCount = local_158.handleArgCount + 3;
   uVar1 = R_TG_AddTask(context,g_R_TG_Def_RBT_CompositeStaticVelocity.m_index,&local_158);
   return uVar1;
@@ -62871,7 +62830,7 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_RBT_SunShadow_ClearTranslucent
 /* WARNING: Enum "D3D12_RESOURCE_STATES": Some values do not have unique names */
 
 uint __cdecl
-cRBT_SunShadow_ClearTranslucentAsync<R_TG_Handle>(R_TG_Script *context,R_TG_Handle *<args_0>)
+cRBT_SunShadow_ClearTranslucentAsync<R_TG_Handle>(R_TG_Script *context,R_TG_Handle *args_0)
 
 {
   uint uVar1;
@@ -62882,7 +62841,7 @@ cRBT_SunShadow_ClearTranslucentAsync<R_TG_Handle>(R_TG_Script *context,R_TG_Hand
   local_18 = __security_cookie ^ (ulonglong)auStack_158;
   memset(&local_138,0,0x118);
   local_138.handleArgCount = local_138.handleArgCount + 1;
-  local_138.handleArgs[0] = &<args_0>->index;
+  local_138.handleArgs[0] = &args_0->index;
   uVar1 = R_TG_AddTask(context,g_R_TG_Def_RBT_SunShadow_ClearTranslucentAsync.m_index,&local_138);
   return uVar1;
 }
@@ -62959,9 +62918,9 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_RBT_GP_GenerateClusterWorkgrou
 
 uint __cdecl
 cRBT_GP_GenerateClusterWorkgroups<R_TG_Handle,R_TG_Handle,R_TG_Handle,enum_GFX_GP_PASS,R_TG_Handle,R_TG_Handle,R_TG_Handle,enum_GFX_GP_PASS>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>,R_TG_Handle *<args_2>,
-          GFX_GP_PASS *<args_3>,R_TG_Handle *<args_4>,R_TG_Handle *<args_5>,R_TG_Handle *<args_6>,
-          GFX_GP_PASS *<args_7>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1,R_TG_Handle *args_2,
+          GFX_GP_PASS *args_3,R_TG_Handle *args_4,R_TG_Handle *args_5,R_TG_Handle *args_6,
+          GFX_GP_PASS *args_7)
 
 {
   uint uVar1;
@@ -62972,8 +62931,8 @@ cRBT_GP_GenerateClusterWorkgroups<R_TG_Handle,R_TG_Handle,R_TG_Handle,enum_GFX_G
   local_18 = __security_cookie ^ (ulonglong)auStackY_198;
   memset(&local_138,0,0x118);
   uVar1 = R_TG_AddTask<R_TG_Handle,R_TG_Handle,enum_GFX_GP_PASS,R_TG_Handle,R_TG_Handle,R_TG_Handle,enum_GFX_GP_PASS>
-                    (context,g_R_TG_Def_RBT_GP_GenerateClusterWorkgroups.m_index,&local_138,<args_0>
-                     ,<args_1>,<args_2>,<args_3>,<args_4>,<args_5>,<args_6>,<args_7>);
+                    (context,g_R_TG_Def_RBT_GP_GenerateClusterWorkgroups.m_index,&local_138,args_0,
+                     args_1,args_2,args_3,args_4,args_5,args_6,args_7);
   return uVar1;
 }
 
@@ -64374,7 +64333,7 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_RBT_Sunshadow_GenerateTransSha
 
 uint __cdecl
 cRBT_Sunshadow_GenerateTransShadowMask<R_TG_Handle,R_TG_Handle>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1)
 
 {
   uint uVar1;
@@ -64385,14 +64344,14 @@ cRBT_Sunshadow_GenerateTransShadowMask<R_TG_Handle,R_TG_Handle>
   local_18 = __security_cookie ^ (ulonglong)auStackY_168;
   memset(&local_138,0,0x118);
   local_138.handleArgCount = local_138.handleArgCount + 1;
-  local_138.handleArgs[0] = &<args_0>->index;
+  local_138.handleArgs[0] = &args_0->index;
   if (0x1d < local_138.handleArgCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.h",0x7a,
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_138.handleArgs[local_138.handleArgCount] = &<args_1>->index;
+  local_138.handleArgs[local_138.handleArgCount] = &args_1->index;
   local_138.handleArgCount = local_138.handleArgCount + 1;
   uVar1 = R_TG_AddTask(context,g_R_TG_Def_RBT_Sunshadow_GenerateTransShadowMask.m_index,&local_138);
   return uVar1;
@@ -64469,8 +64428,8 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_RBT_CompositeStaticVelocityInl
 
 uint __cdecl
 cRBT_CompositeStaticVelocityInlineResolve<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>,R_TG_Handle *<args_2>,
-          R_TG_Handle *<args_3>,R_TG_Handle *<args_4>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1,R_TG_Handle *args_2,
+          R_TG_Handle *args_3,R_TG_Handle *args_4)
 
 {
   uint uVar1;
@@ -64481,14 +64440,14 @@ cRBT_CompositeStaticVelocityInlineResolve<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_
   local_38 = __security_cookie ^ (ulonglong)auStackY_188;
   memset(&local_158,0,0x118);
   local_158.handleArgCount = local_158.handleArgCount + 1;
-  local_158.handleArgs[0] = &<args_0>->index;
+  local_158.handleArgs[0] = &args_0->index;
   if (0x1d < local_158.handleArgCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.h",0x7a,
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[local_158.handleArgCount] = &<args_1>->index;
+  local_158.handleArgs[local_158.handleArgCount] = &args_1->index;
   local_158.handleArgCount = local_158.handleArgCount + 1;
   if (0x1d < local_158.handleArgCount) {
                     /* WARNING: Subroutine does not return */
@@ -64496,7 +64455,7 @@ cRBT_CompositeStaticVelocityInlineResolve<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[local_158.handleArgCount] = &<args_2>->index;
+  local_158.handleArgs[local_158.handleArgCount] = &args_2->index;
   uVar1 = local_158.handleArgCount + 1;
   if (0x1d < uVar1) {
     local_158.handleArgCount = uVar1;
@@ -64505,7 +64464,7 @@ cRBT_CompositeStaticVelocityInlineResolve<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[uVar1] = &<args_3>->index;
+  local_158.handleArgs[uVar1] = &args_3->index;
   uVar1 = local_158.handleArgCount + 2;
   if (0x1d < uVar1) {
     local_158.handleArgCount = uVar1;
@@ -64514,7 +64473,7 @@ cRBT_CompositeStaticVelocityInlineResolve<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[uVar1] = &<args_4>->index;
+  local_158.handleArgs[uVar1] = &args_4->index;
   local_158.handleArgCount = local_158.handleArgCount + 3;
   uVar1 = R_TG_AddTask(context,g_R_TG_Def_RBT_CompositeStaticVelocityInlineResolve.m_index,
                        &local_158);
@@ -64936,9 +64895,9 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_RBT_GP_CullTriangles__(void)
 
 uint __cdecl
 cRBT_GP_CullTriangles<R_TG_Handle,R_TG_Handle,R_TG_Handle,enum_GFX_GP_PASS,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,enum_GFX_GP_PASS,bool>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>,R_TG_Handle *<args_2>,
-          GFX_GP_PASS *<args_3>,R_TG_Handle *<args_4>,R_TG_Handle *<args_5>,R_TG_Handle *<args_6>,
-          R_TG_Handle *<args_7>,GFX_GP_PASS *<args_8>,bool *<args_9>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1,R_TG_Handle *args_2,
+          GFX_GP_PASS *args_3,R_TG_Handle *args_4,R_TG_Handle *args_5,R_TG_Handle *args_6,
+          R_TG_Handle *args_7,GFX_GP_PASS *args_8,bool *args_9)
 
 {
   uint uVar1;
@@ -64949,8 +64908,8 @@ cRBT_GP_CullTriangles<R_TG_Handle,R_TG_Handle,R_TG_Handle,enum_GFX_GP_PASS,R_TG_
   local_18 = __security_cookie ^ (ulonglong)auStackY_1a8;
   memset(&local_138,0,0x118);
   uVar1 = R_TG_AddTask<R_TG_Handle,R_TG_Handle,enum_GFX_GP_PASS,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,enum_GFX_GP_PASS,bool>
-                    (context,g_R_TG_Def_RBT_GP_CullTriangles.m_index,&local_138,<args_0>,<args_1>,
-                     <args_2>,<args_3>,<args_4>,<args_5>,<args_6>,<args_7>,<args_8>,<args_9>);
+                    (context,g_R_TG_Def_RBT_GP_CullTriangles.m_index,&local_138,args_0,args_1,args_2
+                     ,args_3,args_4,args_5,args_6,args_7,args_8,args_9);
   return uVar1;
 }
 
@@ -65130,7 +65089,7 @@ _dynamic_initializer_for__g_R_TG_Def_RBT_Sunshadow_GenerateTransShadowMaskDilati
 
 uint __cdecl
 cRBT_Sunshadow_GenerateTransShadowMaskDilationAndTAA<R_TG_Handle,R_TG_Handle,R_TG_Handle>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>,R_TG_Handle *<args_2>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1,R_TG_Handle *args_2)
 
 {
   uint uVar1;
@@ -65141,14 +65100,14 @@ cRBT_Sunshadow_GenerateTransShadowMaskDilationAndTAA<R_TG_Handle,R_TG_Handle,R_T
   local_28 = __security_cookie ^ (ulonglong)auStackY_178;
   memset(&local_148,0,0x118);
   local_148.handleArgCount = local_148.handleArgCount + 1;
-  local_148.handleArgs[0] = &<args_0>->index;
+  local_148.handleArgs[0] = &args_0->index;
   if (0x1d < local_148.handleArgCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.h",0x7a,
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_148.handleArgs[local_148.handleArgCount] = &<args_1>->index;
+  local_148.handleArgs[local_148.handleArgCount] = &args_1->index;
   local_148.handleArgCount = local_148.handleArgCount + 1;
   if (0x1d < local_148.handleArgCount) {
                     /* WARNING: Subroutine does not return */
@@ -65156,7 +65115,7 @@ cRBT_Sunshadow_GenerateTransShadowMaskDilationAndTAA<R_TG_Handle,R_TG_Handle,R_T
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_148.handleArgs[local_148.handleArgCount] = &<args_2>->index;
+  local_148.handleArgs[local_148.handleArgCount] = &args_2->index;
   local_148.handleArgCount = local_148.handleArgCount + 1;
   uVar1 = R_TG_AddTask(context,g_R_TG_Def_RBT_Sunshadow_GenerateTransShadowMaskDilationAndTAA.
                                m_index,&local_148);
@@ -66311,8 +66270,8 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_RBT_GP_GenerateClusterTriOffse
 
 uint __cdecl
 cRBT_GP_GenerateClusterTriOffsets<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,enum_GFX_GP_PASS>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>,R_TG_Handle *<args_2>,
-          R_TG_Handle *<args_3>,GFX_GP_PASS *<args_4>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1,R_TG_Handle *args_2,
+          R_TG_Handle *args_3,GFX_GP_PASS *args_4)
 
 {
   uint uVar1;
@@ -66323,14 +66282,14 @@ cRBT_GP_GenerateClusterTriOffsets<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handl
   local_38 = __security_cookie ^ (ulonglong)auStackY_188;
   memset(&local_158,0,0x118);
   local_158.handleArgCount = local_158.handleArgCount + 1;
-  local_158.handleArgs[0] = &<args_0>->index;
+  local_158.handleArgs[0] = &args_0->index;
   if (0x1d < local_158.handleArgCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.h",0x7a,
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[local_158.handleArgCount] = &<args_1>->index;
+  local_158.handleArgs[local_158.handleArgCount] = &args_1->index;
   local_158.handleArgCount = local_158.handleArgCount + 1;
   if (0x1d < local_158.handleArgCount) {
                     /* WARNING: Subroutine does not return */
@@ -66338,7 +66297,7 @@ cRBT_GP_GenerateClusterTriOffsets<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handl
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[local_158.handleArgCount] = &<args_2>->index;
+  local_158.handleArgs[local_158.handleArgCount] = &args_2->index;
   uVar1 = local_158.handleArgCount + 1;
   if (0x1d < uVar1) {
     local_158.handleArgCount = uVar1;
@@ -66347,7 +66306,7 @@ cRBT_GP_GenerateClusterTriOffsets<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handl
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[uVar1] = &<args_3>->index;
+  local_158.handleArgs[uVar1] = &args_3->index;
   local_158.handleArgCount = local_158.handleArgCount + 2;
   if (0x1d < local_158.handleArgCount) {
                     /* WARNING: Subroutine does not return */
@@ -66355,7 +66314,7 @@ cRBT_GP_GenerateClusterTriOffsets<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handl
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.paramArgs[local_158.paramArgCount] = *<args_4>;
+  local_158.paramArgs[local_158.paramArgCount] = *args_4;
   local_158.paramArgCount = local_158.paramArgCount + 1;
   uVar1 = R_TG_AddTask(context,g_R_TG_Def_RBT_GP_GenerateClusterTriOffsets.m_index,&local_158);
   return uVar1;
@@ -70060,7 +70019,7 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_RBTD_DrawPrimitives_Offscreen_
 
 uint __cdecl
 cRBTD_DrawPrimitives_Offscreen<R_TG_Handle,R_TG_Handle>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1)
 
 {
   uint uVar1;
@@ -70071,14 +70030,14 @@ cRBTD_DrawPrimitives_Offscreen<R_TG_Handle,R_TG_Handle>
   local_18 = __security_cookie ^ (ulonglong)auStackY_168;
   memset(&local_138,0,0x118);
   local_138.handleArgCount = local_138.handleArgCount + 1;
-  local_138.handleArgs[0] = &<args_0>->index;
+  local_138.handleArgs[0] = &args_0->index;
   if (0x1d < local_138.handleArgCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.h",0x7a,
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_138.handleArgs[local_138.handleArgCount] = &<args_1>->index;
+  local_138.handleArgs[local_138.handleArgCount] = &args_1->index;
   local_138.handleArgCount = local_138.handleArgCount + 1;
   uVar1 = R_TG_AddTask(context,g_R_TG_Def_RBTD_DrawPrimitives_Offscreen.m_index,&local_138);
   return uVar1;
@@ -70186,7 +70145,7 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_RBTD_DrawPrimitives_Offscreen_
 
 uint __cdecl
 cRBTD_DrawPrimitives_Offscreen_VRS<R_TG_Handle,R_TG_Handle>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1)
 
 {
   uint uVar1;
@@ -70197,14 +70156,14 @@ cRBTD_DrawPrimitives_Offscreen_VRS<R_TG_Handle,R_TG_Handle>
   local_18 = __security_cookie ^ (ulonglong)auStackY_168;
   memset(&local_138,0,0x118);
   local_138.handleArgCount = local_138.handleArgCount + 1;
-  local_138.handleArgs[0] = &<args_0>->index;
+  local_138.handleArgs[0] = &args_0->index;
   if (0x1d < local_138.handleArgCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.h",0x7a,
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_138.handleArgs[local_138.handleArgCount] = &<args_1>->index;
+  local_138.handleArgs[local_138.handleArgCount] = &args_1->index;
   local_138.handleArgCount = local_138.handleArgCount + 1;
   uVar1 = R_TG_AddTask(context,g_R_TG_Def_RBTD_DrawPrimitives_Offscreen_VRS.m_index,&local_138);
   return uVar1;
@@ -70281,8 +70240,8 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_RBT_GP_InitDrawIndirectArgs__(
 
 uint __cdecl
 cRBT_GP_InitDrawIndirectArgs<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,enum_GFX_GP_PASS,bool>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>,R_TG_Handle *<args_2>,
-          R_TG_Handle *<args_3>,GFX_GP_PASS *<args_4>,bool *<args_5>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1,R_TG_Handle *args_2,
+          R_TG_Handle *args_3,GFX_GP_PASS *args_4,bool *args_5)
 
 {
   uint uVar1;
@@ -70293,8 +70252,8 @@ cRBT_GP_InitDrawIndirectArgs<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,enu
   local_18 = __security_cookie ^ (ulonglong)auStackY_188;
   memset(&local_138,0,0x118);
   uVar1 = R_TG_AddTask<R_TG_Handle,R_TG_Handle,R_TG_Handle,enum_GFX_GP_PASS,bool>
-                    (context,g_R_TG_Def_RBT_GP_InitDrawIndirectArgs.m_index,&local_138,<args_0>,
-                     <args_1>,<args_2>,<args_3>,<args_4>,<args_5>);
+                    (context,g_R_TG_Def_RBT_GP_InitDrawIndirectArgs.m_index,&local_138,args_0,args_1
+                     ,args_2,args_3,args_4,args_5);
   return uVar1;
 }
 
@@ -70340,8 +70299,8 @@ RBTD_DrawPrimitives_Overlay
     local_68._20_4_ = *(undefined4 *)((longlong)&(pRVar1->m_tracking).m_name + 4);
     local_68._24_4_ = *(undefined4 *)&(pRVar1->m_tracking).m_location;
     local_68._28_4_ = *(undefined4 *)((longlong)&(pRVar1->m_tracking).m_location + 4);
-    local_48._0_4_ = local_68._0_4_;
     local_48._4_4_ = local_68._4_4_;
+    local_48._0_4_ = local_68._0_4_;
     local_48._8_4_ = local_68._8_4_;
     local_48._12_4_ = local_68._12_4_;
     local_48._16_4_ = local_68._16_4_;
@@ -70370,8 +70329,8 @@ RBTD_DrawPrimitives_Overlay
     local_28._8_8_ = *(undefined8 *)&(taskInfo->rtGroup).m_colorRts[0].field_0x8;
     local_28._16_8_ = *(undefined8 *)&(taskInfo->rtGroup).m_colorRts[0].field_0x10;
     local_28._24_8_ = *(undefined8 *)&(taskInfo->rtGroup).m_colorRts[0].field_0x18;
-    local_48._0_4_ = local_68._0_4_;
     local_48._4_4_ = local_68._4_4_;
+    local_48._0_4_ = local_68._0_4_;
     local_68._0_8_ = gfxContext->source;
     local_48._8_4_ = local_68._8_4_;
     local_48._12_4_ = local_68._12_4_;
@@ -70776,7 +70735,7 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_RBTD_DrawPrimitives_Overlay__(
 
 uint __cdecl
 cRBTD_DrawPrimitives_Overlay<R_TG_Handle,R_TG_Handle>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1)
 
 {
   uint uVar1;
@@ -70787,14 +70746,14 @@ cRBTD_DrawPrimitives_Overlay<R_TG_Handle,R_TG_Handle>
   local_18 = __security_cookie ^ (ulonglong)auStackY_168;
   memset(&local_138,0,0x118);
   local_138.handleArgCount = local_138.handleArgCount + 1;
-  local_138.handleArgs[0] = &<args_0>->index;
+  local_138.handleArgs[0] = &args_0->index;
   if (0x1d < local_138.handleArgCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.h",0x7a,
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_138.handleArgs[local_138.handleArgCount] = &<args_1>->index;
+  local_138.handleArgs[local_138.handleArgCount] = &args_1->index;
   local_138.handleArgCount = local_138.handleArgCount + 1;
   uVar1 = R_TG_AddTask(context,g_R_TG_Def_RBTD_DrawPrimitives_Overlay.m_index,&local_138);
   return uVar1;
@@ -71002,9 +70961,9 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_RBT_SunShadow_DrawTranslucent_
 
 uint __cdecl
 cRBT_GP_ExpandIndexBuffers<R_TG_Handle,R_TG_Handle,R_TG_Handle,enum_GFX_GP_PASS,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,enum_GFX_GP_PASS,bool>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>,R_TG_Handle *<args_2>,
-          GFX_GP_PASS *<args_3>,R_TG_Handle *<args_4>,R_TG_Handle *<args_5>,R_TG_Handle *<args_6>,
-          R_TG_Handle *<args_7>,GFX_GP_PASS *<args_8>,bool *<args_9>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1,R_TG_Handle *args_2,
+          GFX_GP_PASS *args_3,R_TG_Handle *args_4,R_TG_Handle *args_5,R_TG_Handle *args_6,
+          R_TG_Handle *args_7,GFX_GP_PASS *args_8,bool *args_9)
 
 {
   uint uVar1;
@@ -71015,9 +70974,8 @@ cRBT_GP_ExpandIndexBuffers<R_TG_Handle,R_TG_Handle,R_TG_Handle,enum_GFX_GP_PASS,
   local_18 = __security_cookie ^ (ulonglong)auStackY_1a8;
   memset(&local_138,0,0x118);
   uVar1 = R_TG_AddTask<R_TG_Handle,R_TG_Handle,enum_GFX_GP_PASS,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,enum_GFX_GP_PASS,bool>
-                    (context,g_R_TG_Def_RBT_GP_ExpandIndexBuffers.m_index,&local_138,<args_0>,
-                     <args_1>,<args_2>,<args_3>,<args_4>,<args_5>,<args_6>,<args_7>,<args_8>,
-                     <args_9>);
+                    (context,g_R_TG_Def_RBT_GP_ExpandIndexBuffers.m_index,&local_138,args_0,args_1,
+                     args_2,args_3,args_4,args_5,args_6,args_7,args_8,args_9);
   return uVar1;
 }
 
@@ -71043,9 +71001,9 @@ cRBT_GP_ExpandIndexBuffers<R_TG_Handle,R_TG_Handle,R_TG_Handle,enum_GFX_GP_PASS,
 
 uint __cdecl
 cRBT_SunShadow_DrawTranslucent<R_TG_Handle,R_TG_Handle,unsigned_int,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>,uint *<args_2>,
-          R_TG_Handle *<args_3>,R_TG_Handle *<args_4>,R_TG_Handle *<args_5>,R_TG_Handle *<args_6>,
-          R_TG_Handle *<args_7>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1,uint *args_2,
+          R_TG_Handle *args_3,R_TG_Handle *args_4,R_TG_Handle *args_5,R_TG_Handle *args_6,
+          R_TG_Handle *args_7)
 
 {
   uint uVar1;
@@ -71056,15 +71014,15 @@ cRBT_SunShadow_DrawTranslucent<R_TG_Handle,R_TG_Handle,unsigned_int,R_TG_Handle,
   local_38 = __security_cookie ^ (ulonglong)auStackY_188;
   memset(&local_158,0,0x118);
   local_158.handleArgCount = local_158.handleArgCount + 1;
-  local_158.handleArgs[0] = &<args_0>->index;
+  local_158.handleArgs[0] = &args_0->index;
   if (0x1d < local_158.handleArgCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.h",0x7a,
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  uVar1 = *<args_2>;
-  local_158.handleArgs[local_158.handleArgCount] = &<args_1>->index;
+  uVar1 = *args_2;
+  local_158.handleArgs[local_158.handleArgCount] = &args_1->index;
   local_158.handleArgCount = local_158.handleArgCount + 1;
   if (0x1d < local_158.handleArgCount) {
                     /* WARNING: Subroutine does not return */
@@ -71080,7 +71038,7 @@ cRBT_SunShadow_DrawTranslucent<R_TG_Handle,R_TG_Handle,unsigned_int,R_TG_Handle,
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[local_158.handleArgCount] = &<args_3>->index;
+  local_158.handleArgs[local_158.handleArgCount] = &args_3->index;
   uVar1 = local_158.handleArgCount + 1;
   if (0x1d < uVar1) {
     local_158.handleArgCount = uVar1;
@@ -71089,7 +71047,7 @@ cRBT_SunShadow_DrawTranslucent<R_TG_Handle,R_TG_Handle,unsigned_int,R_TG_Handle,
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[uVar1] = &<args_4>->index;
+  local_158.handleArgs[uVar1] = &args_4->index;
   uVar1 = local_158.handleArgCount + 2;
   if (0x1d < uVar1) {
     local_158.handleArgCount = uVar1;
@@ -71098,7 +71056,7 @@ cRBT_SunShadow_DrawTranslucent<R_TG_Handle,R_TG_Handle,unsigned_int,R_TG_Handle,
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[uVar1] = &<args_5>->index;
+  local_158.handleArgs[uVar1] = &args_5->index;
   uVar1 = local_158.handleArgCount + 3;
   if (0x1d < uVar1) {
     local_158.handleArgCount = uVar1;
@@ -71107,7 +71065,7 @@ cRBT_SunShadow_DrawTranslucent<R_TG_Handle,R_TG_Handle,unsigned_int,R_TG_Handle,
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[uVar1] = &<args_6>->index;
+  local_158.handleArgs[uVar1] = &args_6->index;
   uVar1 = local_158.handleArgCount + 4;
   if (0x1d < uVar1) {
     local_158.handleArgCount = uVar1;
@@ -71116,7 +71074,7 @@ cRBT_SunShadow_DrawTranslucent<R_TG_Handle,R_TG_Handle,unsigned_int,R_TG_Handle,
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[uVar1] = &<args_7>->index;
+  local_158.handleArgs[uVar1] = &args_7->index;
   local_158.handleArgCount = local_158.handleArgCount + 5;
   uVar1 = R_TG_AddTask(context,g_R_TG_Def_RBT_SunShadow_DrawTranslucent.m_index,&local_158);
   return uVar1;
@@ -71191,8 +71149,7 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_RBTD_Overlay__(void)
 /* WARNING: Enum "D3D12_RESOURCE_STATES": Some values do not have unique names */
 
 uint __cdecl
-cRBTD_Overlay<R_TG_Handle,R_TG_Handle>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>)
+cRBTD_Overlay<R_TG_Handle,R_TG_Handle>(R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1)
 
 {
   uint uVar1;
@@ -71203,14 +71160,14 @@ cRBTD_Overlay<R_TG_Handle,R_TG_Handle>
   local_18 = __security_cookie ^ (ulonglong)auStackY_168;
   memset(&local_138,0,0x118);
   local_138.handleArgCount = local_138.handleArgCount + 1;
-  local_138.handleArgs[0] = &<args_0>->index;
+  local_138.handleArgs[0] = &args_0->index;
   if (0x1d < local_138.handleArgCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.h",0x7a,
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_138.handleArgs[local_138.handleArgCount] = &<args_1>->index;
+  local_138.handleArgs[local_138.handleArgCount] = &args_1->index;
   local_138.handleArgCount = local_138.handleArgCount + 1;
   uVar1 = R_TG_AddTask(context,g_R_TG_Def_RBTD_Overlay.m_index,&local_138);
   return uVar1;
@@ -71540,7 +71497,7 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_RBT_Draw2D_RTT__(void)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "D3D12_RESOURCE_STATES": Some values do not have unique names */
 
-uint __cdecl cRBT_Draw2D_RTT<R_TG_Handle>(R_TG_Script *context,R_TG_Handle *<args_0>)
+uint __cdecl cRBT_Draw2D_RTT<R_TG_Handle>(R_TG_Script *context,R_TG_Handle *args_0)
 
 {
   uint uVar1;
@@ -71551,7 +71508,7 @@ uint __cdecl cRBT_Draw2D_RTT<R_TG_Handle>(R_TG_Script *context,R_TG_Handle *<arg
   local_18 = __security_cookie ^ (ulonglong)auStack_158;
   memset(&local_138,0,0x118);
   local_138.handleArgCount = local_138.handleArgCount + 1;
-  local_138.handleArgs[0] = &<args_0>->index;
+  local_138.handleArgs[0] = &args_0->index;
   uVar1 = R_TG_AddTask(context,g_R_TG_Def_RBT_Draw2D_RTT.m_index,&local_138);
   return uVar1;
 }
@@ -71722,7 +71679,7 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_RBTD_Rtt_Overlay__(void)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "D3D12_RESOURCE_STATES": Some values do not have unique names */
 
-uint __cdecl cRBTD_Rtt_Overlay<R_TG_Handle>(R_TG_Script *context,R_TG_Handle *<args_0>)
+uint __cdecl cRBTD_Rtt_Overlay<R_TG_Handle>(R_TG_Script *context,R_TG_Handle *args_0)
 
 {
   uint uVar1;
@@ -71733,7 +71690,7 @@ uint __cdecl cRBTD_Rtt_Overlay<R_TG_Handle>(R_TG_Script *context,R_TG_Handle *<a
   local_18 = __security_cookie ^ (ulonglong)auStack_158;
   memset(&local_138,0,0x118);
   local_138.handleArgCount = local_138.handleArgCount + 1;
-  local_138.handleArgs[0] = &<args_0>->index;
+  local_138.handleArgs[0] = &args_0->index;
   uVar1 = R_TG_AddTask(context,g_R_TG_Def_RBTD_Rtt_Overlay.m_index,&local_138);
   return uVar1;
 }
@@ -72037,7 +71994,7 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_RBT_SunShadow_Resolve__(void)
 
 uint __cdecl
 cRBT_SunShadow_Resolve<R_TG_Handle,int,R_TG_Handle>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,int *<args_1>,R_TG_Handle *<args_2>)
+          (R_TG_Script *context,R_TG_Handle *args_0,int *args_1,R_TG_Handle *args_2)
 
 {
   uint uVar1;
@@ -72048,8 +72005,8 @@ cRBT_SunShadow_Resolve<R_TG_Handle,int,R_TG_Handle>
   local_18 = __security_cookie ^ (ulonglong)auStackY_168;
   memset(&local_138,0,0x118);
   uVar1 = R_TG_AddTask<int,R_TG_Handle>
-                    (context,g_R_TG_Def_RBT_SunShadow_Resolve.m_index,&local_138,<args_0>,<args_1>,
-                     <args_2>);
+                    (context,g_R_TG_Def_RBT_SunShadow_Resolve.m_index,&local_138,args_0,args_1,
+                     args_2);
   return uVar1;
 }
 
@@ -72075,7 +72032,7 @@ cRBT_SunShadow_Resolve<R_TG_Handle,int,R_TG_Handle>
 
 uint __cdecl
 cRBT_SunShadow_Resolve<R_TG_Handle,unsigned_int,R_TG_Handle>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,uint *<args_1>,R_TG_Handle *<args_2>)
+          (R_TG_Script *context,R_TG_Handle *args_0,uint *args_1,R_TG_Handle *args_2)
 
 {
   uint uVar1;
@@ -72086,14 +72043,14 @@ cRBT_SunShadow_Resolve<R_TG_Handle,unsigned_int,R_TG_Handle>
   local_28 = __security_cookie ^ (ulonglong)auStackY_178;
   memset(&local_148,0,0x118);
   local_148.handleArgCount = local_148.handleArgCount + 1;
-  local_148.handleArgs[0] = &<args_0>->index;
+  local_148.handleArgs[0] = &args_0->index;
   if (0x1d < local_148.handleArgCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.h",0x83,
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_148.paramArgs[local_148.paramArgCount] = *<args_1>;
+  local_148.paramArgs[local_148.paramArgCount] = *args_1;
   local_148.paramArgCount = local_148.paramArgCount + 1;
   if (0x1d < local_148.handleArgCount) {
                     /* WARNING: Subroutine does not return */
@@ -72101,7 +72058,7 @@ cRBT_SunShadow_Resolve<R_TG_Handle,unsigned_int,R_TG_Handle>
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_148.handleArgs[local_148.handleArgCount] = &<args_2>->index;
+  local_148.handleArgs[local_148.handleArgCount] = &args_2->index;
   local_148.handleArgCount = local_148.handleArgCount + 1;
   uVar1 = R_TG_AddTask(context,g_R_TG_Def_RBT_SunShadow_Resolve.m_index,&local_148);
   return uVar1;
@@ -72179,8 +72136,8 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_RBT_GPV_VisibilityBufferPrepas
 
 uint __cdecl
 cRBT_GPV_VisibilityBufferPrepass<R_TG_Handle,R_TG_Handle,R_TG_Handle,enum_GFX_GP_PASS,R_TG_Handle,enum_GFX_GP_PASS>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>,R_TG_Handle *<args_2>,
-          GFX_GP_PASS *<args_3>,R_TG_Handle *<args_4>,GFX_GP_PASS *<args_5>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1,R_TG_Handle *args_2,
+          GFX_GP_PASS *args_3,R_TG_Handle *args_4,GFX_GP_PASS *args_5)
 
 {
   uint uVar1;
@@ -72191,8 +72148,8 @@ cRBT_GPV_VisibilityBufferPrepass<R_TG_Handle,R_TG_Handle,R_TG_Handle,enum_GFX_GP
   local_18 = __security_cookie ^ (ulonglong)auStackY_188;
   memset(&local_138,0,0x118);
   uVar1 = R_TG_AddTask<R_TG_Handle,R_TG_Handle,enum_GFX_GP_PASS,R_TG_Handle,enum_GFX_GP_PASS>
-                    (context,g_R_TG_Def_RBT_GPV_VisibilityBufferPrepass.m_index,&local_138,<args_0>,
-                     <args_1>,<args_2>,<args_3>,<args_4>,<args_5>);
+                    (context,g_R_TG_Def_RBT_GPV_VisibilityBufferPrepass.m_index,&local_138,args_0,
+                     args_1,args_2,args_3,args_4,args_5);
   return uVar1;
 }
 
@@ -72588,8 +72545,7 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_RBT_SunShadow_DepthReadBarrier
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "D3D12_RESOURCE_STATES": Some values do not have unique names */
 
-uint __cdecl
-cRBT_SunShadow_DepthReadBarrier<R_TG_Handle>(R_TG_Script *context,R_TG_Handle *<args_0>)
+uint __cdecl cRBT_SunShadow_DepthReadBarrier<R_TG_Handle>(R_TG_Script *context,R_TG_Handle *args_0)
 
 {
   uint uVar1;
@@ -72600,7 +72556,7 @@ cRBT_SunShadow_DepthReadBarrier<R_TG_Handle>(R_TG_Script *context,R_TG_Handle *<
   local_18 = __security_cookie ^ (ulonglong)auStack_158;
   memset(&local_138,0,0x118);
   local_138.handleArgCount = local_138.handleArgCount + 1;
-  local_138.handleArgs[0] = &<args_0>->index;
+  local_138.handleArgs[0] = &args_0->index;
   uVar1 = R_TG_AddTask(context,g_R_TG_Def_RBT_SunShadow_DepthReadBarrier.m_index,&local_138);
   return uVar1;
 }
@@ -73027,8 +72983,8 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_RBT_GPV_VisibilityBufferPrepas
 
 uint __cdecl
 cRBT_GPV_VisibilityBufferPrepassMSAA<R_TG_Handle,R_TG_Handle,R_TG_Handle,enum_GFX_GP_PASS,R_TG_Handle,enum_GFX_GP_PASS>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>,R_TG_Handle *<args_2>,
-          GFX_GP_PASS *<args_3>,R_TG_Handle *<args_4>,GFX_GP_PASS *<args_5>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1,R_TG_Handle *args_2,
+          GFX_GP_PASS *args_3,R_TG_Handle *args_4,GFX_GP_PASS *args_5)
 
 {
   uint uVar1;
@@ -73040,7 +72996,7 @@ cRBT_GPV_VisibilityBufferPrepassMSAA<R_TG_Handle,R_TG_Handle,R_TG_Handle,enum_GF
   memset(&local_138,0,0x118);
   uVar1 = R_TG_AddTask<R_TG_Handle,R_TG_Handle,enum_GFX_GP_PASS,R_TG_Handle,enum_GFX_GP_PASS>
                     (context,g_R_TG_Def_RBT_GPV_VisibilityBufferPrepassMSAA.m_index,&local_138,
-                     <args_0>,<args_1>,<args_2>,<args_3>,<args_4>,<args_5>);
+                     args_0,args_1,args_2,args_3,args_4,args_5);
   return uVar1;
 }
 
@@ -73299,8 +73255,8 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_RBT_Draw2D_Hud__(void)
 
 uint __cdecl
 cRBT_Draw2D_Hud<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>,R_TG_Handle *<args_2>,
-          R_TG_Handle *<args_3>,R_TG_Handle *<args_4>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1,R_TG_Handle *args_2,
+          R_TG_Handle *args_3,R_TG_Handle *args_4)
 
 {
   uint uVar1;
@@ -73311,14 +73267,14 @@ cRBT_Draw2D_Hud<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
   local_38 = __security_cookie ^ (ulonglong)auStackY_188;
   memset(&local_158,0,0x118);
   local_158.handleArgCount = local_158.handleArgCount + 1;
-  local_158.handleArgs[0] = &<args_0>->index;
+  local_158.handleArgs[0] = &args_0->index;
   if (0x1d < local_158.handleArgCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.h",0x7a,
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[local_158.handleArgCount] = &<args_1>->index;
+  local_158.handleArgs[local_158.handleArgCount] = &args_1->index;
   local_158.handleArgCount = local_158.handleArgCount + 1;
   if (0x1d < local_158.handleArgCount) {
                     /* WARNING: Subroutine does not return */
@@ -73326,7 +73282,7 @@ cRBT_Draw2D_Hud<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[local_158.handleArgCount] = &<args_2>->index;
+  local_158.handleArgs[local_158.handleArgCount] = &args_2->index;
   uVar1 = local_158.handleArgCount + 1;
   if (0x1d < uVar1) {
     local_158.handleArgCount = uVar1;
@@ -73335,7 +73291,7 @@ cRBT_Draw2D_Hud<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[uVar1] = &<args_3>->index;
+  local_158.handleArgs[uVar1] = &args_3->index;
   uVar1 = local_158.handleArgCount + 2;
   if (0x1d < uVar1) {
     local_158.handleArgCount = uVar1;
@@ -73344,7 +73300,7 @@ cRBT_Draw2D_Hud<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[uVar1] = &<args_4>->index;
+  local_158.handleArgs[uVar1] = &args_4->index;
   local_158.handleArgCount = local_158.handleArgCount + 3;
   uVar1 = R_TG_AddTask(context,g_R_TG_Def_RBT_Draw2D_Hud.m_index,&local_158);
   return uVar1;
@@ -73420,9 +73376,9 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_RBTD_DV_Show3DDebug__(void)
 
 uint __cdecl
 cRBTD_DV_Show3DDebug<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>,R_TG_Handle *<args_2>,
-          R_TG_Handle *<args_3>,R_TG_Handle *<args_4>,R_TG_Handle *<args_5>,R_TG_Handle *<args_6>,
-          R_TG_Handle *<args_7>,R_TG_Handle *<args_8>,R_TG_Handle *<args_9>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1,R_TG_Handle *args_2,
+          R_TG_Handle *args_3,R_TG_Handle *args_4,R_TG_Handle *args_5,R_TG_Handle *args_6,
+          R_TG_Handle *args_7,R_TG_Handle *args_8,R_TG_Handle *args_9)
 
 {
   uint uVar1;
@@ -73433,8 +73389,8 @@ cRBTD_DV_Show3DDebug<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle
   local_18 = __security_cookie ^ (ulonglong)auStackY_1a8;
   memset(&local_138,0,0x118);
   uVar1 = R_TG_AddTask<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
-                    (context,g_R_TG_Def_RBTD_DV_Show3DDebug.m_index,&local_138,<args_0>,<args_1>,
-                     <args_2>,<args_3>,<args_4>,<args_5>,<args_6>,<args_7>,<args_8>,<args_9>);
+                    (context,g_R_TG_Def_RBTD_DV_Show3DDebug.m_index,&local_138,args_0,args_1,args_2,
+                     args_3,args_4,args_5,args_6,args_7,args_8,args_9);
   return uVar1;
 }
 
@@ -73903,9 +73859,9 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_RBT_GP_ReadBackGPStats__(void)
 
 uint __cdecl
 cRBT_GP_ReadBackGPStats<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,enum_GFX_GP_PASS,bool>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>,R_TG_Handle *<args_2>,
-          R_TG_Handle *<args_3>,R_TG_Handle *<args_4>,R_TG_Handle *<args_5>,GFX_GP_PASS *<args_6>,
-          bool *<args_7>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1,R_TG_Handle *args_2,
+          R_TG_Handle *args_3,R_TG_Handle *args_4,R_TG_Handle *args_5,GFX_GP_PASS *args_6,
+          bool *args_7)
 
 {
   uint uVar1;
@@ -73916,18 +73872,18 @@ cRBT_GP_ReadBackGPStats<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Han
   local_28 = __security_cookie ^ (ulonglong)auStackY_198;
   memset(&local_148,0,0x118);
   local_148.handleArgCount = local_148.handleArgCount + 1;
-  local_148.handleArgs[0] = &<args_0>->index;
+  local_148.handleArgs[0] = &args_0->index;
   if (0x1d < local_148.handleArgCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.h",0x7a,
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_148.handleArgs[local_148.handleArgCount] = &<args_1>->index;
+  local_148.handleArgs[local_148.handleArgCount] = &args_1->index;
   local_148.handleArgCount = local_148.handleArgCount + 1;
   uVar1 = R_TG_AddTask<R_TG_Handle,R_TG_Handle,R_TG_Handle,enum_GFX_GP_PASS,bool>
-                    (context,g_R_TG_Def_RBT_GP_ReadBackGPStats.m_index,&local_148,<args_2>,<args_3>,
-                     <args_4>,<args_5>,<args_6>,<args_7>);
+                    (context,g_R_TG_Def_RBT_GP_ReadBackGPStats.m_index,&local_148,args_2,args_3,
+                     args_4,args_5,args_6,args_7);
   return uVar1;
 }
 
@@ -74075,7 +74031,7 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_RBT_Draw2D_BeforePostFX__(void
 
 uint __cdecl
 cRBT_Draw2D_BeforePostFX<R_TG_Handle,R_TG_Handle,R_TG_Handle>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>,R_TG_Handle *<args_2>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1,R_TG_Handle *args_2)
 
 {
   uint uVar1;
@@ -74086,14 +74042,14 @@ cRBT_Draw2D_BeforePostFX<R_TG_Handle,R_TG_Handle,R_TG_Handle>
   local_28 = __security_cookie ^ (ulonglong)auStackY_178;
   memset(&local_148,0,0x118);
   local_148.handleArgCount = local_148.handleArgCount + 1;
-  local_148.handleArgs[0] = &<args_0>->index;
+  local_148.handleArgs[0] = &args_0->index;
   if (0x1d < local_148.handleArgCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.h",0x7a,
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_148.handleArgs[local_148.handleArgCount] = &<args_1>->index;
+  local_148.handleArgs[local_148.handleArgCount] = &args_1->index;
   local_148.handleArgCount = local_148.handleArgCount + 1;
   if (0x1d < local_148.handleArgCount) {
                     /* WARNING: Subroutine does not return */
@@ -74101,7 +74057,7 @@ cRBT_Draw2D_BeforePostFX<R_TG_Handle,R_TG_Handle,R_TG_Handle>
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_148.handleArgs[local_148.handleArgCount] = &<args_2>->index;
+  local_148.handleArgs[local_148.handleArgCount] = &args_2->index;
   local_148.handleArgCount = local_148.handleArgCount + 1;
   uVar1 = R_TG_AddTask(context,g_R_TG_Def_RBT_Draw2D_BeforePostFX.m_index,&local_148);
   return uVar1;
@@ -74179,8 +74135,8 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_RBT_GP_CreateBuffers__(void)
 
 uint __cdecl
 cRBT_GP_CreateBuffers<unsigned_int,R_TG_Handle,R_TG_Handle,R_TG_Handle>
-          (R_TG_Script *context,uint *<args_0>,R_TG_Handle *<args_1>,R_TG_Handle *<args_2>,
-          R_TG_Handle *<args_3>)
+          (R_TG_Script *context,uint *args_0,R_TG_Handle *args_1,R_TG_Handle *args_2,
+          R_TG_Handle *args_3)
 
 {
   uint uVar1;
@@ -74190,7 +74146,7 @@ cRBT_GP_CreateBuffers<unsigned_int,R_TG_Handle,R_TG_Handle,R_TG_Handle>
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_178;
   memset(&local_148,0,0x118);
-  local_148.paramArgs[0] = *<args_0>;
+  local_148.paramArgs[0] = *args_0;
   local_148.paramArgCount = local_148.paramArgCount + 1;
   if (0x1d < local_148.handleArgCount) {
                     /* WARNING: Subroutine does not return */
@@ -74198,7 +74154,7 @@ cRBT_GP_CreateBuffers<unsigned_int,R_TG_Handle,R_TG_Handle,R_TG_Handle>
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_148.handleArgs[local_148.handleArgCount] = &<args_1>->index;
+  local_148.handleArgs[local_148.handleArgCount] = &args_1->index;
   local_148.handleArgCount = local_148.handleArgCount + 1;
   if (0x1d < local_148.handleArgCount) {
                     /* WARNING: Subroutine does not return */
@@ -74206,7 +74162,7 @@ cRBT_GP_CreateBuffers<unsigned_int,R_TG_Handle,R_TG_Handle,R_TG_Handle>
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_148.handleArgs[local_148.handleArgCount] = &<args_2>->index;
+  local_148.handleArgs[local_148.handleArgCount] = &args_2->index;
   uVar1 = local_148.handleArgCount + 1;
   if (0x1d < uVar1) {
     local_148.handleArgCount = uVar1;
@@ -74215,7 +74171,7 @@ cRBT_GP_CreateBuffers<unsigned_int,R_TG_Handle,R_TG_Handle,R_TG_Handle>
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_148.handleArgs[uVar1] = &<args_3>->index;
+  local_148.handleArgs[uVar1] = &args_3->index;
   local_148.handleArgCount = local_148.handleArgCount + 2;
   uVar1 = R_TG_AddTask(context,g_R_TG_Def_RBT_GP_CreateBuffers.m_index,&local_148);
   return uVar1;
@@ -74374,9 +74330,9 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_RBT_GP_CreatePassBuffers__(voi
 
 uint __cdecl
 cRBT_GP_CreatePassBuffers<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>,R_TG_Handle *<args_2>,
-          R_TG_Handle *<args_3>,R_TG_Handle *<args_4>,R_TG_Handle *<args_5>,R_TG_Handle *<args_6>,
-          R_TG_Handle *<args_7>,R_TG_Handle *<args_8>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1,R_TG_Handle *args_2,
+          R_TG_Handle *args_3,R_TG_Handle *args_4,R_TG_Handle *args_5,R_TG_Handle *args_6,
+          R_TG_Handle *args_7,R_TG_Handle *args_8)
 
 {
   uint uVar1;
@@ -74387,8 +74343,8 @@ cRBT_GP_CreatePassBuffers<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_H
   local_18 = __security_cookie ^ (ulonglong)auStackY_198;
   memset(&local_138,0,0x118);
   uVar1 = R_TG_AddTask<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
-                    (context,g_R_TG_Def_RBT_GP_CreatePassBuffers.m_index,&local_138,<args_0>,
-                     <args_1>,<args_2>,<args_3>,<args_4>,<args_5>,<args_6>,<args_7>,<args_8>);
+                    (context,g_R_TG_Def_RBT_GP_CreatePassBuffers.m_index,&local_138,args_0,args_1,
+                     args_2,args_3,args_4,args_5,args_6,args_7,args_8);
   return uVar1;
 }
 
@@ -74463,7 +74419,7 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_RBT_Draw2D_BackupScopeReticle_
 
 uint __cdecl
 cRBT_Draw2D_BackupScopeReticle<R_TG_Handle,R_TG_Handle,R_TG_Handle>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>,R_TG_Handle *<args_2>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1,R_TG_Handle *args_2)
 
 {
   uint uVar1;
@@ -74474,14 +74430,14 @@ cRBT_Draw2D_BackupScopeReticle<R_TG_Handle,R_TG_Handle,R_TG_Handle>
   local_28 = __security_cookie ^ (ulonglong)auStackY_178;
   memset(&local_148,0,0x118);
   local_148.handleArgCount = local_148.handleArgCount + 1;
-  local_148.handleArgs[0] = &<args_0>->index;
+  local_148.handleArgs[0] = &args_0->index;
   if (0x1d < local_148.handleArgCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.h",0x7a,
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_148.handleArgs[local_148.handleArgCount] = &<args_1>->index;
+  local_148.handleArgs[local_148.handleArgCount] = &args_1->index;
   local_148.handleArgCount = local_148.handleArgCount + 1;
   if (0x1d < local_148.handleArgCount) {
                     /* WARNING: Subroutine does not return */
@@ -74489,7 +74445,7 @@ cRBT_Draw2D_BackupScopeReticle<R_TG_Handle,R_TG_Handle,R_TG_Handle>
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_148.handleArgs[local_148.handleArgCount] = &<args_2>->index;
+  local_148.handleArgs[local_148.handleArgCount] = &args_2->index;
   local_148.handleArgCount = local_148.handleArgCount + 1;
   uVar1 = R_TG_AddTask(context,g_R_TG_Def_RBT_Draw2D_BackupScopeReticle.m_index,&local_148);
   return uVar1;
@@ -74568,7 +74524,7 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_RBT_GP_CreateTemporaryBuffers_
 
 uint __cdecl
 cRBT_GP_CreateTemporaryBuffers<R_TG_Handle,R_TG_Handle,R_TG_Handle>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>,R_TG_Handle *<args_2>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1,R_TG_Handle *args_2)
 
 {
   uint uVar1;
@@ -74579,14 +74535,14 @@ cRBT_GP_CreateTemporaryBuffers<R_TG_Handle,R_TG_Handle,R_TG_Handle>
   local_28 = __security_cookie ^ (ulonglong)auStackY_178;
   memset(&local_148,0,0x118);
   local_148.handleArgCount = local_148.handleArgCount + 1;
-  local_148.handleArgs[0] = &<args_0>->index;
+  local_148.handleArgs[0] = &args_0->index;
   if (0x1d < local_148.handleArgCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.h",0x7a,
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_148.handleArgs[local_148.handleArgCount] = &<args_1>->index;
+  local_148.handleArgs[local_148.handleArgCount] = &args_1->index;
   local_148.handleArgCount = local_148.handleArgCount + 1;
   if (0x1d < local_148.handleArgCount) {
                     /* WARNING: Subroutine does not return */
@@ -74594,7 +74550,7 @@ cRBT_GP_CreateTemporaryBuffers<R_TG_Handle,R_TG_Handle,R_TG_Handle>
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_148.handleArgs[local_148.handleArgCount] = &<args_2>->index;
+  local_148.handleArgs[local_148.handleArgCount] = &args_2->index;
   local_148.handleArgCount = local_148.handleArgCount + 1;
   uVar1 = R_TG_AddTask(context,g_R_TG_Def_RBT_GP_CreateTemporaryBuffers.m_index,&local_148);
   return uVar1;
@@ -74753,7 +74709,7 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_RBT_GP_CreateClusterTriCountsB
 /* WARNING: Enum "D3D12_RESOURCE_STATES": Some values do not have unique names */
 
 uint __cdecl
-cRBT_GP_CreateClusterTriCountsBuffer<R_TG_Handle>(R_TG_Script *context,R_TG_Handle *<args_0>)
+cRBT_GP_CreateClusterTriCountsBuffer<R_TG_Handle>(R_TG_Script *context,R_TG_Handle *args_0)
 
 {
   uint uVar1;
@@ -74764,7 +74720,7 @@ cRBT_GP_CreateClusterTriCountsBuffer<R_TG_Handle>(R_TG_Script *context,R_TG_Hand
   local_18 = __security_cookie ^ (ulonglong)auStack_158;
   memset(&local_138,0,0x118);
   local_138.handleArgCount = local_138.handleArgCount + 1;
-  local_138.handleArgs[0] = &<args_0>->index;
+  local_138.handleArgs[0] = &args_0->index;
   uVar1 = R_TG_AddTask(context,g_R_TG_Def_RBT_GP_CreateClusterTriCountsBuffer.m_index,&local_138);
   return uVar1;
 }
@@ -74840,7 +74796,7 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_RBT_Draw2D_RestoreScopeReticle
 
 uint __cdecl
 cRBT_Draw2D_RestoreScopeReticle<R_TG_Handle,R_TG_Handle,R_TG_Handle>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>,R_TG_Handle *<args_2>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1,R_TG_Handle *args_2)
 
 {
   uint uVar1;
@@ -74851,14 +74807,14 @@ cRBT_Draw2D_RestoreScopeReticle<R_TG_Handle,R_TG_Handle,R_TG_Handle>
   local_28 = __security_cookie ^ (ulonglong)auStackY_178;
   memset(&local_148,0,0x118);
   local_148.handleArgCount = local_148.handleArgCount + 1;
-  local_148.handleArgs[0] = &<args_0>->index;
+  local_148.handleArgs[0] = &args_0->index;
   if (0x1d < local_148.handleArgCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.h",0x7a,
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_148.handleArgs[local_148.handleArgCount] = &<args_1>->index;
+  local_148.handleArgs[local_148.handleArgCount] = &args_1->index;
   local_148.handleArgCount = local_148.handleArgCount + 1;
   if (0x1d < local_148.handleArgCount) {
                     /* WARNING: Subroutine does not return */
@@ -74866,7 +74822,7 @@ cRBT_Draw2D_RestoreScopeReticle<R_TG_Handle,R_TG_Handle,R_TG_Handle>
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_148.handleArgs[local_148.handleArgCount] = &<args_2>->index;
+  local_148.handleArgs[local_148.handleArgCount] = &args_2->index;
   local_148.handleArgCount = local_148.handleArgCount + 1;
   uVar1 = R_TG_AddTask(context,g_R_TG_Def_RBT_Draw2D_RestoreScopeReticle.m_index,&local_148);
   return uVar1;
@@ -74944,7 +74900,7 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_RBT_CreateReticleBuffer__(void
 
 uint __cdecl
 cRBT_CreateReticleBuffer<R_TG_Handle,R_TG_Handle>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1)
 
 {
   uint uVar1;
@@ -74955,14 +74911,14 @@ cRBT_CreateReticleBuffer<R_TG_Handle,R_TG_Handle>
   local_18 = __security_cookie ^ (ulonglong)auStackY_168;
   memset(&local_138,0,0x118);
   local_138.handleArgCount = local_138.handleArgCount + 1;
-  local_138.handleArgs[0] = &<args_0>->index;
+  local_138.handleArgs[0] = &args_0->index;
   if (0x1d < local_138.handleArgCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.h",0x7a,
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_138.handleArgs[local_138.handleArgCount] = &<args_1>->index;
+  local_138.handleArgs[local_138.handleArgCount] = &args_1->index;
   local_138.handleArgCount = local_138.handleArgCount + 1;
   uVar1 = R_TG_AddTask(context,g_R_TG_Def_RBT_CreateReticleBuffer.m_index,&local_138);
   return uVar1;
@@ -75027,13 +74983,13 @@ R_TGS_GP_ProcessSurfs
           R_TG_Handle *indiciesToken)
 
 {
-  bool *<args_10>;
+  bool *args_10;
   GFX_GP_PASS GVar1;
   R_TG_Script *pScript_00;
   R_TG_Handle *pRVar2;
   char cVar3;
   R_TG_DefTemplate<R_TG_Def_RBT_GPV_VisibilityBufferPrepass> index;
-  R_TG_Handle *<args_8>;
+  R_TG_Handle *args_8;
   uint local_res18 [4];
   undefined1 auStackY_268 [32];
   bool local_1e8 [4];
@@ -75547,7 +75503,7 @@ R_TGS_GP_ProcessSurfs
     local_1e0 = (R_TG_Handle)nullRwBuffer->index;
     local_1dc.index = local_1e0.index;
   }
-  <args_10> = &gpConfig->reusePrepassVisData;
+  args_10 = &gpConfig->reusePrepassVisData;
   local_1d8.batchSubMeshOffsetsBuffer.index = 0xffffffff;
   local_1e4.index = 0xffffffff;
   local_1d8.subMeshWorkgroupArgsBuffer.index = 0xffffffff;
@@ -75578,9 +75534,9 @@ R_TGS_GP_ProcessSurfs
     local_168.handleArgs[local_168.handleArgCount] = &local_1d8.subMeshWorkgroupArgsBuffer.index;
     local_168.handleArgCount = local_168.handleArgCount + 1;
     R_TG_AddTask(pScript,g_R_TG_Def_RBT_GP_CreateTemporaryBuffers.m_index,&local_168);
-    cVar3 = *<args_10>;
+    cVar3 = *args_10;
   }
-  <args_8> = &perPassBuffers->prevCulledTriClusterBuffer;
+  args_8 = &perPassBuffers->prevCulledTriClusterBuffer;
   local_1a0.index = 0xffffffff;
   pRVar2 = nullBuffer;
   if (cVar3 != '\0') {
@@ -75598,8 +75554,8 @@ R_TGS_GP_ProcessSurfs
             (pScript,g_R_TG_Def_RBT_GP_CullClusters.m_index,&local_168,
              &perPassBuffers->subMeshWorkgroupArgsBuffer,inoutPerSurfData,&gpConfig->passIndex,
              &local_190,&local_194,occlusionDepthTexture,umbraOcclusionTexture,
-             &local_1d8.batchSubMeshOffsetsBuffer,&local_1a0,<args_8>,&gpConfig->passIndex,<args_10>
-             ,&gpConfig->useVisBufferPrepass);
+             &local_1d8.batchSubMeshOffsetsBuffer,&local_1a0,args_8,&gpConfig->passIndex,args_10,
+             &gpConfig->useVisBufferPrepass);
   local_18c[0] = 0xffffffff;
   memset(&local_168,0,0x118);
   local_168.handleArgs[0] = &(perPassBuffers->clusterPPSumIndirectArgsBuffer).index;
@@ -75683,7 +75639,7 @@ R_TGS_GP_ProcessSurfs
   local_168.handleArgs[0] = &local_1d8.clusterPassIndirectArgsBuffer.index;
   local_168.handleArgCount = local_168.handleArgCount + 1;
   R_TG_AddTask(pScript_00,g_R_TG_Def_RBT_GP_CreateClusterTriCountsBuffer.m_index,&local_168);
-  if (*<args_10> == false) {
+  if (*args_10 == false) {
     memset(&local_168,0,0x118);
     R_TG_AddTask<R_TG_Handle,R_TG_Handle,enum_GFX_GP_PASS,R_TG_Handle,R_TG_Handle,R_TG_Handle,enum_GFX_GP_PASS>
               (pScript_00,g_R_TG_Def_RBT_GP_GenerateClusterWorkgroups.m_index,&local_168,
@@ -75702,7 +75658,7 @@ R_TGS_GP_ProcessSurfs
       R_TG_AddTask<R_TG_Handle,R_TG_Handle,enum_GFX_GP_PASS,R_TG_Handle,enum_GFX_GP_PASS>
                 (pScript_00,index.m_index,&local_168,local_178,
                  &perPassBuffers->clusterWorkgroupArgsBuffer,inoutPerSurfData,&gpConfig->passIndex,
-                 <args_8>,&gpConfig->passIndex);
+                 args_8,&gpConfig->passIndex);
     }
     memset(&local_168,0,0x118);
     local_168.handleArgCount = local_168.handleArgCount + 1;
@@ -75712,7 +75668,7 @@ R_TGS_GP_ProcessSurfs
                &perPassBuffers->subMeshWorkgroupArgsBuffer,inoutPerSurfData,&gpConfig->passIndex,
                &local_1d8.batchSubMeshOffsetsBuffer,&local_1e4,
                &perPassBuffers->prevCulledSubMeshBuffer,
-               &perPassBuffers->prevSubMeshClusterOffsetsBuffer,<args_8>,
+               &perPassBuffers->prevSubMeshClusterOffsetsBuffer,args_8,
                &perPassBuffers->clusterWorkgroupArgsBuffer,&local_1d8.subMeshWorkgroupArgsBuffer,
                &local_1d8.clusterPassIndirectArgsBuffer,&gpConfig->passIndex);
   }
@@ -75723,7 +75679,7 @@ R_TGS_GP_ProcessSurfs
                &local_1d8.prevCulledSubMeshBuffer,&perPassBuffers->clusterWorkgroupArgsBuffer,
                inoutPerSurfData,&gpConfig->passIndex,occlusionDepthTexture,umbraOcclusionTexture,
                &local_1d8.subMeshWorkgroupArgsBuffer,&local_1d8.clusterPassIndirectArgsBuffer,
-               &gpConfig->passIndex,<args_10>);
+               &gpConfig->passIndex,args_10);
   }
   local_18c[1] = 0xffffffff;
   local_1d8.clusterPPSumIndirectArgsBuffer.index = 0xffffffff;
@@ -75762,7 +75718,7 @@ R_TGS_GP_ProcessSurfs
              &perPassBuffers->batchSubMeshOffsetsBuffer,&local_1e4,
              &local_1d8.clusterPPSumIndirectArgsBuffer,inoutSceneIndirectArgs,&gpConfig->passIndex,
              &gpConfig->isPrepass);
-  if ((gpConfig->passIndex == GFX_GP_PASS_CAMERA) && (*<args_10> == false)) {
+  if ((gpConfig->passIndex == GFX_GP_PASS_CAMERA) && (*args_10 == false)) {
     local_1e8[0] = false;
   }
   else {
@@ -75865,8 +75821,8 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_RBT_SunShadow_CopyDepth__(void
 
 uint __cdecl
 cRBT_SunShadow_CopyDepth<R_TG_Handle,R_TG_Handle,int,R_TG_Handle,R_TG_Handle>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>,int *<args_2>,
-          R_TG_Handle *<args_3>,R_TG_Handle *<args_4>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1,int *args_2,
+          R_TG_Handle *args_3,R_TG_Handle *args_4)
 
 {
   int value;
@@ -75878,19 +75834,19 @@ cRBT_SunShadow_CopyDepth<R_TG_Handle,R_TG_Handle,int,R_TG_Handle,R_TG_Handle>
   local_28 = __security_cookie ^ (ulonglong)auStackY_178;
   memset(&local_148,0,0x118);
   local_148.handleArgCount = local_148.handleArgCount + 1;
-  local_148.handleArgs[0] = &<args_0>->index;
+  local_148.handleArgs[0] = &args_0->index;
   if (0x1d < local_148.handleArgCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.h",0x7a,
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  value = *<args_2>;
-  local_148.handleArgs[local_148.handleArgCount] = &<args_1>->index;
+  value = *args_2;
+  local_148.handleArgs[local_148.handleArgCount] = &args_1->index;
   local_148.handleArgCount = local_148.handleArgCount + 1;
   uVar1 = R_TG_AddTask<R_TG_Handle,R_TG_Handle>
-                    (context,g_R_TG_Def_RBT_SunShadow_CopyDepth.m_index,&local_148,value,<args_3>,
-                     <args_4>);
+                    (context,g_R_TG_Def_RBT_SunShadow_CopyDepth.m_index,&local_148,value,args_3,
+                     args_4);
   return uVar1;
 }
 
@@ -76056,7 +76012,7 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_RBT_Draw2D_ReceivePostFXLite__
 
 uint __cdecl
 cRBT_Draw2D_ReceivePostFXLite<R_TG_Handle,R_TG_Handle,R_TG_Handle>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>,R_TG_Handle *<args_2>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1,R_TG_Handle *args_2)
 
 {
   uint uVar1;
@@ -76067,14 +76023,14 @@ cRBT_Draw2D_ReceivePostFXLite<R_TG_Handle,R_TG_Handle,R_TG_Handle>
   local_28 = __security_cookie ^ (ulonglong)auStackY_178;
   memset(&local_148,0,0x118);
   local_148.handleArgCount = local_148.handleArgCount + 1;
-  local_148.handleArgs[0] = &<args_0>->index;
+  local_148.handleArgs[0] = &args_0->index;
   if (0x1d < local_148.handleArgCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.h",0x7a,
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_148.handleArgs[local_148.handleArgCount] = &<args_1>->index;
+  local_148.handleArgs[local_148.handleArgCount] = &args_1->index;
   local_148.handleArgCount = local_148.handleArgCount + 1;
   if (0x1d < local_148.handleArgCount) {
                     /* WARNING: Subroutine does not return */
@@ -76082,7 +76038,7 @@ cRBT_Draw2D_ReceivePostFXLite<R_TG_Handle,R_TG_Handle,R_TG_Handle>
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_148.handleArgs[local_148.handleArgCount] = &<args_2>->index;
+  local_148.handleArgs[local_148.handleArgCount] = &args_2->index;
   local_148.handleArgCount = local_148.handleArgCount + 1;
   uVar1 = R_TG_AddTask(context,g_R_TG_Def_RBT_Draw2D_ReceivePostFXLite.m_index,&local_148);
   return uVar1;
@@ -76695,7 +76651,7 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_RBT_Draw2D_ReceivePostFXCompos
 
 uint __cdecl
 cRBT_Draw2D_ReceivePostFXComposite<R_TG_Handle,R_TG_Handle,R_TG_Handle>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>,R_TG_Handle *<args_2>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1,R_TG_Handle *args_2)
 
 {
   uint uVar1;
@@ -76706,14 +76662,14 @@ cRBT_Draw2D_ReceivePostFXComposite<R_TG_Handle,R_TG_Handle,R_TG_Handle>
   local_28 = __security_cookie ^ (ulonglong)auStackY_178;
   memset(&local_148,0,0x118);
   local_148.handleArgCount = local_148.handleArgCount + 1;
-  local_148.handleArgs[0] = &<args_0>->index;
+  local_148.handleArgs[0] = &args_0->index;
   if (0x1d < local_148.handleArgCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.h",0x7a,
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_148.handleArgs[local_148.handleArgCount] = &<args_1>->index;
+  local_148.handleArgs[local_148.handleArgCount] = &args_1->index;
   local_148.handleArgCount = local_148.handleArgCount + 1;
   if (0x1d < local_148.handleArgCount) {
                     /* WARNING: Subroutine does not return */
@@ -76721,7 +76677,7 @@ cRBT_Draw2D_ReceivePostFXComposite<R_TG_Handle,R_TG_Handle,R_TG_Handle>
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_148.handleArgs[local_148.handleArgCount] = &<args_2>->index;
+  local_148.handleArgs[local_148.handleArgCount] = &args_2->index;
   local_148.handleArgCount = local_148.handleArgCount + 1;
   uVar1 = R_TG_AddTask(context,g_R_TG_Def_RBT_Draw2D_ReceivePostFXComposite.m_index,&local_148);
   return uVar1;
@@ -77062,8 +77018,8 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_RBT_ApplyHudOutline__(void)
 
 uint __cdecl
 cRBT_ApplyHudOutline<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>,R_TG_Handle *<args_2>,
-          R_TG_Handle *<args_3>,R_TG_Handle *<args_4>,R_TG_Handle *<args_5>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1,R_TG_Handle *args_2,
+          R_TG_Handle *args_3,R_TG_Handle *args_4,R_TG_Handle *args_5)
 
 {
   uint uVar1;
@@ -77074,14 +77030,14 @@ cRBT_ApplyHudOutline<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle
   local_38 = __security_cookie ^ (ulonglong)auStackY_188;
   memset(&local_158,0,0x118);
   local_158.handleArgCount = local_158.handleArgCount + 1;
-  local_158.handleArgs[0] = &<args_0>->index;
+  local_158.handleArgs[0] = &args_0->index;
   if (0x1d < local_158.handleArgCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.h",0x7a,
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[local_158.handleArgCount] = &<args_1>->index;
+  local_158.handleArgs[local_158.handleArgCount] = &args_1->index;
   local_158.handleArgCount = local_158.handleArgCount + 1;
   if (0x1d < local_158.handleArgCount) {
                     /* WARNING: Subroutine does not return */
@@ -77089,7 +77045,7 @@ cRBT_ApplyHudOutline<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[local_158.handleArgCount] = &<args_2>->index;
+  local_158.handleArgs[local_158.handleArgCount] = &args_2->index;
   uVar1 = local_158.handleArgCount + 1;
   if (0x1d < uVar1) {
     local_158.handleArgCount = uVar1;
@@ -77098,7 +77054,7 @@ cRBT_ApplyHudOutline<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[uVar1] = &<args_3>->index;
+  local_158.handleArgs[uVar1] = &args_3->index;
   uVar1 = local_158.handleArgCount + 2;
   if (0x1d < uVar1) {
     local_158.handleArgCount = uVar1;
@@ -77107,7 +77063,7 @@ cRBT_ApplyHudOutline<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[uVar1] = &<args_4>->index;
+  local_158.handleArgs[uVar1] = &args_4->index;
   uVar1 = local_158.handleArgCount + 3;
   if (0x1d < uVar1) {
     local_158.handleArgCount = uVar1;
@@ -77116,7 +77072,7 @@ cRBT_ApplyHudOutline<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[uVar1] = &<args_5>->index;
+  local_158.handleArgs[uVar1] = &args_5->index;
   local_158.handleArgCount = local_158.handleArgCount + 4;
   uVar1 = R_TG_AddTask(context,g_R_TG_Def_RBT_ApplyHudOutline.m_index,&local_158);
   return uVar1;
@@ -77193,8 +77149,8 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_RBT_SunShadow_DownsamplePass0_
 
 uint __cdecl
 cRBT_SunShadow_DownsamplePass0<R_TG_Handle,R_TG_Handle,int,R_TG_Handle>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>,int *<args_2>,
-          R_TG_Handle *<args_3>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1,int *args_2,
+          R_TG_Handle *args_3)
 
 {
   uint uVar1;
@@ -77205,10 +77161,10 @@ cRBT_SunShadow_DownsamplePass0<R_TG_Handle,R_TG_Handle,int,R_TG_Handle>
   local_18 = __security_cookie ^ (ulonglong)auStackY_168;
   memset(&local_138,0,0x118);
   local_138.handleArgCount = local_138.handleArgCount + 1;
-  local_138.handleArgs[0] = &<args_0>->index;
+  local_138.handleArgs[0] = &args_0->index;
   uVar1 = R_TG_AddTask<int,R_TG_Handle>
-                    (context,g_R_TG_Def_RBT_SunShadow_DownsamplePass0.m_index,&local_138,<args_1>,
-                     <args_2>,<args_3>);
+                    (context,g_R_TG_Def_RBT_SunShadow_DownsamplePass0.m_index,&local_138,args_1,
+                     args_2,args_3);
   return uVar1;
 }
 
@@ -77234,8 +77190,8 @@ cRBT_SunShadow_DownsamplePass0<R_TG_Handle,R_TG_Handle,int,R_TG_Handle>
 
 uint __cdecl
 cRBT_SunShadow_DownsamplePass0<R_TG_Handle,R_TG_Handle,unsigned_int,R_TG_Handle>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>,uint *<args_2>,
-          R_TG_Handle *<args_3>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1,uint *args_2,
+          R_TG_Handle *args_3)
 
 {
   uint uVar1;
@@ -77246,15 +77202,15 @@ cRBT_SunShadow_DownsamplePass0<R_TG_Handle,R_TG_Handle,unsigned_int,R_TG_Handle>
   local_38 = __security_cookie ^ (ulonglong)auStackY_188;
   memset(&local_158,0,0x118);
   local_158.handleArgCount = local_158.handleArgCount + 1;
-  local_158.handleArgs[0] = &<args_0>->index;
+  local_158.handleArgs[0] = &args_0->index;
   if (0x1d < local_158.handleArgCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.h",0x7a,
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  uVar1 = *<args_2>;
-  local_158.handleArgs[local_158.handleArgCount] = &<args_1>->index;
+  uVar1 = *args_2;
+  local_158.handleArgs[local_158.handleArgCount] = &args_1->index;
   local_158.handleArgCount = local_158.handleArgCount + 1;
   if (0x1d < local_158.handleArgCount) {
                     /* WARNING: Subroutine does not return */
@@ -77270,7 +77226,7 @@ cRBT_SunShadow_DownsamplePass0<R_TG_Handle,R_TG_Handle,unsigned_int,R_TG_Handle>
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[local_158.handleArgCount] = &<args_3>->index;
+  local_158.handleArgs[local_158.handleArgCount] = &args_3->index;
   local_158.handleArgCount = local_158.handleArgCount + 1;
   uVar1 = R_TG_AddTask(context,g_R_TG_Def_RBT_SunShadow_DownsamplePass0.m_index,&local_158);
   return uVar1;
@@ -78030,8 +77986,8 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_RBT_ApplyHudOutlineVrsInlineRe
 
 uint __cdecl
 cRBT_ApplyHudOutlineVrsInlineResolve<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>,R_TG_Handle *<args_2>,
-          R_TG_Handle *<args_3>,R_TG_Handle *<args_4>,R_TG_Handle *<args_5>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1,R_TG_Handle *args_2,
+          R_TG_Handle *args_3,R_TG_Handle *args_4,R_TG_Handle *args_5)
 
 {
   uint uVar1;
@@ -78042,14 +77998,14 @@ cRBT_ApplyHudOutlineVrsInlineResolve<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Ha
   local_38 = __security_cookie ^ (ulonglong)auStackY_188;
   memset(&local_158,0,0x118);
   local_158.handleArgCount = local_158.handleArgCount + 1;
-  local_158.handleArgs[0] = &<args_0>->index;
+  local_158.handleArgs[0] = &args_0->index;
   if (0x1d < local_158.handleArgCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.h",0x7a,
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[local_158.handleArgCount] = &<args_1>->index;
+  local_158.handleArgs[local_158.handleArgCount] = &args_1->index;
   local_158.handleArgCount = local_158.handleArgCount + 1;
   if (0x1d < local_158.handleArgCount) {
                     /* WARNING: Subroutine does not return */
@@ -78057,7 +78013,7 @@ cRBT_ApplyHudOutlineVrsInlineResolve<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Ha
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[local_158.handleArgCount] = &<args_2>->index;
+  local_158.handleArgs[local_158.handleArgCount] = &args_2->index;
   uVar1 = local_158.handleArgCount + 1;
   if (0x1d < uVar1) {
     local_158.handleArgCount = uVar1;
@@ -78066,7 +78022,7 @@ cRBT_ApplyHudOutlineVrsInlineResolve<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Ha
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[uVar1] = &<args_3>->index;
+  local_158.handleArgs[uVar1] = &args_3->index;
   uVar1 = local_158.handleArgCount + 2;
   if (0x1d < uVar1) {
     local_158.handleArgCount = uVar1;
@@ -78075,7 +78031,7 @@ cRBT_ApplyHudOutlineVrsInlineResolve<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Ha
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[uVar1] = &<args_4>->index;
+  local_158.handleArgs[uVar1] = &args_4->index;
   uVar1 = local_158.handleArgCount + 3;
   if (0x1d < uVar1) {
     local_158.handleArgCount = uVar1;
@@ -78084,7 +78040,7 @@ cRBT_ApplyHudOutlineVrsInlineResolve<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Ha
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[uVar1] = &<args_5>->index;
+  local_158.handleArgs[uVar1] = &args_5->index;
   local_158.handleArgCount = local_158.handleArgCount + 4;
   uVar1 = R_TG_AddTask(context,g_R_TG_Def_RBT_ApplyHudOutlineVrsInlineResolve.m_index,&local_158);
   return uVar1;
@@ -78519,7 +78475,7 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_RBT_SunShadow_DownsamplePass1_
 
 uint __cdecl
 cRBT_SunShadow_DownsamplePass1<R_TG_Handle,int>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,int *<args_1>)
+          (R_TG_Script *context,R_TG_Handle *args_0,int *args_1)
 
 {
   uint uVar1;
@@ -78530,9 +78486,9 @@ cRBT_SunShadow_DownsamplePass1<R_TG_Handle,int>
   local_18 = __security_cookie ^ (ulonglong)auStack_158;
   memset(&local_138,0,0x118);
   local_138.handleArgCount = local_138.handleArgCount + 1;
-  local_138.handleArgs[0] = &<args_0>->index;
-  uVar1 = R_TG_AddTask<>(context,g_R_TG_Def_RBT_SunShadow_DownsamplePass1.m_index,&local_138,
-                         *<args_1>);
+  local_138.handleArgs[0] = &args_0->index;
+  uVar1 = R_TG_AddTask<>(context,g_R_TG_Def_RBT_SunShadow_DownsamplePass1.m_index,&local_138,*args_1
+                        );
   return uVar1;
 }
 
@@ -78558,7 +78514,7 @@ cRBT_SunShadow_DownsamplePass1<R_TG_Handle,int>
 
 uint __cdecl
 cRBT_SunShadow_DownsamplePass1<R_TG_Handle,unsigned_int>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,uint *<args_1>)
+          (R_TG_Script *context,R_TG_Handle *args_0,uint *args_1)
 
 {
   uint uVar1;
@@ -78569,14 +78525,14 @@ cRBT_SunShadow_DownsamplePass1<R_TG_Handle,unsigned_int>
   local_18 = __security_cookie ^ (ulonglong)auStackY_168;
   memset(&local_138,0,0x118);
   local_138.handleArgCount = local_138.handleArgCount + 1;
-  local_138.handleArgs[0] = &<args_0>->index;
+  local_138.handleArgs[0] = &args_0->index;
   if (0x1d < local_138.handleArgCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.h",0x83,
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_138.paramArgs[local_138.paramArgCount] = *<args_1>;
+  local_138.paramArgs[local_138.paramArgCount] = *args_1;
   local_138.paramArgCount = local_138.paramArgCount + 1;
   uVar1 = R_TG_AddTask(context,g_R_TG_Def_RBT_SunShadow_DownsamplePass1.m_index,&local_138);
   return uVar1;
@@ -79248,9 +79204,9 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_RBT_ApplyHudOutlineCS__(void)
 
 uint __cdecl
 cRBT_ApplyHudOutlineCS<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>,R_TG_Handle *<args_2>,
-          R_TG_Handle *<args_3>,R_TG_Handle *<args_4>,R_TG_Handle *<args_5>,R_TG_Handle *<args_6>,
-          R_TG_Handle *<args_7>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1,R_TG_Handle *args_2,
+          R_TG_Handle *args_3,R_TG_Handle *args_4,R_TG_Handle *args_5,R_TG_Handle *args_6,
+          R_TG_Handle *args_7)
 
 {
   uint uVar1;
@@ -79261,8 +79217,8 @@ cRBT_ApplyHudOutlineCS<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Hand
   local_18 = __security_cookie ^ (ulonglong)auStackY_198;
   memset(&local_138,0,0x118);
   uVar1 = R_TG_AddTask<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
-                    (context,g_R_TG_Def_RBT_ApplyHudOutlineCS.m_index,&local_138,<args_0>,<args_1>,
-                     <args_2>,<args_3>,<args_4>,<args_5>,<args_6>,<args_7>);
+                    (context,g_R_TG_Def_RBT_ApplyHudOutlineCS.m_index,&local_138,args_0,args_1,
+                     args_2,args_3,args_4,args_5,args_6,args_7);
   return uVar1;
 }
 
@@ -79695,9 +79651,9 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_RBT_ApplyHudOutlineCSVrsInline
 
 uint __cdecl
 cRBT_ApplyHudOutlineCSVrsInlineResolve<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>,R_TG_Handle *<args_2>,
-          R_TG_Handle *<args_3>,R_TG_Handle *<args_4>,R_TG_Handle *<args_5>,R_TG_Handle *<args_6>,
-          R_TG_Handle *<args_7>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1,R_TG_Handle *args_2,
+          R_TG_Handle *args_3,R_TG_Handle *args_4,R_TG_Handle *args_5,R_TG_Handle *args_6,
+          R_TG_Handle *args_7)
 
 {
   uint uVar1;
@@ -79709,7 +79665,7 @@ cRBT_ApplyHudOutlineCSVrsInlineResolve<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_
   memset(&local_138,0,0x118);
   uVar1 = R_TG_AddTask<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
                     (context,g_R_TG_Def_RBT_ApplyHudOutlineCSVrsInlineResolve.m_index,&local_138,
-                     <args_0>,<args_1>,<args_2>,<args_3>,<args_4>,<args_5>,<args_6>,<args_7>);
+                     args_0,args_1,args_2,args_3,args_4,args_5,args_6,args_7);
   return uVar1;
 }
 
@@ -79828,8 +79784,8 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_RBT_HudOutlineGenWorkgroups__(
 
 uint __cdecl
 cRBT_HudOutlineGenWorkgroups<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>,R_TG_Handle *<args_2>,
-          R_TG_Handle *<args_3>,R_TG_Handle *<args_4>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1,R_TG_Handle *args_2,
+          R_TG_Handle *args_3,R_TG_Handle *args_4)
 
 {
   uint uVar1;
@@ -79840,14 +79796,14 @@ cRBT_HudOutlineGenWorkgroups<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_T
   local_38 = __security_cookie ^ (ulonglong)auStackY_188;
   memset(&local_158,0,0x118);
   local_158.handleArgCount = local_158.handleArgCount + 1;
-  local_158.handleArgs[0] = &<args_0>->index;
+  local_158.handleArgs[0] = &args_0->index;
   if (0x1d < local_158.handleArgCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.h",0x7a,
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[local_158.handleArgCount] = &<args_1>->index;
+  local_158.handleArgs[local_158.handleArgCount] = &args_1->index;
   local_158.handleArgCount = local_158.handleArgCount + 1;
   if (0x1d < local_158.handleArgCount) {
                     /* WARNING: Subroutine does not return */
@@ -79855,7 +79811,7 @@ cRBT_HudOutlineGenWorkgroups<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_T
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[local_158.handleArgCount] = &<args_2>->index;
+  local_158.handleArgs[local_158.handleArgCount] = &args_2->index;
   uVar1 = local_158.handleArgCount + 1;
   if (0x1d < uVar1) {
     local_158.handleArgCount = uVar1;
@@ -79864,7 +79820,7 @@ cRBT_HudOutlineGenWorkgroups<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_T
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[uVar1] = &<args_3>->index;
+  local_158.handleArgs[uVar1] = &args_3->index;
   uVar1 = local_158.handleArgCount + 2;
   if (0x1d < uVar1) {
     local_158.handleArgCount = uVar1;
@@ -79873,7 +79829,7 @@ cRBT_HudOutlineGenWorkgroups<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_T
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[uVar1] = &<args_4>->index;
+  local_158.handleArgs[uVar1] = &args_4->index;
   local_158.handleArgCount = local_158.handleArgCount + 3;
   uVar1 = R_TG_AddTask(context,g_R_TG_Def_RBT_HudOutlineGenWorkgroups.m_index,&local_158);
   return uVar1;
@@ -79986,7 +79942,7 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_RBT_HudOutlineWorkgroupsArgs__
 
 uint __cdecl
 cRBT_HudOutlineWorkgroupsArgs<R_TG_Handle,R_TG_Handle>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1)
 
 {
   uint uVar1;
@@ -79997,14 +79953,14 @@ cRBT_HudOutlineWorkgroupsArgs<R_TG_Handle,R_TG_Handle>
   local_18 = __security_cookie ^ (ulonglong)auStackY_168;
   memset(&local_138,0,0x118);
   local_138.handleArgCount = local_138.handleArgCount + 1;
-  local_138.handleArgs[0] = &<args_0>->index;
+  local_138.handleArgs[0] = &args_0->index;
   if (0x1d < local_138.handleArgCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.h",0x7a,
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_138.handleArgs[local_138.handleArgCount] = &<args_1>->index;
+  local_138.handleArgs[local_138.handleArgCount] = &args_1->index;
   local_138.handleArgCount = local_138.handleArgCount + 1;
   uVar1 = R_TG_AddTask(context,g_R_TG_Def_RBT_HudOutlineWorkgroupsArgs.m_index,&local_138);
   return uVar1;
@@ -80108,11 +80064,10 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_RBT_SunShadow_GenerateVisibili
 
 uint __cdecl
 cRBT_SunShadow_GenerateVisibility<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>,R_TG_Handle *<args_2>,
-          R_TG_Handle *<args_3>,R_TG_Handle *<args_4>,R_TG_Handle *<args_5>,R_TG_Handle *<args_6>,
-          R_TG_Handle *<args_7>,R_TG_Handle *<args_8>,R_TG_Handle *<args_9>,R_TG_Handle *<args_10>,
-          R_TG_Handle *<args_11>,R_TG_Handle *<args_12>,R_TG_Handle *<args_13>,
-          R_TG_Handle *<args_14>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1,R_TG_Handle *args_2,
+          R_TG_Handle *args_3,R_TG_Handle *args_4,R_TG_Handle *args_5,R_TG_Handle *args_6,
+          R_TG_Handle *args_7,R_TG_Handle *args_8,R_TG_Handle *args_9,R_TG_Handle *args_10,
+          R_TG_Handle *args_11,R_TG_Handle *args_12,R_TG_Handle *args_13,R_TG_Handle *args_14)
 
 {
   uint uVar1;
@@ -80123,9 +80078,9 @@ cRBT_SunShadow_GenerateVisibility<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handl
   local_18 = __security_cookie ^ (ulonglong)auStackY_1c8;
   memset(&local_138,0,0x118);
   uVar1 = R_TG_AddTask<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
-                    (context,g_R_TG_Def_RBT_SunShadow_GenerateVisibility.m_index,&local_138,<args_0>
-                     ,<args_1>,<args_2>,<args_3>,<args_4>,<args_5>,<args_6>,<args_7>,<args_8>,
-                     <args_9>,<args_10>,<args_11>,<args_12>,<args_13>,<args_14>);
+                    (context,g_R_TG_Def_RBT_SunShadow_GenerateVisibility.m_index,&local_138,args_0,
+                     args_1,args_2,args_3,args_4,args_5,args_6,args_7,args_8,args_9,args_10,args_11,
+                     args_12,args_13,args_14);
   return uVar1;
 }
 
@@ -80350,7 +80305,7 @@ _dynamic_initializer_for__g_R_TG_Def_RBT_SunShadow_GenerateVisibilityInlineResol
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "D3D12_RESOURCE_STATES": Some values do not have unique names */
 
-uint __cdecl cRBT_DrawQuadLightmapImage<R_TG_Handle>(R_TG_Script *context,R_TG_Handle *<args_0>)
+uint __cdecl cRBT_DrawQuadLightmapImage<R_TG_Handle>(R_TG_Script *context,R_TG_Handle *args_0)
 
 {
   uint uVar1;
@@ -80361,7 +80316,7 @@ uint __cdecl cRBT_DrawQuadLightmapImage<R_TG_Handle>(R_TG_Script *context,R_TG_H
   local_18 = __security_cookie ^ (ulonglong)auStack_158;
   memset(&local_138,0,0x118);
   local_138.handleArgCount = local_138.handleArgCount + 1;
-  local_138.handleArgs[0] = &<args_0>->index;
+  local_138.handleArgs[0] = &args_0->index;
   uVar1 = R_TG_AddTask(context,g_R_TG_Def_RBT_DrawQuadLightmapImage.m_index,&local_138);
   return uVar1;
 }
@@ -80388,11 +80343,11 @@ uint __cdecl cRBT_DrawQuadLightmapImage<R_TG_Handle>(R_TG_Script *context,R_TG_H
 
 uint __cdecl
 cRBT_SunShadow_GenerateVisibilityInlineResolve<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>,R_TG_Handle *<args_2>,
-          R_TG_Handle *<args_3>,R_TG_Handle *<args_4>,R_TG_Handle *<args_5>,R_TG_Handle *<args_6>,
-          R_TG_Handle *<args_7>,R_TG_Handle *<args_8>,R_TG_Handle *<args_9>,R_TG_Handle *<args_10>,
-          R_TG_Handle *<args_11>,R_TG_Handle *<args_12>,R_TG_Handle *<args_13>,
-          R_TG_Handle *<args_14>,R_TG_Handle *<args_15>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1,R_TG_Handle *args_2,
+          R_TG_Handle *args_3,R_TG_Handle *args_4,R_TG_Handle *args_5,R_TG_Handle *args_6,
+          R_TG_Handle *args_7,R_TG_Handle *args_8,R_TG_Handle *args_9,R_TG_Handle *args_10,
+          R_TG_Handle *args_11,R_TG_Handle *args_12,R_TG_Handle *args_13,R_TG_Handle *args_14,
+          R_TG_Handle *args_15)
 
 {
   uint uVar1;
@@ -80404,9 +80359,8 @@ cRBT_SunShadow_GenerateVisibilityInlineResolve<R_TG_Handle,R_TG_Handle,R_TG_Hand
   memset(&local_138,0,0x118);
   uVar1 = R_TG_AddTask<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
                     (context,g_R_TG_Def_RBT_SunShadow_GenerateVisibilityInlineResolve.m_index,
-                     &local_138,<args_0>,<args_1>,<args_2>,<args_3>,<args_4>,<args_5>,<args_6>,
-                     <args_7>,<args_8>,<args_9>,<args_10>,<args_11>,<args_12>,<args_13>,<args_14>,
-                     <args_15>);
+                     &local_138,args_0,args_1,args_2,args_3,args_4,args_5,args_6,args_7,args_8,
+                     args_9,args_10,args_11,args_12,args_13,args_14,args_15);
   return uVar1;
 }
 
@@ -80602,8 +80556,7 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_RBT_CompressSunShadow_CreateBu
 
 uint __cdecl
 cRBT_CompressSunShadow_CreateBuffers<R_TG_Handle,R_TG_Handle,unsigned_int,unsigned_int>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>,uint *<args_2>,
-          uint *<args_3>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1,uint *args_2,uint *args_3)
 
 {
   uint uVar1;
@@ -80614,15 +80567,15 @@ cRBT_CompressSunShadow_CreateBuffers<R_TG_Handle,R_TG_Handle,unsigned_int,unsign
   local_38 = __security_cookie ^ (ulonglong)auStackY_188;
   memset(&local_158,0,0x118);
   local_158.handleArgCount = local_158.handleArgCount + 1;
-  local_158.handleArgs[0] = &<args_0>->index;
+  local_158.handleArgs[0] = &args_0->index;
   if (0x1d < local_158.handleArgCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.h",0x7a,
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  uVar1 = *<args_2>;
-  local_158.handleArgs[local_158.handleArgCount] = &<args_1>->index;
+  uVar1 = *args_2;
+  local_158.handleArgs[local_158.handleArgCount] = &args_1->index;
   local_158.handleArgCount = local_158.handleArgCount + 1;
   if (0x1d < local_158.handleArgCount) {
                     /* WARNING: Subroutine does not return */
@@ -80638,7 +80591,7 @@ cRBT_CompressSunShadow_CreateBuffers<R_TG_Handle,R_TG_Handle,unsigned_int,unsign
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.paramArgs[local_158.paramArgCount] = *<args_3>;
+  local_158.paramArgs[local_158.paramArgCount] = *args_3;
   local_158.paramArgCount = local_158.paramArgCount + 1;
   uVar1 = R_TG_AddTask(context,g_R_TG_Def_RBT_CompressSunShadow_CreateBuffers.m_index,&local_158);
   return uVar1;
@@ -81206,8 +81159,8 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_RBT_CompressSunShadow_Main__(v
 
 uint __cdecl
 cRBT_CompressSunShadow_Main<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,unsigned_int>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>,R_TG_Handle *<args_2>,
-          R_TG_Handle *<args_3>,uint *<args_4>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1,R_TG_Handle *args_2,
+          R_TG_Handle *args_3,uint *args_4)
 
 {
   uint uVar1;
@@ -81218,8 +81171,8 @@ cRBT_CompressSunShadow_Main<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,unsi
   local_18 = __security_cookie ^ (ulonglong)auStackY_178;
   memset(&local_138,0,0x118);
   uVar1 = R_TG_AddTask<R_TG_Handle,R_TG_Handle,R_TG_Handle,unsigned_int>
-                    (context,g_R_TG_Def_RBT_CompressSunShadow_Main.m_index,&local_138,<args_0>,
-                     <args_1>,<args_2>,<args_3>,<args_4>);
+                    (context,g_R_TG_Def_RBT_CompressSunShadow_Main.m_index,&local_138,args_0,args_1,
+                     args_2,args_3,args_4);
   return uVar1;
 }
 
@@ -81523,7 +81476,7 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_RBT_CopyDistortion__(void)
 
 uint __cdecl
 cRBT_CopyDistortion<R_TG_Handle,R_TG_Handle>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1)
 
 {
   uint uVar1;
@@ -81534,14 +81487,14 @@ cRBT_CopyDistortion<R_TG_Handle,R_TG_Handle>
   local_18 = __security_cookie ^ (ulonglong)auStackY_168;
   memset(&local_138,0,0x118);
   local_138.handleArgCount = local_138.handleArgCount + 1;
-  local_138.handleArgs[0] = &<args_0>->index;
+  local_138.handleArgs[0] = &args_0->index;
   if (0x1d < local_138.handleArgCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.h",0x7a,
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_138.handleArgs[local_138.handleArgCount] = &<args_1>->index;
+  local_138.handleArgs[local_138.handleArgCount] = &args_1->index;
   local_138.handleArgCount = local_138.handleArgCount + 1;
   uVar1 = R_TG_AddTask(context,g_R_TG_Def_RBT_CopyDistortion.m_index,&local_138);
   return uVar1;
@@ -81700,7 +81653,7 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_RBT_FullScreenFilter__(void)
 
 uint __cdecl
 cRBT_FullScreenFilter<R_TG_Handle,R_TG_Handle>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1)
 
 {
   uint uVar1;
@@ -81711,14 +81664,14 @@ cRBT_FullScreenFilter<R_TG_Handle,R_TG_Handle>
   local_18 = __security_cookie ^ (ulonglong)auStackY_168;
   memset(&local_138,0,0x118);
   local_138.handleArgCount = local_138.handleArgCount + 1;
-  local_138.handleArgs[0] = &<args_0>->index;
+  local_138.handleArgs[0] = &args_0->index;
   if (0x1d < local_138.handleArgCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.h",0x7a,
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_138.handleArgs[local_138.handleArgCount] = &<args_1>->index;
+  local_138.handleArgs[local_138.handleArgCount] = &args_1->index;
   local_138.handleArgCount = local_138.handleArgCount + 1;
   uVar1 = R_TG_AddTask(context,g_R_TG_Def_RBT_FullScreenFilter.m_index,&local_138);
   return uVar1;
@@ -81821,7 +81774,7 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_RBT_GenerateCompressedSunShado
 
 uint __cdecl
 cRBT_GenerateCompressedSunShadow_Compress<R_TG_Handle,R_TG_Handle>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1)
 
 {
   uint uVar1;
@@ -81832,14 +81785,14 @@ cRBT_GenerateCompressedSunShadow_Compress<R_TG_Handle,R_TG_Handle>
   local_18 = __security_cookie ^ (ulonglong)auStackY_168;
   memset(&local_138,0,0x118);
   local_138.handleArgCount = local_138.handleArgCount + 1;
-  local_138.handleArgs[0] = &<args_0>->index;
+  local_138.handleArgs[0] = &args_0->index;
   if (0x1d < local_138.handleArgCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.h",0x7a,
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_138.handleArgs[local_138.handleArgCount] = &<args_1>->index;
+  local_138.handleArgs[local_138.handleArgCount] = &args_1->index;
   local_138.handleArgCount = local_138.handleArgCount + 1;
   uVar1 = R_TG_AddTask(context,g_R_TG_Def_RBT_GenerateCompressedSunShadow_Compress.m_index,
                        &local_138);
@@ -82140,7 +82093,7 @@ _dynamic_initializer_for__g_R_TG_Def_RBT_SunShadow_CreateVisibilityIndirectBuffe
 
 uint __cdecl
 cRBT_SunShadow_CreateVisibilityIndirectBuffers<R_TG_Handle,R_TG_Handle>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1)
 
 {
   uint uVar1;
@@ -82151,14 +82104,14 @@ cRBT_SunShadow_CreateVisibilityIndirectBuffers<R_TG_Handle,R_TG_Handle>
   local_18 = __security_cookie ^ (ulonglong)auStackY_168;
   memset(&local_138,0,0x118);
   local_138.handleArgCount = local_138.handleArgCount + 1;
-  local_138.handleArgs[0] = &<args_0>->index;
+  local_138.handleArgs[0] = &args_0->index;
   if (0x1d < local_138.handleArgCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.h",0x7a,
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_138.handleArgs[local_138.handleArgCount] = &<args_1>->index;
+  local_138.handleArgs[local_138.handleArgCount] = &args_1->index;
   local_138.handleArgCount = local_138.handleArgCount + 1;
   uVar1 = R_TG_AddTask(context,g_R_TG_Def_RBT_SunShadow_CreateVisibilityIndirectBuffers.m_index,
                        &local_138);
@@ -82736,8 +82689,8 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_RBT_PartialScreenFilter__(void
 
 uint __cdecl
 cRBT_PartialScreenFilter<R_TG_Handle,R_TG_Handle,int,int,unsigned_int,unsigned_int>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>,int *<args_2>,
-          int *<args_3>,uint *<args_4>,uint *<args_5>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1,int *args_2,int *args_3,
+          uint *args_4,uint *args_5)
 
 {
   uint uVar1;
@@ -82748,15 +82701,15 @@ cRBT_PartialScreenFilter<R_TG_Handle,R_TG_Handle,int,int,unsigned_int,unsigned_i
   local_38 = __security_cookie ^ (ulonglong)auStackY_188;
   memset(&local_158,0,0x118);
   local_158.handleArgCount = local_158.handleArgCount + 1;
-  local_158.handleArgs[0] = &<args_0>->index;
+  local_158.handleArgs[0] = &args_0->index;
   if (0x1d < local_158.handleArgCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.h",0x7a,
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  uVar1 = *<args_2>;
-  local_158.handleArgs[local_158.handleArgCount] = &<args_1>->index;
+  uVar1 = *args_2;
+  local_158.handleArgs[local_158.handleArgCount] = &args_1->index;
   local_158.handleArgCount = local_158.handleArgCount + 1;
   if ((int)uVar1 < 0) {
                     /* WARNING: Subroutine does not return */
@@ -82771,7 +82724,7 @@ cRBT_PartialScreenFilter<R_TG_Handle,R_TG_Handle,int,int,unsigned_int,unsigned_i
   }
   local_158.paramArgs[local_158.paramArgCount] = uVar1;
   local_158.paramArgCount = local_158.paramArgCount + 1;
-  if (*<args_3> < 0) {
+  if (*args_3 < 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.h",0x8b,
                        ASSERT_TYPE_ASSERT,"(value >= 0)","%s");
@@ -82782,7 +82735,7 @@ cRBT_PartialScreenFilter<R_TG_Handle,R_TG_Handle,int,int,unsigned_int,unsigned_i
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.paramArgs[local_158.paramArgCount] = *<args_3>;
+  local_158.paramArgs[local_158.paramArgCount] = *args_3;
   local_158.paramArgCount = local_158.paramArgCount + 1;
   if (0x1d < local_158.handleArgCount) {
                     /* WARNING: Subroutine does not return */
@@ -82790,7 +82743,7 @@ cRBT_PartialScreenFilter<R_TG_Handle,R_TG_Handle,int,int,unsigned_int,unsigned_i
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.paramArgs[local_158.paramArgCount] = *<args_4>;
+  local_158.paramArgs[local_158.paramArgCount] = *args_4;
   local_158.paramArgCount = local_158.paramArgCount + 1;
   if (0x1d < local_158.handleArgCount) {
                     /* WARNING: Subroutine does not return */
@@ -82798,7 +82751,7 @@ cRBT_PartialScreenFilter<R_TG_Handle,R_TG_Handle,int,int,unsigned_int,unsigned_i
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.paramArgs[local_158.paramArgCount] = *<args_5>;
+  local_158.paramArgs[local_158.paramArgCount] = *args_5;
   local_158.paramArgCount = local_158.paramArgCount + 1;
   uVar1 = R_TG_AddTask(context,g_R_TG_Def_RBT_PartialScreenFilter.m_index,&local_158);
   return uVar1;
@@ -82826,8 +82779,8 @@ cRBT_PartialScreenFilter<R_TG_Handle,R_TG_Handle,int,int,unsigned_int,unsigned_i
 
 uint __cdecl
 cRBT_PartialScreenFilter<R_TG_Handle,R_TG_Handle,int,unsigned_int,unsigned_int,unsigned_int>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>,int *<args_2>,
-          uint *<args_3>,uint *<args_4>,uint *<args_5>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1,int *args_2,uint *args_3,
+          uint *args_4,uint *args_5)
 
 {
   uint uVar1;
@@ -82838,15 +82791,15 @@ cRBT_PartialScreenFilter<R_TG_Handle,R_TG_Handle,int,unsigned_int,unsigned_int,u
   local_38 = __security_cookie ^ (ulonglong)auStackY_188;
   memset(&local_158,0,0x118);
   local_158.handleArgCount = local_158.handleArgCount + 1;
-  local_158.handleArgs[0] = &<args_0>->index;
+  local_158.handleArgs[0] = &args_0->index;
   if (0x1d < local_158.handleArgCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.h",0x7a,
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  uVar1 = *<args_2>;
-  local_158.handleArgs[local_158.handleArgCount] = &<args_1>->index;
+  uVar1 = *args_2;
+  local_158.handleArgs[local_158.handleArgCount] = &args_1->index;
   local_158.handleArgCount = local_158.handleArgCount + 1;
   if ((int)uVar1 < 0) {
                     /* WARNING: Subroutine does not return */
@@ -82867,7 +82820,7 @@ cRBT_PartialScreenFilter<R_TG_Handle,R_TG_Handle,int,unsigned_int,unsigned_int,u
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.paramArgs[local_158.paramArgCount] = *<args_3>;
+  local_158.paramArgs[local_158.paramArgCount] = *args_3;
   local_158.paramArgCount = local_158.paramArgCount + 1;
   if (0x1d < local_158.handleArgCount) {
                     /* WARNING: Subroutine does not return */
@@ -82875,7 +82828,7 @@ cRBT_PartialScreenFilter<R_TG_Handle,R_TG_Handle,int,unsigned_int,unsigned_int,u
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.paramArgs[local_158.paramArgCount] = *<args_4>;
+  local_158.paramArgs[local_158.paramArgCount] = *args_4;
   local_158.paramArgCount = local_158.paramArgCount + 1;
   if (0x1d < local_158.handleArgCount) {
                     /* WARNING: Subroutine does not return */
@@ -82883,7 +82836,7 @@ cRBT_PartialScreenFilter<R_TG_Handle,R_TG_Handle,int,unsigned_int,unsigned_int,u
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.paramArgs[local_158.paramArgCount] = *<args_5>;
+  local_158.paramArgs[local_158.paramArgCount] = *args_5;
   local_158.paramArgCount = local_158.paramArgCount + 1;
   uVar1 = R_TG_AddTask(context,g_R_TG_Def_RBT_PartialScreenFilter.m_index,&local_158);
   return uVar1;
@@ -83043,11 +82996,12 @@ RBT_CompositeToDisplayAndApplyPostfx
   RStack_160.m_location._4_4_ = *(undefined4 *)((longlong)&pRVar1[2].m_tracking.m_location + 4);
   local_128 = (uint)local_168;
   uStack_124 = local_168._4_4_;
+  uStack_120 = RStack_160.m_allocCounter;
   uStack_11c = RStack_160._4_4_;
   uStack_118 = RStack_160.m_name._0_4_;
   uStack_114 = RStack_160.m_name._4_4_;
-  uStack_10c = RStack_160.m_location._4_4_;
   uStack_110 = RStack_160.m_location._0_4_;
+  uStack_10c = RStack_160.m_location._4_4_;
   if (((uint)local_168 & 0xffff) == 0) {
     if (RStack_160.m_allocCounter != 0) {
                     /* WARNING: Subroutine does not return */
@@ -83135,11 +83089,12 @@ RBT_CompositeToDisplayAndApplyPostfx
   RStack_160.m_location._4_4_ = *(undefined4 *)((longlong)&pRVar1[4].m_tracking.m_location + 4);
   local_128 = (uint)local_168;
   uStack_124 = local_168._4_4_;
+  uStack_120 = RStack_160.m_allocCounter;
   uStack_11c = RStack_160._4_4_;
   uStack_118 = RStack_160.m_name._0_4_;
   uStack_114 = RStack_160.m_name._4_4_;
-  uStack_10c = RStack_160.m_location._4_4_;
   uStack_110 = RStack_160.m_location._0_4_;
+  uStack_10c = RStack_160.m_location._4_4_;
   if (((uint)local_168 & 0xffff) == 0) {
     if (RStack_160.m_allocCounter != 0) {
                     /* WARNING: Subroutine does not return */
@@ -83184,14 +83139,14 @@ RBT_CompositeToDisplayAndApplyPostfx
   local_128 = (uint)local_168;
   uStack_124 = local_168._4_4_;
   local_168 = pGVar5;
-  uStack_11c = RStack_160._4_4_;
   uStack_120 = RStack_160.m_allocCounter;
+  uStack_11c = RStack_160._4_4_;
   RStack_160._0_8_ = uVar6;
   uStack_118 = RStack_160.m_name._0_4_;
   uStack_114 = RStack_160.m_name._4_4_;
   RStack_160.m_name = pcVar7;
-  uStack_10c = RStack_160.m_location._4_4_;
   uStack_110 = RStack_160.m_location._0_4_;
+  uStack_10c = RStack_160.m_location._4_4_;
   RStack_160.m_location = pcVar8;
   local_148._0_8_ = *(GfxCmdBufSourceState **)pRVar1;
   if ((short)uVar12 == 0) {
@@ -83377,9 +83332,9 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_RBT_SunShadow_GenerateVisibili
 
 uint __cdecl
 cRBT_SunShadow_GenerateVisibilityPrepass<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>,R_TG_Handle *<args_2>,
-          R_TG_Handle *<args_3>,R_TG_Handle *<args_4>,R_TG_Handle *<args_5>,R_TG_Handle *<args_6>,
-          R_TG_Handle *<args_7>,R_TG_Handle *<args_8>,R_TG_Handle *<args_9>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1,R_TG_Handle *args_2,
+          R_TG_Handle *args_3,R_TG_Handle *args_4,R_TG_Handle *args_5,R_TG_Handle *args_6,
+          R_TG_Handle *args_7,R_TG_Handle *args_8,R_TG_Handle *args_9)
 
 {
   uint uVar1;
@@ -83391,8 +83346,7 @@ cRBT_SunShadow_GenerateVisibilityPrepass<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_T
   memset(&local_138,0,0x118);
   uVar1 = R_TG_AddTask<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
                     (context,g_R_TG_Def_RBT_SunShadow_GenerateVisibilityPrepass.m_index,&local_138,
-                     <args_0>,<args_1>,<args_2>,<args_3>,<args_4>,<args_5>,<args_6>,<args_7>,
-                     <args_8>,<args_9>);
+                     args_0,args_1,args_2,args_3,args_4,args_5,args_6,args_7,args_8,args_9);
   return uVar1;
 }
 
@@ -83494,8 +83448,8 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_RBT_CompositeToDisplayAndApply
 
 uint __cdecl
 cRBT_CompositeToDisplayAndApplyPostfx<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>,R_TG_Handle *<args_2>,
-          R_TG_Handle *<args_3>,R_TG_Handle *<args_4>,R_TG_Handle *<args_5>,R_TG_Handle *<args_6>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1,R_TG_Handle *args_2,
+          R_TG_Handle *args_3,R_TG_Handle *args_4,R_TG_Handle *args_5,R_TG_Handle *args_6)
 
 {
   uint uVar1;
@@ -83507,7 +83461,7 @@ cRBT_CompositeToDisplayAndApplyPostfx<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_H
   memset(&local_138,0,0x118);
   uVar1 = R_TG_AddTask<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
                     (context,g_R_TG_Def_RBT_CompositeToDisplayAndApplyPostfx.m_index,&local_138,
-                     <args_0>,<args_1>,<args_2>,<args_3>,<args_4>,<args_5>,<args_6>);
+                     args_0,args_1,args_2,args_3,args_4,args_5,args_6);
   return uVar1;
 }
 
@@ -83582,9 +83536,9 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_RBT_SunShadow_GenerateVisibili
 
 uint __cdecl
 cRBT_SunShadow_GenerateVisibilityPrepassVRS<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>,R_TG_Handle *<args_2>,
-          R_TG_Handle *<args_3>,R_TG_Handle *<args_4>,R_TG_Handle *<args_5>,R_TG_Handle *<args_6>,
-          R_TG_Handle *<args_7>,R_TG_Handle *<args_8>,R_TG_Handle *<args_9>,R_TG_Handle *<args_10>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1,R_TG_Handle *args_2,
+          R_TG_Handle *args_3,R_TG_Handle *args_4,R_TG_Handle *args_5,R_TG_Handle *args_6,
+          R_TG_Handle *args_7,R_TG_Handle *args_8,R_TG_Handle *args_9,R_TG_Handle *args_10)
 
 {
   uint uVar1;
@@ -83596,8 +83550,8 @@ cRBT_SunShadow_GenerateVisibilityPrepassVRS<R_TG_Handle,R_TG_Handle,R_TG_Handle,
   memset(&local_138,0,0x118);
   uVar1 = R_TG_AddTask<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
                     (context,g_R_TG_Def_RBT_SunShadow_GenerateVisibilityPrepassVRS.m_index,
-                     &local_138,<args_0>,<args_1>,<args_2>,<args_3>,<args_4>,<args_5>,<args_6>,
-                     <args_7>,<args_8>,<args_9>,<args_10>);
+                     &local_138,args_0,args_1,args_2,args_3,args_4,args_5,args_6,args_7,args_8,
+                     args_9,args_10);
   return uVar1;
 }
 
@@ -83673,8 +83627,8 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_RBT_CreateShellshockRT__(void)
 
 uint __cdecl
 cRBT_CreateShellshockRT<R_TG_Handle,R_TG_Handle,R_TG_Handle,int>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>,R_TG_Handle *<args_2>,
-          int *<args_3>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1,R_TG_Handle *args_2,
+          int *args_3)
 
 {
   uint uVar1;
@@ -83685,8 +83639,8 @@ cRBT_CreateShellshockRT<R_TG_Handle,R_TG_Handle,R_TG_Handle,int>
   local_18 = __security_cookie ^ (ulonglong)auStackY_178;
   memset(&local_138,0,0x118);
   uVar1 = R_TG_AddTask<R_TG_Handle,R_TG_Handle,int>
-                    (context,g_R_TG_Def_RBT_CreateShellshockRT.m_index,&local_138,<args_0>,<args_1>,
-                     <args_2>,<args_3>);
+                    (context,g_R_TG_Def_RBT_CreateShellshockRT.m_index,&local_138,args_0,args_1,
+                     args_2,args_3);
   return uVar1;
 }
 
@@ -84305,11 +84259,11 @@ RBT_CaptureShellshock
     uVar5 = *(undefined4 *)ppcVar8;
     uVar6 = *(undefined4 *)((longlong)&pRVar2[2].m_tracking.m_location + 4);
     pcStack_e0 = *ppcVar8;
-    local_78 = local_118._0_4_;
     uStack_74 = local_118._4_4_;
+    local_78 = local_118._0_4_;
     local_118._0_8_ = *(GfxCmdBufSourceState **)pRVar1;
-    uStack_70 = local_118._8_4_;
     uStack_6c = local_118._12_4_;
+    uStack_70 = local_118._8_4_;
     local_118._8_8_ = *(GfxCmdBufState **)pRVar7;
     uStack_68 = uStack_108;
     uStack_108 = uVar3;
@@ -84499,8 +84453,8 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_RBT_CaptureShellshock__(void)
 
 uint __cdecl
 cRBT_CaptureShellshock<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>,R_TG_Handle *<args_2>,
-          R_TG_Handle *<args_3>,R_TG_Handle *<args_4>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1,R_TG_Handle *args_2,
+          R_TG_Handle *args_3,R_TG_Handle *args_4)
 
 {
   uint uVar1;
@@ -84511,14 +84465,14 @@ cRBT_CaptureShellshock<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Hand
   local_38 = __security_cookie ^ (ulonglong)auStackY_188;
   memset(&local_158,0,0x118);
   local_158.handleArgCount = local_158.handleArgCount + 1;
-  local_158.handleArgs[0] = &<args_0>->index;
+  local_158.handleArgs[0] = &args_0->index;
   if (0x1d < local_158.handleArgCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.h",0x7a,
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[local_158.handleArgCount] = &<args_1>->index;
+  local_158.handleArgs[local_158.handleArgCount] = &args_1->index;
   local_158.handleArgCount = local_158.handleArgCount + 1;
   if (0x1d < local_158.handleArgCount) {
                     /* WARNING: Subroutine does not return */
@@ -84526,7 +84480,7 @@ cRBT_CaptureShellshock<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Hand
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[local_158.handleArgCount] = &<args_2>->index;
+  local_158.handleArgs[local_158.handleArgCount] = &args_2->index;
   uVar1 = local_158.handleArgCount + 1;
   if (0x1d < uVar1) {
     local_158.handleArgCount = uVar1;
@@ -84535,7 +84489,7 @@ cRBT_CaptureShellshock<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Hand
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[uVar1] = &<args_3>->index;
+  local_158.handleArgs[uVar1] = &args_3->index;
   uVar1 = local_158.handleArgCount + 2;
   if (0x1d < uVar1) {
     local_158.handleArgCount = uVar1;
@@ -84544,7 +84498,7 @@ cRBT_CaptureShellshock<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Hand
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[uVar1] = &<args_4>->index;
+  local_158.handleArgs[uVar1] = &args_4->index;
   local_158.handleArgCount = local_158.handleArgCount + 3;
   uVar1 = R_TG_AddTask(context,g_R_TG_Def_RBT_CaptureShellshock.m_index,&local_158);
   return uVar1;
@@ -84620,10 +84574,10 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_RBTD_Shadow_Overlay__(void)
 
 uint __cdecl
 cRBTD_Shadow_Overlay<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>,R_TG_Handle *<args_2>,
-          R_TG_Handle *<args_3>,R_TG_Handle *<args_4>,R_TG_Handle *<args_5>,R_TG_Handle *<args_6>,
-          R_TG_Handle *<args_7>,R_TG_Handle *<args_8>,R_TG_Handle *<args_9>,R_TG_Handle *<args_10>,
-          R_TG_Handle *<args_11>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1,R_TG_Handle *args_2,
+          R_TG_Handle *args_3,R_TG_Handle *args_4,R_TG_Handle *args_5,R_TG_Handle *args_6,
+          R_TG_Handle *args_7,R_TG_Handle *args_8,R_TG_Handle *args_9,R_TG_Handle *args_10,
+          R_TG_Handle *args_11)
 
 {
   uint uVar1;
@@ -84634,9 +84588,8 @@ cRBTD_Shadow_Overlay<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle
   local_18 = __security_cookie ^ (ulonglong)auStackY_1b8;
   memset(&local_138,0,0x118);
   uVar1 = R_TG_AddTask<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
-                    (context,g_R_TG_Def_RBTD_Shadow_Overlay.m_index,&local_138,<args_0>,<args_1>,
-                     <args_2>,<args_3>,<args_4>,<args_5>,<args_6>,<args_7>,<args_8>,<args_9>,
-                     <args_10>,<args_11>);
+                    (context,g_R_TG_Def_RBTD_Shadow_Overlay.m_index,&local_138,args_0,args_1,args_2,
+                     args_3,args_4,args_5,args_6,args_7,args_8,args_9,args_10,args_11);
   return uVar1;
 }
 
@@ -84743,7 +84696,7 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_RBT_Begin3D__(void)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "D3D12_RESOURCE_STATES": Some values do not have unique names */
 
-uint __cdecl cRBT_Begin3D<R_TG_Handle>(R_TG_Script *context,R_TG_Handle *<args_0>)
+uint __cdecl cRBT_Begin3D<R_TG_Handle>(R_TG_Script *context,R_TG_Handle *args_0)
 
 {
   uint uVar1;
@@ -84754,7 +84707,7 @@ uint __cdecl cRBT_Begin3D<R_TG_Handle>(R_TG_Script *context,R_TG_Handle *<args_0
   local_18 = __security_cookie ^ (ulonglong)auStack_158;
   memset(&local_138,0,0x118);
   local_138.handleArgCount = local_138.handleArgCount + 1;
-  local_138.handleArgs[0] = &<args_0>->index;
+  local_138.handleArgs[0] = &args_0->index;
   uVar1 = R_TG_AddTask(context,g_R_TG_Def_RBT_Begin3D.m_index,&local_138);
   return uVar1;
 }
@@ -84944,7 +84897,7 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_RBT_SunShadow_ExtractCssClippi
 
 uint __cdecl
 cRBT_SunShadow_ExtractCssClippingPlanes<R_TG_Handle,unsigned_int>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,uint *<args_1>)
+          (R_TG_Script *context,R_TG_Handle *args_0,uint *args_1)
 
 {
   uint uVar1;
@@ -84955,14 +84908,14 @@ cRBT_SunShadow_ExtractCssClippingPlanes<R_TG_Handle,unsigned_int>
   local_18 = __security_cookie ^ (ulonglong)auStackY_168;
   memset(&local_138,0,0x118);
   local_138.handleArgCount = local_138.handleArgCount + 1;
-  local_138.handleArgs[0] = &<args_0>->index;
+  local_138.handleArgs[0] = &args_0->index;
   if (0x1d < local_138.handleArgCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.h",0x83,
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_138.paramArgs[local_138.paramArgCount] = *<args_1>;
+  local_138.paramArgs[local_138.paramArgCount] = *args_1;
   local_138.paramArgCount = local_138.paramArgCount + 1;
   uVar1 = R_TG_AddTask(context,g_R_TG_Def_RBT_SunShadow_ExtractCssClippingPlanes.m_index,&local_138)
   ;
@@ -85037,7 +84990,7 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_RBT_End3D__(void)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "D3D12_RESOURCE_STATES": Some values do not have unique names */
 
-uint __cdecl cRBT_End3D<R_TG_Handle>(R_TG_Script *context,R_TG_Handle *<args_0>)
+uint __cdecl cRBT_End3D<R_TG_Handle>(R_TG_Script *context,R_TG_Handle *args_0)
 
 {
   uint uVar1;
@@ -85048,7 +85001,7 @@ uint __cdecl cRBT_End3D<R_TG_Handle>(R_TG_Script *context,R_TG_Handle *<args_0>)
   local_18 = __security_cookie ^ (ulonglong)auStack_158;
   memset(&local_138,0,0x118);
   local_138.handleArgCount = local_138.handleArgCount + 1;
-  local_138.handleArgs[0] = &<args_0>->index;
+  local_138.handleArgs[0] = &args_0->index;
   uVar1 = R_TG_AddTask(context,g_R_TG_Def_RBT_End3D.m_index,&local_138);
   return uVar1;
 }
@@ -85164,8 +85117,8 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_RBTD_ShowTris__(void)
 
 uint __cdecl
 cRBTD_ShowTris<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,enum_GFX_GP_PASS>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>,R_TG_Handle *<args_2>,
-          R_TG_Handle *<args_3>,R_TG_Handle *<args_4>,GFX_GP_PASS *<args_5>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1,R_TG_Handle *args_2,
+          R_TG_Handle *args_3,R_TG_Handle *args_4,GFX_GP_PASS *args_5)
 
 {
   uint uVar1;
@@ -85176,14 +85129,14 @@ cRBTD_ShowTris<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,enum_
   local_38 = __security_cookie ^ (ulonglong)auStackY_188;
   memset(&local_158,0,0x118);
   local_158.handleArgCount = local_158.handleArgCount + 1;
-  local_158.handleArgs[0] = &<args_0>->index;
+  local_158.handleArgs[0] = &args_0->index;
   if (0x1d < local_158.handleArgCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.h",0x7a,
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[local_158.handleArgCount] = &<args_1>->index;
+  local_158.handleArgs[local_158.handleArgCount] = &args_1->index;
   local_158.handleArgCount = local_158.handleArgCount + 1;
   if (0x1d < local_158.handleArgCount) {
                     /* WARNING: Subroutine does not return */
@@ -85191,7 +85144,7 @@ cRBTD_ShowTris<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,enum_
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[local_158.handleArgCount] = &<args_2>->index;
+  local_158.handleArgs[local_158.handleArgCount] = &args_2->index;
   uVar1 = local_158.handleArgCount + 1;
   if (0x1d < uVar1) {
     local_158.handleArgCount = uVar1;
@@ -85200,7 +85153,7 @@ cRBTD_ShowTris<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,enum_
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[uVar1] = &<args_3>->index;
+  local_158.handleArgs[uVar1] = &args_3->index;
   uVar1 = local_158.handleArgCount + 2;
   if (0x1d < uVar1) {
     local_158.handleArgCount = uVar1;
@@ -85209,7 +85162,7 @@ cRBTD_ShowTris<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,enum_
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[uVar1] = &<args_4>->index;
+  local_158.handleArgs[uVar1] = &args_4->index;
   local_158.handleArgCount = local_158.handleArgCount + 3;
   if (0x1d < local_158.handleArgCount) {
                     /* WARNING: Subroutine does not return */
@@ -85217,7 +85170,7 @@ cRBTD_ShowTris<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,enum_
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.paramArgs[local_158.paramArgCount] = *<args_5>;
+  local_158.paramArgs[local_158.paramArgCount] = *args_5;
   local_158.paramArgCount = local_158.paramArgCount + 1;
   uVar1 = R_TG_AddTask(context,g_R_TG_Def_RBTD_ShowTris.m_index,&local_158);
   return uVar1;
@@ -85320,7 +85273,7 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_RBT_WaveWaterFloatZ_CreateClea
 
 uint __cdecl
 cRBT_WaveWaterFloatZ_CreateClear<R_TG_Handle,R_TG_Handle>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1)
 
 {
   uint uVar1;
@@ -85331,14 +85284,14 @@ cRBT_WaveWaterFloatZ_CreateClear<R_TG_Handle,R_TG_Handle>
   local_18 = __security_cookie ^ (ulonglong)auStackY_168;
   memset(&local_138,0,0x118);
   local_138.handleArgCount = local_138.handleArgCount + 1;
-  local_138.handleArgs[0] = &<args_0>->index;
+  local_138.handleArgs[0] = &args_0->index;
   if (0x1d < local_138.handleArgCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.h",0x7a,
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_138.handleArgs[local_138.handleArgCount] = &<args_1>->index;
+  local_138.handleArgs[local_138.handleArgCount] = &args_1->index;
   local_138.handleArgCount = local_138.handleArgCount + 1;
   uVar1 = R_TG_AddTask(context,g_R_TG_Def_RBT_WaveWaterFloatZ_CreateClear.m_index,&local_138);
   return uVar1;
@@ -85450,7 +85403,7 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_RBTD_HDR_ScopesProcess__(void)
 
 uint __cdecl
 cRBTD_HDR_ScopesProcess<R_TG_Handle,enum_HDRScopesStage>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,HDRScopesStage *<args_1>)
+          (R_TG_Script *context,R_TG_Handle *args_0,HDRScopesStage *args_1)
 
 {
   uint uVar1;
@@ -85461,8 +85414,8 @@ cRBTD_HDR_ScopesProcess<R_TG_Handle,enum_HDRScopesStage>
   local_18 = __security_cookie ^ (ulonglong)auStack_158;
   memset(&local_138,0,0x118);
   local_138.handleArgCount = local_138.handleArgCount + 1;
-  local_138.handleArgs[0] = &<args_0>->index;
-  uVar1 = R_TG_AddTask<>(context,g_R_TG_Def_RBTD_HDR_ScopesProcess.m_index,&local_138,*<args_1>);
+  local_138.handleArgs[0] = &args_0->index;
+  uVar1 = R_TG_AddTask<>(context,g_R_TG_Def_RBTD_HDR_ScopesProcess.m_index,&local_138,*args_1);
   return uVar1;
 }
 
@@ -85931,10 +85884,10 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_RBTD_DebugTextureOverlay__(voi
 
 uint __cdecl
 cRBTD_DebugTextureOverlay<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>,R_TG_Handle *<args_2>,
-          R_TG_Handle *<args_3>,R_TG_Handle *<args_4>,R_TG_Handle *<args_5>,R_TG_Handle *<args_6>,
-          R_TG_Handle *<args_7>,R_TG_Handle *<args_8>,R_TG_Handle *<args_9>,R_TG_Handle *<args_10>,
-          R_TG_Handle *<args_11>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1,R_TG_Handle *args_2,
+          R_TG_Handle *args_3,R_TG_Handle *args_4,R_TG_Handle *args_5,R_TG_Handle *args_6,
+          R_TG_Handle *args_7,R_TG_Handle *args_8,R_TG_Handle *args_9,R_TG_Handle *args_10,
+          R_TG_Handle *args_11)
 
 {
   uint uVar1;
@@ -85945,9 +85898,8 @@ cRBTD_DebugTextureOverlay<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_H
   local_18 = __security_cookie ^ (ulonglong)auStackY_1b8;
   memset(&local_138,0,0x118);
   uVar1 = R_TG_AddTask<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
-                    (context,g_R_TG_Def_RBTD_DebugTextureOverlay.m_index,&local_138,<args_0>,
-                     <args_1>,<args_2>,<args_3>,<args_4>,<args_5>,<args_6>,<args_7>,<args_8>,
-                     <args_9>,<args_10>,<args_11>);
+                    (context,g_R_TG_Def_RBTD_DebugTextureOverlay.m_index,&local_138,args_0,args_1,
+                     args_2,args_3,args_4,args_5,args_6,args_7,args_8,args_9,args_10,args_11);
   return uVar1;
 }
 
@@ -86098,7 +86050,7 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_RBTD_HDR_SpotMeterProcess__(vo
 
 uint __cdecl
 cRBTD_HDR_SpotMeterProcess<R_TG_Handle,enum_SpotMeterId>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,SpotMeterId *<args_1>)
+          (R_TG_Script *context,R_TG_Handle *args_0,SpotMeterId *args_1)
 
 {
   uint uVar1;
@@ -86109,8 +86061,8 @@ cRBTD_HDR_SpotMeterProcess<R_TG_Handle,enum_SpotMeterId>
   local_18 = __security_cookie ^ (ulonglong)auStack_158;
   memset(&local_138,0,0x118);
   local_138.handleArgCount = local_138.handleArgCount + 1;
-  local_138.handleArgs[0] = &<args_0>->index;
-  uVar1 = R_TG_AddTask<>(context,g_R_TG_Def_RBTD_HDR_SpotMeterProcess.m_index,&local_138,*<args_1>);
+  local_138.handleArgs[0] = &args_0->index;
+  uVar1 = R_TG_AddTask<>(context,g_R_TG_Def_RBTD_HDR_SpotMeterProcess.m_index,&local_138,*args_1);
   return uVar1;
 }
 
@@ -86228,7 +86180,7 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_RBTD_RefImageOverlay__(void)
 
 uint __cdecl
 cRBTD_RefImageOverlay<R_TG_Handle,enum_RefImageDrawMode>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,RefImageDrawMode *<args_1>)
+          (R_TG_Script *context,R_TG_Handle *args_0,RefImageDrawMode *args_1)
 
 {
   uint uVar1;
@@ -86239,8 +86191,8 @@ cRBTD_RefImageOverlay<R_TG_Handle,enum_RefImageDrawMode>
   local_18 = __security_cookie ^ (ulonglong)auStack_158;
   memset(&local_138,0,0x118);
   local_138.handleArgCount = local_138.handleArgCount + 1;
-  local_138.handleArgs[0] = &<args_0>->index;
-  uVar1 = R_TG_AddTask<>(context,g_R_TG_Def_RBTD_RefImageOverlay.m_index,&local_138,*<args_1>);
+  local_138.handleArgs[0] = &args_0->index;
+  uVar1 = R_TG_AddTask<>(context,g_R_TG_Def_RBTD_RefImageOverlay.m_index,&local_138,*args_1);
   return uVar1;
 }
 
@@ -86282,9 +86234,8 @@ RBTD_Magnifier_Part1
   local_48._20_4_ = *(undefined4 *)((longlong)&(pRVar1->m_tracking).m_name + 4);
   local_48._24_4_ = *(undefined4 *)&(pRVar1->m_tracking).m_location;
   local_48._28_4_ = *(undefined4 *)((longlong)&(pRVar1->m_tracking).m_location + 4);
-  local_28._0_4_ = local_48._0_4_;
   local_28._4_4_ = local_48._4_4_;
-  local_28._12_4_ = local_48._12_4_;
+  local_28._0_4_ = local_48._0_4_;
   local_28._8_4_ = local_48._8_4_;
   local_28._12_4_ = local_48._12_4_;
   local_28._16_4_ = local_48._16_4_;
@@ -86309,11 +86260,11 @@ RBTD_Magnifier_Part1
                         );
     }
   }
-  local_28._0_4_ = local_48._0_4_;
   local_28._4_4_ = local_48._4_4_;
+  local_28._0_4_ = local_48._0_4_;
   local_48._0_8_ = gfxContext->source;
-  local_28._12_4_ = local_48._12_4_;
   local_28._8_4_ = local_48._8_4_;
+  local_28._12_4_ = local_48._12_4_;
   local_48._8_8_ = gfxContext->state;
   local_28._16_4_ = local_48._16_4_;
   local_28._20_4_ = local_48._20_4_;
@@ -86393,7 +86344,7 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_RBTD_Magnifier_Part1__(void)
 
 uint __cdecl
 cRBTD_Magnifier_Part1<R_TG_Handle,R_TG_Handle>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1)
 
 {
   uint uVar1;
@@ -86404,14 +86355,14 @@ cRBTD_Magnifier_Part1<R_TG_Handle,R_TG_Handle>
   local_18 = __security_cookie ^ (ulonglong)auStackY_168;
   memset(&local_138,0,0x118);
   local_138.handleArgCount = local_138.handleArgCount + 1;
-  local_138.handleArgs[0] = &<args_0>->index;
+  local_138.handleArgs[0] = &args_0->index;
   if (0x1d < local_138.handleArgCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.h",0x7a,
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_138.handleArgs[local_138.handleArgCount] = &<args_1>->index;
+  local_138.handleArgs[local_138.handleArgCount] = &args_1->index;
   local_138.handleArgCount = local_138.handleArgCount + 1;
   uVar1 = R_TG_AddTask(context,g_R_TG_Def_RBTD_Magnifier_Part1.m_index,&local_138);
   return uVar1;
@@ -86457,8 +86408,8 @@ RBTD_Magnifier_Part2
   local_48._28_4_ = *(undefined4 *)((longlong)&(pRVar1->m_tracking).m_location + 4);
   local_28._0_4_ = local_48._0_4_;
   local_28._4_4_ = local_48._4_4_;
-  local_28._8_4_ = local_48._8_4_;
   local_28._12_4_ = local_48._12_4_;
+  local_28._8_4_ = local_48._8_4_;
   local_28._16_4_ = local_48._16_4_;
   local_28._20_4_ = local_48._20_4_;
   local_28._24_4_ = local_48._24_4_;
@@ -86484,8 +86435,8 @@ RBTD_Magnifier_Part2
   local_28._0_4_ = local_48._0_4_;
   local_28._4_4_ = local_48._4_4_;
   local_48._0_8_ = gfxContext->source;
-  local_28._8_4_ = local_48._8_4_;
   local_28._12_4_ = local_48._12_4_;
+  local_28._8_4_ = local_48._8_4_;
   local_48._8_8_ = gfxContext->state;
   local_28._16_4_ = local_48._16_4_;
   local_28._20_4_ = local_48._20_4_;
@@ -86565,7 +86516,7 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_RBTD_Magnifier_Part2__(void)
 
 uint __cdecl
 cRBTD_Magnifier_Part2<R_TG_Handle,R_TG_Handle>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1)
 
 {
   uint uVar1;
@@ -86576,14 +86527,14 @@ cRBTD_Magnifier_Part2<R_TG_Handle,R_TG_Handle>
   local_18 = __security_cookie ^ (ulonglong)auStackY_168;
   memset(&local_138,0,0x118);
   local_138.handleArgCount = local_138.handleArgCount + 1;
-  local_138.handleArgs[0] = &<args_0>->index;
+  local_138.handleArgs[0] = &args_0->index;
   if (0x1d < local_138.handleArgCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.h",0x7a,
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_138.handleArgs[local_138.handleArgCount] = &<args_1>->index;
+  local_138.handleArgs[local_138.handleArgCount] = &args_1->index;
   local_138.handleArgCount = local_138.handleArgCount + 1;
   uVar1 = R_TG_AddTask(context,g_R_TG_Def_RBTD_Magnifier_Part2.m_index,&local_138);
   return uVar1;
@@ -86659,8 +86610,8 @@ RBT_DroneCamera_DownsampleBayerDebayer
   local_28._4_4_ = local_48._4_4_;
   local_28._0_4_ = local_48._0_4_;
   local_48._0_8_ = gfxContext->source;
-  local_28._8_4_ = local_48._8_4_;
   local_28._12_4_ = local_48._12_4_;
+  local_28._8_4_ = local_48._8_4_;
   local_48._8_8_ = gfxContext->state;
   local_28._16_4_ = local_48._16_4_;
   local_28._20_4_ = local_48._20_4_;
@@ -86741,7 +86692,7 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_RBT_DroneCamera_DownsampleBaye
 
 uint __cdecl
 cRBT_DroneCamera_DownsampleBayerDebayer<R_TG_Handle,R_TG_Handle>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1)
 
 {
   uint uVar1;
@@ -86752,14 +86703,14 @@ cRBT_DroneCamera_DownsampleBayerDebayer<R_TG_Handle,R_TG_Handle>
   local_18 = __security_cookie ^ (ulonglong)auStackY_168;
   memset(&local_138,0,0x118);
   local_138.handleArgCount = local_138.handleArgCount + 1;
-  local_138.handleArgs[0] = &<args_0>->index;
+  local_138.handleArgs[0] = &args_0->index;
   if (0x1d < local_138.handleArgCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.h",0x7a,
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_138.handleArgs[local_138.handleArgCount] = &<args_1>->index;
+  local_138.handleArgs[local_138.handleArgCount] = &args_1->index;
   local_138.handleArgCount = local_138.handleArgCount + 1;
   uVar1 = R_TG_AddTask(context,g_R_TG_Def_RBT_DroneCamera_DownsampleBayerDebayer.m_index,&local_138)
   ;
@@ -86807,6 +86758,7 @@ RBT_DroneCamera_ChromaSubsampling
   local_48._20_4_ = *(undefined4 *)((longlong)&(pRVar1->m_tracking).m_name + 4);
   local_48._24_4_ = *(undefined4 *)&(pRVar1->m_tracking).m_location;
   local_48._28_4_ = *(undefined4 *)((longlong)&(pRVar1->m_tracking).m_location + 4);
+  local_28._0_4_ = local_48._0_4_;
   local_28._4_4_ = local_48._4_4_;
   local_28._12_4_ = local_48._12_4_;
   local_28._8_4_ = local_48._8_4_;
@@ -86832,6 +86784,7 @@ RBT_DroneCamera_ChromaSubsampling
                         );
     }
   }
+  local_28._0_4_ = local_48._0_4_;
   local_28._4_4_ = local_48._4_4_;
   local_48._0_8_ = gfxContext->source;
   local_28._12_4_ = local_48._12_4_;
@@ -86916,7 +86869,7 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_RBT_DroneCamera_ChromaSubsampl
 
 uint __cdecl
 cRBT_DroneCamera_ChromaSubsampling<R_TG_Handle,R_TG_Handle>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1)
 
 {
   uint uVar1;
@@ -86927,14 +86880,14 @@ cRBT_DroneCamera_ChromaSubsampling<R_TG_Handle,R_TG_Handle>
   local_18 = __security_cookie ^ (ulonglong)auStackY_168;
   memset(&local_138,0,0x118);
   local_138.handleArgCount = local_138.handleArgCount + 1;
-  local_138.handleArgs[0] = &<args_0>->index;
+  local_138.handleArgs[0] = &args_0->index;
   if (0x1d < local_138.handleArgCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.h",0x7a,
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_138.handleArgs[local_138.handleArgCount] = &<args_1>->index;
+  local_138.handleArgs[local_138.handleArgCount] = &args_1->index;
   local_138.handleArgCount = local_138.handleArgCount + 1;
   uVar1 = R_TG_AddTask(context,g_R_TG_Def_RBT_DroneCamera_ChromaSubsampling.m_index,&local_138);
   return uVar1;
@@ -87147,7 +87100,7 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_RBT_DroneCamera_Upsampling__(v
 
 uint __cdecl
 cRBT_DroneCamera_Upsampling<R_TG_Handle,R_TG_Handle,R_TG_Handle>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>,R_TG_Handle *<args_2>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1,R_TG_Handle *args_2)
 
 {
   uint uVar1;
@@ -87158,14 +87111,14 @@ cRBT_DroneCamera_Upsampling<R_TG_Handle,R_TG_Handle,R_TG_Handle>
   local_28 = __security_cookie ^ (ulonglong)auStackY_178;
   memset(&local_148,0,0x118);
   local_148.handleArgCount = local_148.handleArgCount + 1;
-  local_148.handleArgs[0] = &<args_0>->index;
+  local_148.handleArgs[0] = &args_0->index;
   if (0x1d < local_148.handleArgCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.h",0x7a,
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_148.handleArgs[local_148.handleArgCount] = &<args_1>->index;
+  local_148.handleArgs[local_148.handleArgCount] = &args_1->index;
   local_148.handleArgCount = local_148.handleArgCount + 1;
   if (0x1d < local_148.handleArgCount) {
                     /* WARNING: Subroutine does not return */
@@ -87173,7 +87126,7 @@ cRBT_DroneCamera_Upsampling<R_TG_Handle,R_TG_Handle,R_TG_Handle>
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_148.handleArgs[local_148.handleArgCount] = &<args_2>->index;
+  local_148.handleArgs[local_148.handleArgCount] = &args_2->index;
   local_148.handleArgCount = local_148.handleArgCount + 1;
   uVar1 = R_TG_AddTask(context,g_R_TG_Def_RBT_DroneCamera_Upsampling.m_index,&local_148);
   return uVar1;
@@ -87381,7 +87334,7 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_RBT_Distortion__(void)
 
 uint __cdecl
 cRBT_Distortion<R_TG_Handle,R_TG_Handle,R_TG_Handle>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>,R_TG_Handle *<args_2>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1,R_TG_Handle *args_2)
 
 {
   uint uVar1;
@@ -87392,14 +87345,14 @@ cRBT_Distortion<R_TG_Handle,R_TG_Handle,R_TG_Handle>
   local_28 = __security_cookie ^ (ulonglong)auStackY_178;
   memset(&local_148,0,0x118);
   local_148.handleArgCount = local_148.handleArgCount + 1;
-  local_148.handleArgs[0] = &<args_0>->index;
+  local_148.handleArgs[0] = &args_0->index;
   if (0x1d < local_148.handleArgCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.h",0x7a,
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_148.handleArgs[local_148.handleArgCount] = &<args_1>->index;
+  local_148.handleArgs[local_148.handleArgCount] = &args_1->index;
   local_148.handleArgCount = local_148.handleArgCount + 1;
   if (0x1d < local_148.handleArgCount) {
                     /* WARNING: Subroutine does not return */
@@ -87407,7 +87360,7 @@ cRBT_Distortion<R_TG_Handle,R_TG_Handle,R_TG_Handle>
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_148.handleArgs[local_148.handleArgCount] = &<args_2>->index;
+  local_148.handleArgs[local_148.handleArgCount] = &args_2->index;
   local_148.handleArgCount = local_148.handleArgCount + 1;
   uVar1 = R_TG_AddTask(context,g_R_TG_Def_RBT_Distortion.m_index,&local_148);
   return uVar1;
@@ -87639,8 +87592,8 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_RBT_LightSensor_Process__(void
 
 uint __cdecl
 cRBT_LightSensor_Process<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>,R_TG_Handle *<args_2>,
-          R_TG_Handle *<args_3>,R_TG_Handle *<args_4>,R_TG_Handle *<args_5>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1,R_TG_Handle *args_2,
+          R_TG_Handle *args_3,R_TG_Handle *args_4,R_TG_Handle *args_5)
 
 {
   uint uVar1;
@@ -87651,14 +87604,14 @@ cRBT_LightSensor_Process<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Ha
   local_38 = __security_cookie ^ (ulonglong)auStackY_188;
   memset(&local_158,0,0x118);
   local_158.handleArgCount = local_158.handleArgCount + 1;
-  local_158.handleArgs[0] = &<args_0>->index;
+  local_158.handleArgs[0] = &args_0->index;
   if (0x1d < local_158.handleArgCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.h",0x7a,
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[local_158.handleArgCount] = &<args_1>->index;
+  local_158.handleArgs[local_158.handleArgCount] = &args_1->index;
   local_158.handleArgCount = local_158.handleArgCount + 1;
   if (0x1d < local_158.handleArgCount) {
                     /* WARNING: Subroutine does not return */
@@ -87666,7 +87619,7 @@ cRBT_LightSensor_Process<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Ha
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[local_158.handleArgCount] = &<args_2>->index;
+  local_158.handleArgs[local_158.handleArgCount] = &args_2->index;
   uVar1 = local_158.handleArgCount + 1;
   if (0x1d < uVar1) {
     local_158.handleArgCount = uVar1;
@@ -87675,7 +87628,7 @@ cRBT_LightSensor_Process<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Ha
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[uVar1] = &<args_3>->index;
+  local_158.handleArgs[uVar1] = &args_3->index;
   uVar1 = local_158.handleArgCount + 2;
   if (0x1d < uVar1) {
     local_158.handleArgCount = uVar1;
@@ -87684,7 +87637,7 @@ cRBT_LightSensor_Process<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Ha
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[uVar1] = &<args_4>->index;
+  local_158.handleArgs[uVar1] = &args_4->index;
   uVar1 = local_158.handleArgCount + 3;
   if (0x1d < uVar1) {
     local_158.handleArgCount = uVar1;
@@ -87693,7 +87646,7 @@ cRBT_LightSensor_Process<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Ha
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[uVar1] = &<args_5>->index;
+  local_158.handleArgs[uVar1] = &args_5->index;
   local_158.handleArgCount = local_158.handleArgCount + 4;
   uVar1 = R_TG_AddTask(context,g_R_TG_Def_RBT_LightSensor_Process.m_index,&local_158);
   return uVar1;
@@ -87984,8 +87937,8 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_RBT_ReflectionProbeRelighting_
 
 uint __cdecl
 cRBT_ReflectionProbeRelighting_Process<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>,R_TG_Handle *<args_2>,
-          R_TG_Handle *<args_3>,R_TG_Handle *<args_4>,R_TG_Handle *<args_5>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1,R_TG_Handle *args_2,
+          R_TG_Handle *args_3,R_TG_Handle *args_4,R_TG_Handle *args_5)
 
 {
   uint uVar1;
@@ -87996,14 +87949,14 @@ cRBT_ReflectionProbeRelighting_Process<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_
   local_38 = __security_cookie ^ (ulonglong)auStackY_188;
   memset(&local_158,0,0x118);
   local_158.handleArgCount = local_158.handleArgCount + 1;
-  local_158.handleArgs[0] = &<args_0>->index;
+  local_158.handleArgs[0] = &args_0->index;
   if (0x1d < local_158.handleArgCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.h",0x7a,
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[local_158.handleArgCount] = &<args_1>->index;
+  local_158.handleArgs[local_158.handleArgCount] = &args_1->index;
   local_158.handleArgCount = local_158.handleArgCount + 1;
   if (0x1d < local_158.handleArgCount) {
                     /* WARNING: Subroutine does not return */
@@ -88011,7 +87964,7 @@ cRBT_ReflectionProbeRelighting_Process<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[local_158.handleArgCount] = &<args_2>->index;
+  local_158.handleArgs[local_158.handleArgCount] = &args_2->index;
   uVar1 = local_158.handleArgCount + 1;
   if (0x1d < uVar1) {
     local_158.handleArgCount = uVar1;
@@ -88020,7 +87973,7 @@ cRBT_ReflectionProbeRelighting_Process<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[uVar1] = &<args_3>->index;
+  local_158.handleArgs[uVar1] = &args_3->index;
   uVar1 = local_158.handleArgCount + 2;
   if (0x1d < uVar1) {
     local_158.handleArgCount = uVar1;
@@ -88029,7 +87982,7 @@ cRBT_ReflectionProbeRelighting_Process<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[uVar1] = &<args_4>->index;
+  local_158.handleArgs[uVar1] = &args_4->index;
   uVar1 = local_158.handleArgCount + 3;
   if (0x1d < uVar1) {
     local_158.handleArgCount = uVar1;
@@ -88038,7 +87991,7 @@ cRBT_ReflectionProbeRelighting_Process<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[uVar1] = &<args_5>->index;
+  local_158.handleArgs[uVar1] = &args_5->index;
   local_158.handleArgCount = local_158.handleArgCount + 4;
   uVar1 = R_TG_AddTask(context,g_R_TG_Def_RBT_ReflectionProbeRelighting_Process.m_index,&local_158);
   return uVar1;
@@ -88272,8 +88225,8 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_RBTD_DrawDebug3D__(void)
 
 uint __cdecl
 cRBTD_DrawDebug3D<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>,R_TG_Handle *<args_2>,
-          R_TG_Handle *<args_3>,R_TG_Handle *<args_4>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1,R_TG_Handle *args_2,
+          R_TG_Handle *args_3,R_TG_Handle *args_4)
 
 {
   uint uVar1;
@@ -88284,14 +88237,14 @@ cRBTD_DrawDebug3D<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
   local_38 = __security_cookie ^ (ulonglong)auStackY_188;
   memset(&local_158,0,0x118);
   local_158.handleArgCount = local_158.handleArgCount + 1;
-  local_158.handleArgs[0] = &<args_0>->index;
+  local_158.handleArgs[0] = &args_0->index;
   if (0x1d < local_158.handleArgCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.h",0x7a,
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[local_158.handleArgCount] = &<args_1>->index;
+  local_158.handleArgs[local_158.handleArgCount] = &args_1->index;
   local_158.handleArgCount = local_158.handleArgCount + 1;
   if (0x1d < local_158.handleArgCount) {
                     /* WARNING: Subroutine does not return */
@@ -88299,7 +88252,7 @@ cRBTD_DrawDebug3D<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[local_158.handleArgCount] = &<args_2>->index;
+  local_158.handleArgs[local_158.handleArgCount] = &args_2->index;
   uVar1 = local_158.handleArgCount + 1;
   if (0x1d < uVar1) {
     local_158.handleArgCount = uVar1;
@@ -88308,7 +88261,7 @@ cRBTD_DrawDebug3D<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[uVar1] = &<args_3>->index;
+  local_158.handleArgs[uVar1] = &args_3->index;
   uVar1 = local_158.handleArgCount + 2;
   if (0x1d < uVar1) {
     local_158.handleArgCount = uVar1;
@@ -88317,7 +88270,7 @@ cRBTD_DrawDebug3D<R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle,R_TG_Handle>
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[uVar1] = &<args_4>->index;
+  local_158.handleArgs[uVar1] = &args_4->index;
   local_158.handleArgCount = local_158.handleArgCount + 3;
   uVar1 = R_TG_AddTask(context,g_R_TG_Def_RBTD_DrawDebug3D.m_index,&local_158);
   return uVar1;
@@ -88420,7 +88373,7 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_RBTD_ReflectionProbeGenerate_C
 
 uint __cdecl
 cRBTD_ReflectionProbeGenerate_CaptureScene<R_TG_Handle,R_TG_Handle>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1)
 
 {
   uint uVar1;
@@ -88431,14 +88384,14 @@ cRBTD_ReflectionProbeGenerate_CaptureScene<R_TG_Handle,R_TG_Handle>
   local_18 = __security_cookie ^ (ulonglong)auStackY_168;
   memset(&local_138,0,0x118);
   local_138.handleArgCount = local_138.handleArgCount + 1;
-  local_138.handleArgs[0] = &<args_0>->index;
+  local_138.handleArgs[0] = &args_0->index;
   if (0x1d < local_138.handleArgCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.h",0x7a,
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_138.handleArgs[local_138.handleArgCount] = &<args_1>->index;
+  local_138.handleArgs[local_138.handleArgCount] = &args_1->index;
   local_138.handleArgCount = local_138.handleArgCount + 1;
   uVar1 = R_TG_AddTask(context,g_R_TG_Def_RBTD_ReflectionProbeGenerate_CaptureScene.m_index,
                        &local_138);
@@ -88613,7 +88566,7 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_RBT_DecompressOrFlushTexture__
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "D3D12_RESOURCE_STATES": Some values do not have unique names */
 
-uint __cdecl cRBT_DecompressOrFlushTexture<R_TG_Handle>(R_TG_Script *context,R_TG_Handle *<args_0>)
+uint __cdecl cRBT_DecompressOrFlushTexture<R_TG_Handle>(R_TG_Script *context,R_TG_Handle *args_0)
 
 {
   uint uVar1;
@@ -88624,7 +88577,7 @@ uint __cdecl cRBT_DecompressOrFlushTexture<R_TG_Handle>(R_TG_Script *context,R_T
   local_18 = __security_cookie ^ (ulonglong)auStack_158;
   memset(&local_138,0,0x118);
   local_138.handleArgCount = local_138.handleArgCount + 1;
-  local_138.handleArgs[0] = &<args_0>->index;
+  local_138.handleArgs[0] = &args_0->index;
   uVar1 = R_TG_AddTask(context,g_R_TG_Def_RBT_DecompressOrFlushTexture.m_index,&local_138);
   return uVar1;
 }
@@ -88800,7 +88753,7 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_RBT_DecompressOrFlushTextureMe
 /* WARNING: Enum "D3D12_RESOURCE_STATES": Some values do not have unique names */
 
 uint __cdecl
-cRBT_DecompressOrFlushTextureMetadata<R_TG_Handle>(R_TG_Script *context,R_TG_Handle *<args_0>)
+cRBT_DecompressOrFlushTextureMetadata<R_TG_Handle>(R_TG_Script *context,R_TG_Handle *args_0)
 
 {
   uint uVar1;
@@ -88811,7 +88764,7 @@ cRBT_DecompressOrFlushTextureMetadata<R_TG_Handle>(R_TG_Script *context,R_TG_Han
   local_18 = __security_cookie ^ (ulonglong)auStack_158;
   memset(&local_138,0,0x118);
   local_138.handleArgCount = local_138.handleArgCount + 1;
-  local_138.handleArgs[0] = &<args_0>->index;
+  local_138.handleArgs[0] = &args_0->index;
   uVar1 = R_TG_AddTask(context,g_R_TG_Def_RBT_DecompressOrFlushTextureMetadata.m_index,&local_138);
   return uVar1;
 }
@@ -89204,7 +89157,7 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_RBT_Blur_Mip1_Apply__(void)
 
 uint __cdecl
 cRBT_Blur_Mip1_Apply<unsigned_int,unsigned_int,R_TG_Handle>
-          (R_TG_Script *context,uint *<args_0>,uint *<args_1>,R_TG_Handle *<args_2>)
+          (R_TG_Script *context,uint *args_0,uint *args_1,R_TG_Handle *args_2)
 
 {
   uint uVar1;
@@ -89214,7 +89167,7 @@ cRBT_Blur_Mip1_Apply<unsigned_int,unsigned_int,R_TG_Handle>
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_178;
   memset(&local_148,0,0x118);
-  local_148.paramArgs[0] = *<args_0>;
+  local_148.paramArgs[0] = *args_0;
   local_148.paramArgCount = local_148.paramArgCount + 1;
   if (0x1d < local_148.handleArgCount) {
                     /* WARNING: Subroutine does not return */
@@ -89222,7 +89175,7 @@ cRBT_Blur_Mip1_Apply<unsigned_int,unsigned_int,R_TG_Handle>
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_148.paramArgs[local_148.paramArgCount] = *<args_1>;
+  local_148.paramArgs[local_148.paramArgCount] = *args_1;
   local_148.paramArgCount = local_148.paramArgCount + 1;
   if (0x1d < local_148.handleArgCount) {
                     /* WARNING: Subroutine does not return */
@@ -89230,7 +89183,7 @@ cRBT_Blur_Mip1_Apply<unsigned_int,unsigned_int,R_TG_Handle>
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_148.handleArgs[local_148.handleArgCount] = &<args_2>->index;
+  local_148.handleArgs[local_148.handleArgCount] = &args_2->index;
   local_148.handleArgCount = local_148.handleArgCount + 1;
   uVar1 = R_TG_AddTask(context,g_R_TG_Def_RBT_Blur_Mip1_Apply.m_index,&local_148);
   return uVar1;
@@ -89336,8 +89289,8 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_RBT_Blur_Mip2_Apply__(void)
 
 uint __cdecl
 cRBT_Blur_Mip2_Apply<unsigned_int,unsigned_int,unsigned_int,unsigned_int,R_TG_Handle>
-          (R_TG_Script *context,uint *<args_0>,uint *<args_1>,uint *<args_2>,uint *<args_3>,
-          R_TG_Handle *<args_4>)
+          (R_TG_Script *context,uint *args_0,uint *args_1,uint *args_2,uint *args_3,
+          R_TG_Handle *args_4)
 
 {
   uint uVar1;
@@ -89348,8 +89301,8 @@ cRBT_Blur_Mip2_Apply<unsigned_int,unsigned_int,unsigned_int,unsigned_int,R_TG_Ha
   local_18 = __security_cookie ^ (ulonglong)auStackY_178;
   memset(&local_138,0,0x118);
   uVar1 = R_TG_AddTask<unsigned_int,unsigned_int,unsigned_int,R_TG_Handle>
-                    (context,g_R_TG_Def_RBT_Blur_Mip2_Apply.m_index,&local_138,*<args_0>,<args_1>,
-                     <args_2>,<args_3>,<args_4>);
+                    (context,g_R_TG_Def_RBT_Blur_Mip2_Apply.m_index,&local_138,*args_0,args_1,args_2
+                     ,args_3,args_4);
   return uVar1;
 }
 
@@ -89498,7 +89451,7 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_RBT_Umbra_ResolveOcclusion__(v
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "D3D12_RESOURCE_STATES": Some values do not have unique names */
 
-uint __cdecl cRBT_Umbra_ResolveOcclusion<R_TG_Handle>(R_TG_Script *context,R_TG_Handle *<args_0>)
+uint __cdecl cRBT_Umbra_ResolveOcclusion<R_TG_Handle>(R_TG_Script *context,R_TG_Handle *args_0)
 
 {
   uint uVar1;
@@ -89509,7 +89462,7 @@ uint __cdecl cRBT_Umbra_ResolveOcclusion<R_TG_Handle>(R_TG_Script *context,R_TG_
   local_18 = __security_cookie ^ (ulonglong)auStack_158;
   memset(&local_138,0,0x118);
   local_138.handleArgCount = local_138.handleArgCount + 1;
-  local_138.handleArgs[0] = &<args_0>->index;
+  local_138.handleArgs[0] = &args_0->index;
   uVar1 = R_TG_AddTask(context,g_R_TG_Def_RBT_Umbra_ResolveOcclusion.m_index,&local_138);
   return uVar1;
 }
@@ -89781,8 +89734,8 @@ void __cdecl _dynamic_initializer_for__g_R_TG_Def_RBT_Draw2D_LowResOverlays__(vo
 
 uint __cdecl
 cRBT_Draw2D_LowResOverlays<R_TG_Handle,R_TG_Handle,R_TG_Handle,unsigned_int,unsigned_int>
-          (R_TG_Script *context,R_TG_Handle *<args_0>,R_TG_Handle *<args_1>,R_TG_Handle *<args_2>,
-          uint *<args_3>,uint *<args_4>)
+          (R_TG_Script *context,R_TG_Handle *args_0,R_TG_Handle *args_1,R_TG_Handle *args_2,
+          uint *args_3,uint *args_4)
 
 {
   uint uVar1;
@@ -89793,14 +89746,14 @@ cRBT_Draw2D_LowResOverlays<R_TG_Handle,R_TG_Handle,R_TG_Handle,unsigned_int,unsi
   local_38 = __security_cookie ^ (ulonglong)auStackY_188;
   memset(&local_158,0,0x118);
   local_158.handleArgCount = local_158.handleArgCount + 1;
-  local_158.handleArgs[0] = &<args_0>->index;
+  local_158.handleArgs[0] = &args_0->index;
   if (0x1d < local_158.handleArgCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.h",0x7a,
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[local_158.handleArgCount] = &<args_1>->index;
+  local_158.handleArgs[local_158.handleArgCount] = &args_1->index;
   local_158.handleArgCount = local_158.handleArgCount + 1;
   if (0x1d < local_158.handleArgCount) {
                     /* WARNING: Subroutine does not return */
@@ -89808,7 +89761,7 @@ cRBT_Draw2D_LowResOverlays<R_TG_Handle,R_TG_Handle,R_TG_Handle,unsigned_int,unsi
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.handleArgs[local_158.handleArgCount] = &<args_2>->index;
+  local_158.handleArgs[local_158.handleArgCount] = &args_2->index;
   local_158.handleArgCount = local_158.handleArgCount + 1;
   if (0x1d < local_158.handleArgCount) {
                     /* WARNING: Subroutine does not return */
@@ -89816,7 +89769,7 @@ cRBT_Draw2D_LowResOverlays<R_TG_Handle,R_TG_Handle,R_TG_Handle,unsigned_int,unsi
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.paramArgs[local_158.paramArgCount] = *<args_3>;
+  local_158.paramArgs[local_158.paramArgCount] = *args_3;
   local_158.paramArgCount = local_158.paramArgCount + 1;
   if (0x1d < local_158.handleArgCount) {
                     /* WARNING: Subroutine does not return */
@@ -89824,7 +89777,7 @@ cRBT_Draw2D_LowResOverlays<R_TG_Handle,R_TG_Handle,R_TG_Handle,unsigned_int,unsi
                        ASSERT_TYPE_ASSERT,"(arguments->handleArgCount < arguments->handleArgLimit)",
                        "%s");
   }
-  local_158.paramArgs[local_158.paramArgCount] = *<args_4>;
+  local_158.paramArgs[local_158.paramArgCount] = *args_4;
   local_158.paramArgCount = local_158.paramArgCount + 1;
   uVar1 = R_TG_AddTask(context,g_R_TG_Def_RBT_Draw2D_LowResOverlays.m_index,&local_158);
   return uVar1;

@@ -2594,11 +2594,11 @@ Platform::Details::
 __abi_FunctorCapture<<lambda_5a6d6b12586caee51b14878f34fd0b0e>,void,Windows::Foundation::IAsyncOperation<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Privacy::MultiplePermissionsCheckResult_^>_^>_^,enum_Windows::Foundation::AsyncStatus>
 ::Invoke(void *this,
         IAsyncOperation<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Privacy::MultiplePermissionsCheckResult__>__>
-        *<__args_0>,AsyncStatus <__args_1>)
+        *__args_0,AsyncStatus __args_1)
 
 {
   <lambda_5a6d6b12586caee51b14878f34fd0b0e>::operator()
-            ((void *)((longlong)this + 8),<__args_0>,<__args_1>);
+            ((void *)((longlong)this + 8),__args_0,__args_1);
   return;
 }
 
@@ -5826,8 +5826,7 @@ uchar __thiscall
 std::
 _Func_impl_no_alloc<<lambda_0eeaabf1004de2933f5e03f6edf3a766>,unsigned_char,Concurrency::task<Windows::Foundation::Collections::IVectorView<Platform::String_^>_^>_>
 ::_Do_call(_Func_impl_no_alloc<<lambda_0eeaabf1004de2933f5e03f6edf3a766>,unsigned_char,Concurrency::task<Windows::Foundation::Collections::IVectorView<Platform::String__>__>_>
-           *this,task<Windows::Foundation::Collections::IVectorView<Platform::String__>__>
-                 *<_Args_0>)
+           *this,task<Windows::Foundation::Collections::IVectorView<Platform::String__>__> *_Args_0)
 
 {
   longlong *plVar1;
@@ -5841,10 +5840,10 @@ _Func_impl_no_alloc<<lambda_0eeaabf1004de2933f5e03f6edf3a766>,unsigned_char,Conc
   undefined8 local_20;
   longlong *plStack_18;
   
-  local_20 = *(undefined8 *)&<_Args_0>->_M_Impl;
-  plVar4 = *(longlong **)&(<_Args_0>->_M_Impl).field_0x8;
-  *(undefined8 *)&<_Args_0>->_M_Impl = 0;
-  *(undefined8 *)&(<_Args_0>->_M_Impl).field_0x8 = 0;
+  local_20 = *(undefined8 *)&_Args_0->_M_Impl;
+  plVar4 = *(longlong **)&(_Args_0->_M_Impl).field_0x8;
+  *(undefined8 *)&_Args_0->_M_Impl = 0;
+  *(undefined8 *)&(_Args_0->_M_Impl).field_0x8 = 0;
   if (plVar4 != (longlong *)0x0) {
     LOCK();
     *(int *)(plVar4 + 1) = (int)plVar4[1] + 1;
@@ -5904,16 +5903,15 @@ void __thiscall
 std::
 _Func_impl_no_alloc<<lambda_7774803703cddf44b1c5581e3f7b1e81>,void,Concurrency::task<Windows::Foundation::Collections::IVectorView<Platform::String_^>_^>_>
 ::_Do_call(_Func_impl_no_alloc<<lambda_7774803703cddf44b1c5581e3f7b1e81>,void,Concurrency::task<Windows::Foundation::Collections::IVectorView<Platform::String__>__>_>
-           *this,task<Windows::Foundation::Collections::IVectorView<Platform::String__>__>
-                 *<_Args_0>)
+           *this,task<Windows::Foundation::Collections::IVectorView<Platform::String__>__> *_Args_0)
 
 {
   task<Windows::Foundation::Collections::IVectorView<Platform::String__>__> local_20 [2];
   
-  local_20[0]._M_Impl._0_8_ = *(undefined8 *)&<_Args_0>->_M_Impl;
-  local_20[0]._M_Impl._8_8_ = *(undefined8 *)&(<_Args_0>->_M_Impl).field_0x8;
-  *(undefined8 *)&<_Args_0>->_M_Impl = 0;
-  *(undefined8 *)&(<_Args_0>->_M_Impl).field_0x8 = 0;
+  local_20[0]._M_Impl._0_8_ = *(undefined8 *)&_Args_0->_M_Impl;
+  local_20[0]._M_Impl._8_8_ = *(undefined8 *)&(_Args_0->_M_Impl).field_0x8;
+  *(undefined8 *)&_Args_0->_M_Impl = 0;
+  *(undefined8 *)&(_Args_0->_M_Impl).field_0x8 = 0;
   <lambda_7774803703cddf44b1c5581e3f7b1e81>::operator()(&this->_Callee,local_20);
   return;
 }
@@ -5926,16 +5924,16 @@ std::
 _Func_impl_no_alloc<<lambda_8c70ec2fca17549e113f7b2056d924e0>,void,Concurrency::task<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Privacy::MultiplePermissionsCheckResult_^>_^>_>
 ::_Do_call(_Func_impl_no_alloc<<lambda_8c70ec2fca17549e113f7b2056d924e0>,void,Concurrency::task<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Privacy::MultiplePermissionsCheckResult__>__>_>
            *this,task<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Privacy::MultiplePermissionsCheckResult__>__>
-                 *<_Args_0>)
+                 *_Args_0)
 
 {
   task<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Privacy::MultiplePermissionsCheckResult__>__>
   local_20 [2];
   
-  local_20[0]._M_Impl._0_8_ = *(undefined8 *)&<_Args_0>->_M_Impl;
-  local_20[0]._M_Impl._8_8_ = *(undefined8 *)&(<_Args_0>->_M_Impl).field_0x8;
-  *(undefined8 *)&<_Args_0>->_M_Impl = 0;
-  *(undefined8 *)&(<_Args_0>->_M_Impl).field_0x8 = 0;
+  local_20[0]._M_Impl._0_8_ = *(undefined8 *)&_Args_0->_M_Impl;
+  local_20[0]._M_Impl._8_8_ = *(undefined8 *)&(_Args_0->_M_Impl).field_0x8;
+  *(undefined8 *)&_Args_0->_M_Impl = 0;
+  *(undefined8 *)&(_Args_0->_M_Impl).field_0x8 = 0;
   <lambda_8c70ec2fca17549e113f7b2056d924e0>::operator()(&this->_Callee,local_20);
   return;
 }
@@ -5998,7 +5996,7 @@ std::
 _Func_impl_no_alloc<<lambda_b4dc462608b187d8f8dc64d6ac23bf9a>,unsigned_char,Concurrency::task<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Privacy::MultiplePermissionsCheckResult_^>_^>_>
 ::_Do_call(_Func_impl_no_alloc<<lambda_b4dc462608b187d8f8dc64d6ac23bf9a>,unsigned_char,Concurrency::task<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Privacy::MultiplePermissionsCheckResult__>__>_>
            *this,task<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Privacy::MultiplePermissionsCheckResult__>__>
-                 *<_Args_0>)
+                 *_Args_0)
 
 {
   longlong *plVar1;
@@ -6012,10 +6010,10 @@ _Func_impl_no_alloc<<lambda_b4dc462608b187d8f8dc64d6ac23bf9a>,unsigned_char,Conc
   undefined8 local_20;
   longlong *plStack_18;
   
-  local_20 = *(undefined8 *)&<_Args_0>->_M_Impl;
-  plVar4 = *(longlong **)&(<_Args_0>->_M_Impl).field_0x8;
-  *(undefined8 *)&<_Args_0>->_M_Impl = 0;
-  *(undefined8 *)&(<_Args_0>->_M_Impl).field_0x8 = 0;
+  local_20 = *(undefined8 *)&_Args_0->_M_Impl;
+  plVar4 = *(longlong **)&(_Args_0->_M_Impl).field_0x8;
+  *(undefined8 *)&_Args_0->_M_Impl = 0;
+  *(undefined8 *)&(_Args_0->_M_Impl).field_0x8 = 0;
   if (plVar4 != (longlong *)0x0) {
     LOCK();
     *(int *)(plVar4 + 1) = (int)plVar4[1] + 1;
@@ -6076,16 +6074,16 @@ std::
 _Func_impl_no_alloc<<lambda_b7084e662869f29cb6fb57e918b8484d>,void,Concurrency::task<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Privacy::MultiplePermissionsCheckResult_^>_^>_>
 ::_Do_call(_Func_impl_no_alloc<<lambda_b7084e662869f29cb6fb57e918b8484d>,void,Concurrency::task<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Privacy::MultiplePermissionsCheckResult__>__>_>
            *this,task<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Privacy::MultiplePermissionsCheckResult__>__>
-                 *<_Args_0>)
+                 *_Args_0)
 
 {
   task<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Privacy::MultiplePermissionsCheckResult__>__>
   local_20 [2];
   
-  local_20[0]._M_Impl._0_8_ = *(undefined8 *)&<_Args_0>->_M_Impl;
-  local_20[0]._M_Impl._8_8_ = *(undefined8 *)&(<_Args_0>->_M_Impl).field_0x8;
-  *(undefined8 *)&<_Args_0>->_M_Impl = 0;
-  *(undefined8 *)&(<_Args_0>->_M_Impl).field_0x8 = 0;
+  local_20[0]._M_Impl._0_8_ = *(undefined8 *)&_Args_0->_M_Impl;
+  local_20[0]._M_Impl._8_8_ = *(undefined8 *)&(_Args_0->_M_Impl).field_0x8;
+  *(undefined8 *)&_Args_0->_M_Impl = 0;
+  *(undefined8 *)&(_Args_0->_M_Impl).field_0x8 = 0;
   <lambda_b7084e662869f29cb6fb57e918b8484d>::operator()(&this->_Callee,local_20);
   return;
 }

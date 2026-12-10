@@ -2701,7 +2701,7 @@ _Buynode<std::pair<unsigned_int_const_,std::function<void___cdecl(xbox::services
                  *_Next,
           _List_node<std::pair<unsigned_int_const_,std::function<void___cdecl(xbox::services::multiplayer::multiplayer_session_change_event_args_const_&)>_>,void_*>
           *_Prev,pair<unsigned_int_const_,std::function<void___cdecl(xbox::services::multiplayer::multiplayer_session_change_event_args_const_&)>_>
-                 *<_Val_0>)
+                 *_Val_0)
 
 {
   undefined8 *puVar1;
@@ -2712,9 +2712,9 @@ _Buynode<std::pair<unsigned_int_const_,std::function<void___cdecl(xbox::services
   p_Var2 = _List_alloc<std::_List_base_types<std::pair<unsigned_int_const_,std::function<void___cdecl(xbox::services::multiplayer::multiplayer_session_change_event_args_const_&)>_>,std::allocator<std::pair<unsigned_int_const_,std::function<void___cdecl(xbox::services::multiplayer::multiplayer_session_change_event_args_const_&)>_>_>_>_>
            ::_Buynode0((_List_alloc<std::_List_base_types<std::pair<unsigned_int_const_,std::function<void___cdecl(xbox::services::multiplayer::multiplayer_session_change_event_args_const_&)>_>,std::allocator<std::pair<unsigned_int_const_,std::function<void___cdecl(xbox::services::multiplayer::multiplayer_session_change_event_args_const_&)>_>_>_>_>
                         *)this,_Next,_Prev);
-  (p_Var2->_Myval).first = <_Val_0>->first;
+  (p_Var2->_Myval).first = _Val_0->first;
   *(undefined8 *)&(p_Var2->_Myval).second.field_0x38 = 0;
-  puVar1 = *(undefined8 **)&(<_Val_0>->second).field_0x38;
+  puVar1 = *(undefined8 **)&(_Val_0->second).field_0x38;
   if (puVar1 != (undefined8 *)0x0) {
     uVar3 = (**(code **)*puVar1)(puVar1,&(p_Var2->_Myval).second);
     *(undefined8 *)&(p_Var2->_Myval).second.field_0x38 = uVar3;
@@ -2733,7 +2733,7 @@ _List_buy<std::pair<unsigned_int_const_,std::function<void___cdecl(void)>_>,std:
            *this,_List_node<std::pair<unsigned_int_const_,std::function<void___cdecl(void)>_>,void_*>
                  *_Next,
           _List_node<std::pair<unsigned_int_const_,std::function<void___cdecl(void)>_>,void_*>
-          *_Prev,pair<unsigned_int_const_,std::function<void___cdecl(void)>_> *<_Val_0>)
+          *_Prev,pair<unsigned_int_const_,std::function<void___cdecl(void)>_> *_Val_0)
 
 {
   undefined8 *puVar1;
@@ -2743,9 +2743,9 @@ _List_buy<std::pair<unsigned_int_const_,std::function<void___cdecl(void)>_>,std:
   p_Var2 = _List_alloc<std::_List_base_types<std::pair<unsigned_int_const_,std::function<void___cdecl(void)>_>,std::allocator<std::pair<unsigned_int_const_,std::function<void___cdecl(void)>_>_>_>_>
            ::_Buynode0((_List_alloc<std::_List_base_types<std::pair<unsigned_int_const_,std::function<void___cdecl(void)>_>,std::allocator<std::pair<unsigned_int_const_,std::function<void___cdecl(void)>_>_>_>_>
                         *)this,_Next,_Prev);
-  (p_Var2->_Myval).first = <_Val_0>->first;
+  (p_Var2->_Myval).first = _Val_0->first;
   *(undefined8 *)&(p_Var2->_Myval).second.field_0x38 = 0;
-  puVar1 = *(undefined8 **)&(<_Val_0>->second).field_0x38;
+  puVar1 = *(undefined8 **)&(_Val_0->second).field_0x38;
   if (puVar1 != (undefined8 *)0x0) {
     uVar3 = (**(code **)*puVar1)(puVar1,&(p_Var2->_Myval).second);
     *(undefined8 *)&(p_Var2->_Myval).second.field_0x38 = uVar3;
@@ -2765,8 +2765,7 @@ _List_buy<std::pair<unsigned_int_const_,std::function<void___cdecl(xbox::service
            *this,_List_node<std::pair<unsigned_int_const_,std::function<void___cdecl(xbox::services::multiplayer::multiplayer_session_change_event_args_const_&)>_>,void_*>
                  *_Next,
           _List_node<std::pair<unsigned_int_const_,std::function<void___cdecl(xbox::services::multiplayer::multiplayer_session_change_event_args_const_&)>_>,void_*>
-          *_Prev,piecewise_construct_t *<_Val_0>,tuple<unsigned_int_const_&> *<_Val_1>,
-          tuple<> *<_Val_2>)
+          *_Prev,piecewise_construct_t *_Val_0,tuple<unsigned_int_const_&> *_Val_1,tuple<> *_Val_2)
 
 {
   _List_node<std::pair<unsigned_int_const_,std::function<void___cdecl(xbox::services::multiplayer::multiplayer_session_change_event_args_const_&)>_>,void_*>
@@ -2775,7 +2774,7 @@ _List_buy<std::pair<unsigned_int_const_,std::function<void___cdecl(xbox::service
   p_Var1 = _List_alloc<std::_List_base_types<std::pair<unsigned_int_const_,std::function<void___cdecl(xbox::services::multiplayer::multiplayer_session_change_event_args_const_&)>_>,std::allocator<std::pair<unsigned_int_const_,std::function<void___cdecl(xbox::services::multiplayer::multiplayer_session_change_event_args_const_&)>_>_>_>_>
            ::_Buynode0((_List_alloc<std::_List_base_types<std::pair<unsigned_int_const_,std::function<void___cdecl(xbox::services::multiplayer::multiplayer_session_change_event_args_const_&)>_>,std::allocator<std::pair<unsigned_int_const_,std::function<void___cdecl(xbox::services::multiplayer::multiplayer_session_change_event_args_const_&)>_>_>_>_>
                         *)this,_Next,_Prev);
-  (p_Var1->_Myval).first = *(<_Val_1>->_Myfirst)._Val;
+  (p_Var1->_Myval).first = *(_Val_1->_Myfirst)._Val;
   *(undefined8 *)&(p_Var1->_Myval).second.field_0x38 = 0;
   return p_Var1;
 }
@@ -2791,8 +2790,7 @@ _List_buy<std::pair<unsigned_int_const_,std::function<void___cdecl(void)>_>,std:
            *this,_List_node<std::pair<unsigned_int_const_,std::function<void___cdecl(void)>_>,void_*>
                  *_Next,
           _List_node<std::pair<unsigned_int_const_,std::function<void___cdecl(void)>_>,void_*>
-          *_Prev,piecewise_construct_t *<_Val_0>,tuple<unsigned_int_const_&> *<_Val_1>,
-          tuple<> *<_Val_2>)
+          *_Prev,piecewise_construct_t *_Val_0,tuple<unsigned_int_const_&> *_Val_1,tuple<> *_Val_2)
 
 {
   _List_node<std::pair<unsigned_int_const_,std::function<void___cdecl(void)>_>,void_*> *p_Var1;
@@ -2800,7 +2798,7 @@ _List_buy<std::pair<unsigned_int_const_,std::function<void___cdecl(void)>_>,std:
   p_Var1 = _List_alloc<std::_List_base_types<std::pair<unsigned_int_const_,std::function<void___cdecl(void)>_>,std::allocator<std::pair<unsigned_int_const_,std::function<void___cdecl(void)>_>_>_>_>
            ::_Buynode0((_List_alloc<std::_List_base_types<std::pair<unsigned_int_const_,std::function<void___cdecl(void)>_>,std::allocator<std::pair<unsigned_int_const_,std::function<void___cdecl(void)>_>_>_>_>
                         *)this,_Next,_Prev);
-  (p_Var1->_Myval).first = *(<_Val_1>->_Myfirst)._Val;
+  (p_Var1->_Myval).first = *(_Val_1->_Myfirst)._Val;
   *(undefined8 *)&(p_Var1->_Myval).second.field_0x38 = 0;
   return p_Var1;
 }
@@ -6593,7 +6591,7 @@ void __thiscall
 std::
 _Func_impl_no_alloc<<lambda_2bdabb65012366ee51ecd71379f86bb0>,void,xbox::services::real_time_activity::real_time_activity_subscription_error_event_args_const_&>
 ::_Do_call(_Func_impl_no_alloc<<lambda_2bdabb65012366ee51ecd71379f86bb0>,void,xbox::services::real_time_activity::real_time_activity_subscription_error_event_args_const_&>
-           *this,real_time_activity_subscription_error_event_args *<_Args_0>)
+           *this,real_time_activity_subscription_error_event_args *_Args_0)
 
 {
   longlong *plVar1;
@@ -6629,7 +6627,7 @@ _Func_impl_no_alloc<<lambda_2bdabb65012366ee51ecd71379f86bb0>,void,xbox::service
 LAB_14322273d:
   if (local_e8 != 0) {
     args = xbox::services::real_time_activity::real_time_activity_subscription_error_event_args::
-           real_time_activity_subscription_error_event_args(&local_d0,<_Args_0>);
+           real_time_activity_subscription_error_event_args(&local_d0,_Args_0);
     xbox::services::real_time_activity::real_time_activity_service::_Trigger_subscription_error
               (*(real_time_activity_service **)(local_e8 + 0x10),args);
   }
@@ -6722,7 +6720,7 @@ void __thiscall
 std::
 _Func_impl_no_alloc<<lambda_9151e8b4ceddf61623d0f6b2e417fccb>,void,xbox::services::multiplayer::multiplayer_session_change_event_args_const_&>
 ::_Do_call(_Func_impl_no_alloc<<lambda_9151e8b4ceddf61623d0f6b2e417fccb>,void,xbox::services::multiplayer::multiplayer_session_change_event_args_const_&>
-           *this,multiplayer_session_change_event_args *<_Args_0>)
+           *this,multiplayer_session_change_event_args *_Args_0)
 
 {
   longlong *plVar1;
@@ -6756,7 +6754,7 @@ _Func_impl_no_alloc<<lambda_9151e8b4ceddf61623d0f6b2e417fccb>,void,xbox::service
 LAB_14322295d:
   if (local_20 != (multiplayer_service_impl *)0x0) {
     xbox::services::multiplayer::multiplayer_service_impl::multiplayer_session_changed
-              (local_20,<_Args_0>);
+              (local_20,_Args_0);
   }
   if (plStack_18 != (longlong *)0x0) {
     LOCK();

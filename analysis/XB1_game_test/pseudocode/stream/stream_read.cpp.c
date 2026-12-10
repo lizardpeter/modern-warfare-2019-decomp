@@ -582,7 +582,7 @@ void __cdecl _dynamic_initializer_for__s_streamReadGlob__(void)
 
 void __cdecl
 stdext::inplace_function<void___cdecl(bool),32,16>::
-invoke<<lambda_14ca51c890ceb8b5227620a3705cf1c4>_>(bool <args_0>,void *dataPtr)
+invoke<<lambda_14ca51c890ceb8b5227620a3705cf1c4>_>(bool args_0,void *dataPtr)
 
 {
   longlong lVar1;
@@ -601,7 +601,7 @@ invoke<<lambda_14ca51c890ceb8b5227620a3705cf1c4>_>(bool <args_0>,void *dataPtr)
        s_streamReadGlob.cumulativeMsReadStatus[*(int *)(lVar1 + 0xc)] + iVar4;
   *(int *)(lVar1 + 8) = iVar3;
   *(undefined4 *)(lVar1 + 0xc) = 5;
-  if (<args_0>) {
+  if (args_0) {
     bVar2 = Sys_ExistsWorkerCmdsOfType(WRKCMD_STREAM_UPDATE_FILE_BLOCKS);
     if (!bVar2) {
       local_res10[0] = 0;
@@ -617,10 +617,10 @@ invoke<<lambda_14ca51c890ceb8b5227620a3705cf1c4>_>(bool <args_0>,void *dataPtr)
 void __cdecl
 stdext::inplace_function<void___cdecl(int,StreamDecompressItem_const_*),32,16>::
 invoke<<lambda_328b2e944ae36d6c22a5f0090e8f9622>_>
-          (int <args_0>,StreamDecompressItem *<args_1>,void *dataPtr)
+          (int args_0,StreamDecompressItem *args_1,void *dataPtr)
 
 {
-  <lambda_328b2e944ae36d6c22a5f0090e8f9622>::operator()(dataPtr,<args_0>,<args_1>);
+  <lambda_328b2e944ae36d6c22a5f0090e8f9622>::operator()(dataPtr,args_0,args_1);
   return;
 }
 
@@ -651,14 +651,14 @@ invoke<<lambda_328b2e944ae36d6c22a5f0090e8f9622>_>
 
 void __cdecl
 stdext::inplace_function<void___cdecl(int),32,16>::
-invoke<<lambda_7b07db8156081b523269319337ea7a5b>_>(int <args_0>,void *dataPtr)
+invoke<<lambda_7b07db8156081b523269319337ea7a5b>_>(int args_0,void *dataPtr)
 
 {
   char cVar1;
   bool bVar2;
   longlong lVar3;
   
-  lVar3 = (longlong)<args_0> * 0x30 + *(longlong *)dataPtr;
+  lVar3 = (longlong)args_0 * 0x30 + *(longlong *)dataPtr;
   cVar1 = *(char *)(lVar3 + 0x48);
   if (cVar1 == '\0') {
     bVar2 = StreamableBits::CheckInUse(&streamFrontendGlob->imageBits,*(int *)(lVar3 + 0x40));
@@ -713,7 +713,7 @@ invoke<<lambda_7b07db8156081b523269319337ea7a5b>_>(int <args_0>,void *dataPtr)
 bool __cdecl
 stdext::inplace_function<bool___cdecl(int,StreamDecompressItem_*),32,16>::
 invoke<<lambda_e3e9b9d2139572c601a0054bef0cac2e>_>
-          (int <args_0>,StreamDecompressItem *<args_1>,void *dataPtr)
+          (int args_0,StreamDecompressItem *args_1,void *dataPtr)
 
 {
   uint uVar1;
@@ -723,21 +723,21 @@ invoke<<lambda_e3e9b9d2139572c601a0054bef0cac2e>_>
   undefined1 uStack_10;
   undefined7 uStack_f;
   
-  lVar3 = (longlong)<args_0> * 0x30 + *(longlong *)dataPtr;
+  lVar3 = (longlong)args_0 * 0x30 + *(longlong *)dataPtr;
   if (*(char *)(lVar3 + 0x50) != '\x02') {
     return false;
   }
   puVar2 = ItemPickInfo::GetData((ItemPickInfo *)(lVar3 + 0x38));
-  <args_1>->dst = puVar2;
+  args_1->dst = puVar2;
   uVar1 = ItemPickInfo::GetSizeInBytes((ItemPickInfo *)(lVar3 + 0x38));
-  <args_1>->dstSize = uVar1;
-  <args_1>->src = *(StreamDecompressSrc *)(lVar3 + 0x30);
-  if (<args_1>->dst == (uchar *)0x0) {
+  args_1->dstSize = uVar1;
+  args_1->src = *(StreamDecompressSrc *)(lVar3 + 0x30);
+  if (args_1->dst == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_read.cpp",0x714,
                        ASSERT_TYPE_ASSERT,"(item->dst)","%s");
   }
-  if (<args_1>->dstSize == 0) {
+  if (args_1->dstSize == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_read.cpp",0x715,
                        ASSERT_TYPE_ASSERT,"( item->dstSize ) > ( 0 )","%s > %s\n\t%u, %u");
@@ -746,8 +746,8 @@ invoke<<lambda_e3e9b9d2139572c601a0054bef0cac2e>_>
   local_18 = *(Stream_Logger_Item_u_0 *)(lVar3 + 0x38);
   Stream_Logger_OnDecompressBegin
             ("Stream_QueueDecompressCommand::<lambda_e3e9b9d2139572c601a0054bef0cac2e>::operator ()"
-             ,(GfxBackEndData *)0x0,(Stream_Logger_Item *)&local_18,<args_1>->dst,<args_1>->dstSize,
-             &<args_1>->src);
+             ,(GfxBackEndData *)0x0,(Stream_Logger_Item *)&local_18,args_1->dst,args_1->dstSize,
+             &args_1->src);
   return true;
 }
 
@@ -760,14 +760,14 @@ invoke<<lambda_e3e9b9d2139572c601a0054bef0cac2e>_>
 
 char * __cdecl
 stdext::inplace_function<char_const_*___cdecl(int),32,16>::
-invoke<<lambda_f2ba40f5fbf0cba90dc6efb7604ea8f4>_>(int <args_0>,void *dataPtr)
+invoke<<lambda_f2ba40f5fbf0cba90dc6efb7604ea8f4>_>(int args_0,void *dataPtr)
 
 {
   XPakEntryInfo *pXVar1;
   char *pcVar2;
   
   pXVar1 = ItemPickInfo::GetXPakEntryInfo
-                     ((ItemPickInfo *)(*(longlong *)dataPtr + 0x38 + (longlong)<args_0> * 0x30));
+                     ((ItemPickInfo *)(*(longlong *)dataPtr + 0x38 + (longlong)args_0 * 0x30));
   if (pXVar1 == (XPakEntryInfo *)0x0) {
     return "unknown";
   }
@@ -3004,7 +3004,7 @@ bool __cdecl Stream_IssueBlockAllocs(StreamBufferBlockInfo *blockInfo)
 void __cdecl Stream_DLogAnalytics(StreamBufferBlockInfo *blockInfo)
 
 {
-  int <args_2>;
+  int args_2;
   ItemPickInfo *pIVar1;
   StreamItemType SVar2;
   dvar_t *pdVar3;
@@ -3070,12 +3070,12 @@ void __cdecl Stream_DLogAnalytics(StreamBufferBlockInfo *blockInfo)
       if (0x6ff < s_XPakKeyLoggingCurrentIndex) {
         bVar4 = CL_Mgr_IsClientActive(LOCAL_CLIENT_0);
         if (bVar4) {
-          <args_2> = s_XPakKeyLoggingCurrentIndex * 8;
+          args_2 = s_XPakKeyLoggingCurrentIndex * 8;
           controllerIndex = CL_Mgr_GetControllerFromClient(LOCAL_CLIENT_0);
           userId = DLog_GetUserId(controllerIndex);
           DLog_RecordEvent<16384,char_const_*,unsigned_char_*,int>
                     (userId,"dlog_event_xpak_analytics","xpak_keys",(uchar *)s_XPakKeyLoggingBuffer,
-                     <args_2>);
+                     args_2);
         }
         s_XPakKeyLoggingCurrentIndex = 0;
       }

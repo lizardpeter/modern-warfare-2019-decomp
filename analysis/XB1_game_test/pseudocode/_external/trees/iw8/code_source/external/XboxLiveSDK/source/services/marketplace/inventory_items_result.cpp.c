@@ -1407,7 +1407,7 @@ std::
 vector<xbox::services::marketplace::inventory_item,std::allocator<xbox::services::marketplace::inventory_item>_>
 ::_Emplace_reallocate<xbox::services::marketplace::inventory_item_const_&>
           (vector<xbox::services::marketplace::inventory_item,std::allocator<xbox::services::marketplace::inventory_item>_>
-           *this,inventory_item *_Whereptr,inventory_item *<_Val_0>)
+           *this,inventory_item *_Whereptr,inventory_item *_Val_0)
 
 {
   ulonglong uVar1;
@@ -1439,7 +1439,7 @@ vector<xbox::services::marketplace::inventory_item,std::allocator<xbox::services
   }
   _Dest = allocator<xbox::services::marketplace::inventory_item>::allocate
                     ((allocator<xbox::services::marketplace::inventory_item> *)this,_Count);
-  xbox::services::marketplace::inventory_item::inventory_item(_Dest + lVar7,<_Val_0>);
+  xbox::services::marketplace::inventory_item::inventory_item(_Dest + lVar7,_Val_0);
   piVar6 = *(inventory_item **)&this->field_0x8;
   piVar4 = *(inventory_item **)this;
   _Dest_00 = _Dest;

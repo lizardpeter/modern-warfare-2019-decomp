@@ -826,7 +826,7 @@ std::
 vector<xbox::services::social::xbox_social_relationship,std::allocator<xbox::services::social::xbox_social_relationship>_>
 ::_Emplace_reallocate<xbox::services::social::xbox_social_relationship_const_&>
           (vector<xbox::services::social::xbox_social_relationship,std::allocator<xbox::services::social::xbox_social_relationship>_>
-           *this,xbox_social_relationship *_Whereptr,xbox_social_relationship *<_Val_0>)
+           *this,xbox_social_relationship *_Whereptr,xbox_social_relationship *_Val_0)
 
 {
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *this_00;
@@ -861,14 +861,14 @@ vector<xbox::services::social::xbox_social_relationship,std::allocator<xbox::ser
             (&(_Dest->m_xboxUserId).field_0x0 + uVar2);
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-            (this_00,&<_Val_0>->m_xboxUserId);
-  *(bool *)(this_00 + 1) = <_Val_0>->m_isFavorite;
-  this_00[1].field_0x1 = <_Val_0>->m_isFollowingCaller;
+            (this_00,&_Val_0->m_xboxUserId);
+  *(bool *)(this_00 + 1) = _Val_0->m_isFavorite;
+  this_00[1].field_0x1 = _Val_0->m_isFollowingCaller;
   vector<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::allocator<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>
   ::
   vector<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::allocator<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>
             ((vector<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::allocator<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>
-              *)&this_00[1].field_0x8,&<_Val_0>->m_socialNetworks);
+              *)&this_00[1].field_0x8,&_Val_0->m_socialNetworks);
   pxVar4 = *(xbox_social_relationship **)&this->field_0x8;
   pxVar3 = *(xbox_social_relationship **)this;
   _Dest_00 = _Dest;

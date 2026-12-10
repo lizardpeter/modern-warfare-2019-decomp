@@ -1760,11 +1760,11 @@ Platform::Details::
 __abi_FunctorCapture<<lambda_2bace145b5380a540a6a162e8efc7f06>,void,Windows::Foundation::IAsyncOperation<Windows::Foundation::Collections::IVectorView<Platform::String_^>_^>_^,enum_Windows::Foundation::AsyncStatus>
 ::Invoke(void *this,
         IAsyncOperation<Windows::Foundation::Collections::IVectorView<Platform::String__>__>
-        *<__args_0>,AsyncStatus <__args_1>)
+        *__args_0,AsyncStatus __args_1)
 
 {
   <lambda_2bace145b5380a540a6a162e8efc7f06>::operator()
-            ((void *)((longlong)this + 8),<__args_0>,<__args_1>);
+            ((void *)((longlong)this + 8),__args_0,__args_1);
   return;
 }
 
@@ -7141,8 +7141,7 @@ uchar __thiscall
 std::
 _Func_impl_no_alloc<<lambda_0eeaabf1004de2933f5e03f6edf3a766>,unsigned_char,Concurrency::task<Windows::Foundation::Collections::IVectorView<Platform::String_^>_^>_>
 ::_Do_call(_Func_impl_no_alloc<<lambda_0eeaabf1004de2933f5e03f6edf3a766>,unsigned_char,Concurrency::task<Windows::Foundation::Collections::IVectorView<Platform::String__>__>_>
-           *this,task<Windows::Foundation::Collections::IVectorView<Platform::String__>__>
-                 *<_Args_0>)
+           *this,task<Windows::Foundation::Collections::IVectorView<Platform::String__>__> *_Args_0)
 
 {
   longlong *plVar1;
@@ -7156,10 +7155,10 @@ _Func_impl_no_alloc<<lambda_0eeaabf1004de2933f5e03f6edf3a766>,unsigned_char,Conc
   undefined8 local_20;
   longlong *plStack_18;
   
-  local_20 = *(undefined8 *)&<_Args_0>->_M_Impl;
-  plVar4 = *(longlong **)&(<_Args_0>->_M_Impl).field_0x8;
-  *(undefined8 *)&<_Args_0>->_M_Impl = 0;
-  *(undefined8 *)&(<_Args_0>->_M_Impl).field_0x8 = 0;
+  local_20 = *(undefined8 *)&_Args_0->_M_Impl;
+  plVar4 = *(longlong **)&(_Args_0->_M_Impl).field_0x8;
+  *(undefined8 *)&_Args_0->_M_Impl = 0;
+  *(undefined8 *)&(_Args_0->_M_Impl).field_0x8 = 0;
   if (plVar4 != (longlong *)0x0) {
     LOCK();
     *(int *)(plVar4 + 1) = (int)plVar4[1] + 1;
@@ -7255,16 +7254,15 @@ void __thiscall
 std::
 _Func_impl_no_alloc<<lambda_355431da82b1b6cface45a4091ede42a>,void,Concurrency::task<Windows::Foundation::Collections::IVectorView<Platform::String_^>_^>_>
 ::_Do_call(_Func_impl_no_alloc<<lambda_355431da82b1b6cface45a4091ede42a>,void,Concurrency::task<Windows::Foundation::Collections::IVectorView<Platform::String__>__>_>
-           *this,task<Windows::Foundation::Collections::IVectorView<Platform::String__>__>
-                 *<_Args_0>)
+           *this,task<Windows::Foundation::Collections::IVectorView<Platform::String__>__> *_Args_0)
 
 {
   task<Windows::Foundation::Collections::IVectorView<Platform::String__>__> local_20 [2];
   
-  local_20[0]._M_Impl._0_8_ = *(undefined8 *)&<_Args_0>->_M_Impl;
-  local_20[0]._M_Impl._8_8_ = *(undefined8 *)&(<_Args_0>->_M_Impl).field_0x8;
-  *(undefined8 *)&<_Args_0>->_M_Impl = 0;
-  *(undefined8 *)&(<_Args_0>->_M_Impl).field_0x8 = 0;
+  local_20[0]._M_Impl._0_8_ = *(undefined8 *)&_Args_0->_M_Impl;
+  local_20[0]._M_Impl._8_8_ = *(undefined8 *)&(_Args_0->_M_Impl).field_0x8;
+  *(undefined8 *)&_Args_0->_M_Impl = 0;
+  *(undefined8 *)&(_Args_0->_M_Impl).field_0x8 = 0;
   <lambda_355431da82b1b6cface45a4091ede42a>::operator()(&this->_Callee,local_20);
   return;
 }

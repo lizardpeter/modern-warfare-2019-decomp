@@ -1144,7 +1144,7 @@ void __cdecl DB_CreatePhysicsSFXEventAsset(XAssetHeader header,DB_CreateType cre
 
 bool __cdecl
 DLog_RecordEvent<4096,char_const_*,char_const_*,char_const_*,unsigned_int>
-          (ulong64 userId,char *name,char *<args_0>,char *<args_1>,char *<args_2>,uint <args_3>)
+          (ulong64 userId,char *name,char *args_0,char *args_1,char *args_2,uint args_3)
 
 {
   bool bVar1;
@@ -1161,8 +1161,8 @@ DLog_RecordEvent<4096,char_const_*,char_const_*,char_const_*,unsigned_int>
      (bVar1 = DLog_IsActive(), bVar1)) {
     bVar1 = DLog_BeginEvent(&local_1198,name);
     local_1198.autoEndEvent = true;
-    if (((bVar1) && (bVar1 = DLog_String(&local_1198,<args_0>,<args_1>,false), bVar1)) &&
-       ((bVar1 = DLog_UInt32(&local_1198,<args_2>,<args_3>), bVar1 &&
+    if (((bVar1) && (bVar1 = DLog_String(&local_1198,args_0,args_1,false), bVar1)) &&
+       ((bVar1 = DLog_UInt32(&local_1198,args_2,args_3), bVar1 &&
         (bVar1 = DLog_RecordContext(&local_1198), bVar1)))) {
       return true;
     }
@@ -1266,7 +1266,7 @@ void __cdecl DB_SwapPhysicsSFXEventAsset(XAssetHeader from,XAssetHeader to)
 
 bool __cdecl
 DLog_RecordEvent<char_const_*,char_const_*,char_const_*,unsigned_int>
-          (ulong64 userId,char *name,char *<args_0>,char *<args_1>,char *<args_2>,uint <args_3>)
+          (ulong64 userId,char *name,char *args_0,char *args_1,char *args_2,uint args_3)
 
 {
   bool bVar1;
@@ -1283,8 +1283,8 @@ DLog_RecordEvent<char_const_*,char_const_*,char_const_*,unsigned_int>
      (bVar1 = DLog_IsActive(), bVar1)) {
     bVar1 = DLog_BeginEvent(&local_1198,name);
     local_1198.autoEndEvent = true;
-    if (((bVar1) && (bVar1 = DLog_String(&local_1198,<args_0>,<args_1>,false), bVar1)) &&
-       ((bVar1 = DLog_UInt32(&local_1198,<args_2>,<args_3>), bVar1 &&
+    if (((bVar1) && (bVar1 = DLog_String(&local_1198,args_0,args_1,false), bVar1)) &&
+       ((bVar1 = DLog_UInt32(&local_1198,args_2,args_3), bVar1 &&
         (bVar1 = DLog_RecordContext(&local_1198), bVar1)))) {
       return true;
     }
@@ -2091,14 +2091,14 @@ void __cdecl DB_CopyPhysicsAsset(XAssetHeader from,XAssetHeader to,char *toNewAs
 
 bool __cdecl
 DLog_Columns<char_const_*,char_const_*,unsigned_int>
-          (DLogContext *context,char *name,char *value,char *<args_0>,uint <args_1>)
+          (DLogContext *context,char *name,char *value,char *args_0,uint args_1)
 
 {
   bool bVar1;
   
   bVar1 = DLog_String(context,name,value,false);
   if (bVar1) {
-    bVar1 = DLog_UInt32(context,<args_0>,<args_1>);
+    bVar1 = DLog_UInt32(context,args_0,args_1);
     if (bVar1) {
       return true;
     }
@@ -2193,8 +2193,7 @@ int __cdecl Mark_PhysicsFXPipelineAsset(PhysicsFXPipeline *physicsFXPipeline,int
 
 bool __cdecl
 DLog_Event<char_const_*,char_const_*,char_const_*,unsigned_int>
-          (DLogContext *context,char *name,char *<args_0>,char *<args_1>,char *<args_2>,
-          uint <args_3>)
+          (DLogContext *context,char *name,char *args_0,char *args_1,char *args_2,uint args_3)
 
 {
   bool bVar1;
@@ -2203,8 +2202,8 @@ DLog_Event<char_const_*,char_const_*,char_const_*,unsigned_int>
   if (bVar1) {
     bVar1 = DLog_BeginEvent(context,name);
     context->autoEndEvent = true;
-    if (((bVar1) && (bVar1 = DLog_String(context,<args_0>,<args_1>,false), bVar1)) &&
-       (bVar1 = DLog_UInt32(context,<args_2>,<args_3>), bVar1)) {
+    if (((bVar1) && (bVar1 = DLog_String(context,args_0,args_1,false), bVar1)) &&
+       (bVar1 = DLog_UInt32(context,args_2,args_3), bVar1)) {
       return true;
     }
   }

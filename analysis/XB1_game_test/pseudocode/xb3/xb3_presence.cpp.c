@@ -1691,16 +1691,15 @@ Microsoft::Xbox::Services::Presence::__IPresenceServicePublicNonVirtuals::SetPre
 void __thiscall
 std::_Func_impl_no_alloc<<lambda_419bceded0385b4d579ee7cf01516bd0>,void,Concurrency::task<void>_>::
 _Do_call(_Func_impl_no_alloc<<lambda_419bceded0385b4d579ee7cf01516bd0>,void,Concurrency::task<void>_>
-         *this,task<void> *<_Args_0>)
+         *this,task<void> *_Args_0)
 
 {
   task<void> local_20 [2];
   
-  local_20[0]._M_unitTask._M_Impl._0_8_ = *(undefined8 *)&(<_Args_0>->_M_unitTask)._M_Impl;
-  local_20[0]._M_unitTask._M_Impl._8_8_ = *(undefined8 *)&(<_Args_0>->_M_unitTask)._M_Impl.field_0x8
-  ;
-  *(undefined8 *)&(<_Args_0>->_M_unitTask)._M_Impl = 0;
-  *(undefined8 *)&(<_Args_0>->_M_unitTask)._M_Impl.field_0x8 = 0;
+  local_20[0]._M_unitTask._M_Impl._0_8_ = *(undefined8 *)&(_Args_0->_M_unitTask)._M_Impl;
+  local_20[0]._M_unitTask._M_Impl._8_8_ = *(undefined8 *)&(_Args_0->_M_unitTask)._M_Impl.field_0x8;
+  *(undefined8 *)&(_Args_0->_M_unitTask)._M_Impl = 0;
+  *(undefined8 *)&(_Args_0->_M_unitTask)._M_Impl.field_0x8 = 0;
   <lambda_419bceded0385b4d579ee7cf01516bd0>::operator()(&this->_Callee,local_20);
   return;
 }
@@ -1712,7 +1711,7 @@ uchar __thiscall
 std::
 _Func_impl_no_alloc<<lambda_dfadb08385c0ecb100cd522a7df6a8ea>,unsigned_char,Concurrency::task<void>_>
 ::_Do_call(_Func_impl_no_alloc<<lambda_dfadb08385c0ecb100cd522a7df6a8ea>,unsigned_char,Concurrency::task<void>_>
-           *this,task<void> *<_Args_0>)
+           *this,task<void> *_Args_0)
 
 {
   longlong *plVar1;
@@ -1726,10 +1725,10 @@ _Func_impl_no_alloc<<lambda_dfadb08385c0ecb100cd522a7df6a8ea>,unsigned_char,Conc
   undefined8 local_20;
   longlong *plStack_18;
   
-  local_20 = *(undefined8 *)&(<_Args_0>->_M_unitTask)._M_Impl;
-  plVar4 = *(longlong **)&(<_Args_0>->_M_unitTask)._M_Impl.field_0x8;
-  *(undefined8 *)&(<_Args_0>->_M_unitTask)._M_Impl = 0;
-  *(undefined8 *)&(<_Args_0>->_M_unitTask)._M_Impl.field_0x8 = 0;
+  local_20 = *(undefined8 *)&(_Args_0->_M_unitTask)._M_Impl;
+  plVar4 = *(longlong **)&(_Args_0->_M_unitTask)._M_Impl.field_0x8;
+  *(undefined8 *)&(_Args_0->_M_unitTask)._M_Impl = 0;
+  *(undefined8 *)&(_Args_0->_M_unitTask)._M_Impl.field_0x8 = 0;
   if (plVar4 != (longlong *)0x0) {
     LOCK();
     *(int *)(plVar4 + 1) = (int)plVar4[1] + 1;

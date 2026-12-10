@@ -1452,7 +1452,7 @@ xbox_live_result<void> * __thiscall
 _Func_impl_no_alloc<<lambda_a76ee42fdc538f8f6bdffc82d84ea02a>,xbox::services::xbox_live_result<xbox::services::achievements::achievements_result>,std::shared_ptr<xbox::services::http_call_response>_>
 * __cdecl std::
           _Global_new<std::_Func_impl_no_alloc<<lambda_a76ee42fdc538f8f6bdffc82d84ea02a>,xbox::services::xbox_live_result<xbox::services::achievements::achievements_result>,std::shared_ptr<xbox::services::http_call_response>_>,<lambda_a76ee42fdc538f8f6bdffc82d84ea02a>_const_&>
-                    (<lambda_a76ee42fdc538f8f6bdffc82d84ea02a> *<_Args_0>)
+                    (<lambda_a76ee42fdc538f8f6bdffc82d84ea02a> *_Args_0)
 
 {
   _Func_impl_no_alloc<<lambda_a76ee42fdc538f8f6bdffc82d84ea02a>,xbox::services::xbox_live_result<xbox::services::achievements::achievements_result>,std::shared_ptr<xbox::services::http_call_response>_>
@@ -1464,7 +1464,7 @@ _Func_impl_no_alloc<<lambda_a76ee42fdc538f8f6bdffc82d84ea02a>,xbox::services::xb
        _Func_impl_no_alloc<<lambda_a76ee42fdc538f8f6bdffc82d84ea02a>,xbox::services::xbox_live_result<xbox::services::achievements::achievements_result>,std::shared_ptr<xbox::services::http_call_response>_>
        ::vftable;
   <lambda_a76ee42fdc538f8f6bdffc82d84ea02a>::<lambda_a76ee42fdc538f8f6bdffc82d84ea02a>
-            (&p_Var1->_Callee,<_Args_0>);
+            (&p_Var1->_Callee,_Args_0);
   return p_Var1;
 }
 
@@ -1474,7 +1474,7 @@ _Func_impl_no_alloc<<lambda_a76ee42fdc538f8f6bdffc82d84ea02a>,xbox::services::xb
 _Func_impl_no_alloc<<lambda_a76ee42fdc538f8f6bdffc82d84ea02a>,xbox::services::xbox_live_result<xbox::services::achievements::achievements_result>,std::shared_ptr<xbox::services::http_call_response>_>
 * __cdecl std::
           _Global_new<std::_Func_impl_no_alloc<<lambda_a76ee42fdc538f8f6bdffc82d84ea02a>,xbox::services::xbox_live_result<xbox::services::achievements::achievements_result>,std::shared_ptr<xbox::services::http_call_response>_>,<lambda_a76ee42fdc538f8f6bdffc82d84ea02a>_>
-                    (<lambda_a76ee42fdc538f8f6bdffc82d84ea02a> *<_Args_0>)
+                    (<lambda_a76ee42fdc538f8f6bdffc82d84ea02a> *_Args_0)
 
 {
   _Func_impl_no_alloc<<lambda_a76ee42fdc538f8f6bdffc82d84ea02a>,xbox::services::xbox_live_result<xbox::services::achievements::achievements_result>,std::shared_ptr<xbox::services::http_call_response>_>
@@ -1484,7 +1484,7 @@ _Func_impl_no_alloc<<lambda_a76ee42fdc538f8f6bdffc82d84ea02a>,xbox::services::xb
   _Func_impl_no_alloc<<lambda_a76ee42fdc538f8f6bdffc82d84ea02a>,xbox::services::xbox_live_result<xbox::services::achievements::achievements_result>,std::shared_ptr<xbox::services::http_call_response>_>
   ::
   _Func_impl_no_alloc<<lambda_a76ee42fdc538f8f6bdffc82d84ea02a>,xbox::services::xbox_live_result<xbox::services::achievements::achievements_result>,std::shared_ptr<xbox::services::http_call_response>_><<lambda_a76ee42fdc538f8f6bdffc82d84ea02a>,void>
-            (this,<_Args_0>);
+            (this,_Args_0);
   return this;
 }
 
@@ -1494,7 +1494,7 @@ _Func_impl_no_alloc<<lambda_a76ee42fdc538f8f6bdffc82d84ea02a>,xbox::services::xb
 _Func_impl_no_alloc<<lambda_b09725c97d9a4e16a538ef682dcbe7ce>,xbox::services::xbox_live_result<void>,std::shared_ptr<xbox::services::http_call_response>_>
 * __cdecl std::
           _Global_new<std::_Func_impl_no_alloc<<lambda_b09725c97d9a4e16a538ef682dcbe7ce>,xbox::services::xbox_live_result<void>,std::shared_ptr<xbox::services::http_call_response>_>,<lambda_b09725c97d9a4e16a538ef682dcbe7ce>_const_&>
-                    (<lambda_b09725c97d9a4e16a538ef682dcbe7ce> *<_Args_0>)
+                    (<lambda_b09725c97d9a4e16a538ef682dcbe7ce> *_Args_0)
 
 {
   _Func_impl_no_alloc<<lambda_b09725c97d9a4e16a538ef682dcbe7ce>,xbox::services::xbox_live_result<void>,std::shared_ptr<xbox::services::http_call_response>_>
@@ -1506,7 +1506,7 @@ _Func_impl_no_alloc<<lambda_b09725c97d9a4e16a538ef682dcbe7ce>,xbox::services::xb
        _Func_impl_no_alloc<<lambda_b09725c97d9a4e16a538ef682dcbe7ce>,xbox::services::xbox_live_result<void>,std::shared_ptr<xbox::services::http_call_response>_>
        ::vftable;
   <lambda_b09725c97d9a4e16a538ef682dcbe7ce>::<lambda_b09725c97d9a4e16a538ef682dcbe7ce>
-            (&p_Var1->_Callee,<_Args_0>);
+            (&p_Var1->_Callee,_Args_0);
   return p_Var1;
 }
 
@@ -1516,7 +1516,7 @@ _Func_impl_no_alloc<<lambda_b09725c97d9a4e16a538ef682dcbe7ce>,xbox::services::xb
 _Func_impl_no_alloc<<lambda_b09725c97d9a4e16a538ef682dcbe7ce>,xbox::services::xbox_live_result<void>,std::shared_ptr<xbox::services::http_call_response>_>
 * __cdecl std::
           _Global_new<std::_Func_impl_no_alloc<<lambda_b09725c97d9a4e16a538ef682dcbe7ce>,xbox::services::xbox_live_result<void>,std::shared_ptr<xbox::services::http_call_response>_>,<lambda_b09725c97d9a4e16a538ef682dcbe7ce>_>
-                    (<lambda_b09725c97d9a4e16a538ef682dcbe7ce> *<_Args_0>)
+                    (<lambda_b09725c97d9a4e16a538ef682dcbe7ce> *_Args_0)
 
 {
   _Func_impl_no_alloc<<lambda_b09725c97d9a4e16a538ef682dcbe7ce>,xbox::services::xbox_live_result<void>,std::shared_ptr<xbox::services::http_call_response>_>
@@ -1526,7 +1526,7 @@ _Func_impl_no_alloc<<lambda_b09725c97d9a4e16a538ef682dcbe7ce>,xbox::services::xb
   _Func_impl_no_alloc<<lambda_b09725c97d9a4e16a538ef682dcbe7ce>,xbox::services::xbox_live_result<void>,std::shared_ptr<xbox::services::http_call_response>_>
   ::
   _Func_impl_no_alloc<<lambda_b09725c97d9a4e16a538ef682dcbe7ce>,xbox::services::xbox_live_result<void>,std::shared_ptr<xbox::services::http_call_response>_><<lambda_b09725c97d9a4e16a538ef682dcbe7ce>,void>
-            (this,<_Args_0>);
+            (this,_Args_0);
   return this;
 }
 
@@ -5476,7 +5476,7 @@ _Emplace_reallocate<std::shared_ptr<Concurrency::details::_Task_impl<xbox::servi
            *this,shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::achievements::achievement>_>_>
                  *_Whereptr,
           shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::achievements::achievement>_>_>
-          *<_Val_0>)
+          *_Val_0)
 
 {
   ulonglong uVar1;
@@ -5546,14 +5546,14 @@ LAB_14330d1d5:
   puVar3 = (undefined8 *)((longlong)&psVar12->field_0x0 + uVar8);
   *puVar3 = 0;
   puVar3[1] = 0;
-  if (*(longlong *)&<_Val_0>->field_0x8 != 0) {
+  if (*(longlong *)&_Val_0->field_0x8 != 0) {
     LOCK();
-    piVar2 = (int *)(*(longlong *)&<_Val_0>->field_0x8 + 8);
+    piVar2 = (int *)(*(longlong *)&_Val_0->field_0x8 + 8);
     *piVar2 = *piVar2 + 1;
     UNLOCK();
   }
-  *puVar3 = *(undefined8 *)<_Val_0>;
-  puVar3[1] = *(undefined8 *)&<_Val_0>->field_0x8;
+  *puVar3 = *(undefined8 *)_Val_0;
+  puVar3[1] = *(undefined8 *)&_Val_0->field_0x8;
   psVar10 = *(shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::achievements::achievement>_>_>
               **)&this->field_0x8;
   psVar13 = *(shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::achievements::achievement>_>_>
@@ -5666,7 +5666,7 @@ _Emplace_reallocate<std::shared_ptr<Concurrency::details::_Task_impl<xbox::servi
            *this,shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::achievements::achievements_result>_>_>
                  *_Whereptr,
           shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::achievements::achievements_result>_>_>
-          *<_Val_0>)
+          *_Val_0)
 
 {
   ulonglong uVar1;
@@ -5736,14 +5736,14 @@ LAB_14330d535:
   puVar3 = (undefined8 *)((longlong)&psVar12->field_0x0 + uVar8);
   *puVar3 = 0;
   puVar3[1] = 0;
-  if (*(longlong *)&<_Val_0>->field_0x8 != 0) {
+  if (*(longlong *)&_Val_0->field_0x8 != 0) {
     LOCK();
-    piVar2 = (int *)(*(longlong *)&<_Val_0>->field_0x8 + 8);
+    piVar2 = (int *)(*(longlong *)&_Val_0->field_0x8 + 8);
     *piVar2 = *piVar2 + 1;
     UNLOCK();
   }
-  *puVar3 = *(undefined8 *)<_Val_0>;
-  puVar3[1] = *(undefined8 *)&<_Val_0>->field_0x8;
+  *puVar3 = *(undefined8 *)_Val_0;
+  puVar3[1] = *(undefined8 *)&_Val_0->field_0x8;
   psVar10 = *(shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::achievements::achievements_result>_>_>
               **)&this->field_0x8;
   psVar13 = *(shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::achievements::achievements_result>_>_>
@@ -12422,7 +12422,7 @@ then<<lambda_a76ee42fdc538f8f6bdffc82d84ea02a>_>
   longlong lVar4;
   undefined8 uVar5;
   shared_ptr<Concurrency::scheduler_interface> *psVar6;
-  <lambda_a76ee42fdc538f8f6bdffc82d84ea02a> *<_Args_0>;
+  <lambda_a76ee42fdc538f8f6bdffc82d84ea02a> *_Args_0;
   _Func_impl_no_alloc<<lambda_a76ee42fdc538f8f6bdffc82d84ea02a>,xbox::services::xbox_live_result<xbox::services::achievements::achievements_result>,std::shared_ptr<xbox::services::http_call_response>_>
   *p_Var7;
   void *pvVar8;
@@ -12530,16 +12530,15 @@ then<<lambda_a76ee42fdc538f8f6bdffc82d84ea02a>_>
         }
       }
     }
-    <_Args_0> = <lambda_a76ee42fdc538f8f6bdffc82d84ea02a>::<lambda_a76ee42fdc538f8f6bdffc82d84ea02a>
-                          (&local_118,param_1);
+    _Args_0 = <lambda_a76ee42fdc538f8f6bdffc82d84ea02a>::<lambda_a76ee42fdc538f8f6bdffc82d84ea02a>
+                        (&local_118,param_1);
     local_50._0_8_ = 0;
-    local_238 = <_Args_0>;
+    local_238 = _Args_0;
     p_Var7 = std::
              _Global_new<std::_Func_impl_no_alloc<<lambda_a76ee42fdc538f8f6bdffc82d84ea02a>,xbox::services::xbox_live_result<xbox::services::achievements::achievements_result>,std::shared_ptr<xbox::services::http_call_response>_>,<lambda_a76ee42fdc538f8f6bdffc82d84ea02a>_>
-                       (<_Args_0>);
+                       (_Args_0);
     local_50._0_8_ = p_Var7;
-    <lambda_a76ee42fdc538f8f6bdffc82d84ea02a>::~<lambda_a76ee42fdc538f8f6bdffc82d84ea02a>(<_Args_0>)
-    ;
+    <lambda_a76ee42fdc538f8f6bdffc82d84ea02a>::~<lambda_a76ee42fdc538f8f6bdffc82d84ea02a>(_Args_0);
     _ThenImpl<std::shared_ptr<xbox::services::http_call_response>,std::function<xbox::services::xbox_live_result<xbox::services::achievements::achievements_result>___cdecl(std::shared_ptr<xbox::services::http_call_response>)>_>
               (this,__return_storage_ptr__,
                (function<xbox::services::xbox_live_result<xbox::services::achievements::achievements_result>___cdecl(std::shared_ptr<xbox::services::http_call_response>)>
@@ -12611,7 +12610,7 @@ then<<lambda_b09725c97d9a4e16a538ef682dcbe7ce>_>
   longlong lVar4;
   undefined8 uVar5;
   shared_ptr<Concurrency::scheduler_interface> *psVar6;
-  <lambda_b09725c97d9a4e16a538ef682dcbe7ce> *<_Args_0>;
+  <lambda_b09725c97d9a4e16a538ef682dcbe7ce> *_Args_0;
   _Func_impl_no_alloc<<lambda_b09725c97d9a4e16a538ef682dcbe7ce>,xbox::services::xbox_live_result<void>,std::shared_ptr<xbox::services::http_call_response>_>
   *p_Var7;
   void *pvVar8;
@@ -12720,17 +12719,16 @@ then<<lambda_b09725c97d9a4e16a538ef682dcbe7ce>_>
         }
       }
     }
-    <_Args_0> = <lambda_b09725c97d9a4e16a538ef682dcbe7ce>::<lambda_b09725c97d9a4e16a538ef682dcbe7ce>
-                          (&local_118,param_1);
+    _Args_0 = <lambda_b09725c97d9a4e16a538ef682dcbe7ce>::<lambda_b09725c97d9a4e16a538ef682dcbe7ce>
+                        (&local_118,param_1);
     local_50._0_4_ = 0;
     local_50._4_4_ = 0;
-    local_238 = <_Args_0>;
+    local_238 = _Args_0;
     p_Var7 = std::
              _Global_new<std::_Func_impl_no_alloc<<lambda_b09725c97d9a4e16a538ef682dcbe7ce>,xbox::services::xbox_live_result<void>,std::shared_ptr<xbox::services::http_call_response>_>,<lambda_b09725c97d9a4e16a538ef682dcbe7ce>_>
-                       (<_Args_0>);
+                       (_Args_0);
     local_50 = p_Var7;
-    <lambda_b09725c97d9a4e16a538ef682dcbe7ce>::~<lambda_b09725c97d9a4e16a538ef682dcbe7ce>(<_Args_0>)
-    ;
+    <lambda_b09725c97d9a4e16a538ef682dcbe7ce>::~<lambda_b09725c97d9a4e16a538ef682dcbe7ce>(_Args_0);
     _ThenImpl<std::shared_ptr<xbox::services::http_call_response>,std::function<xbox::services::xbox_live_result<void>___cdecl(std::shared_ptr<xbox::services::http_call_response>)>_>
               (this,__return_storage_ptr__,
                (function<xbox::services::xbox_live_result<void>___cdecl(std::shared_ptr<xbox::services::http_call_response>)>

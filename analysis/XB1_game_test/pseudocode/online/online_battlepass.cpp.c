@@ -898,8 +898,8 @@ void __thiscall OnlineBattlepass::SendEventFailed(OnlineBattlepass *this,int con
 
 bool __cdecl
 DLog_RecordEvent<4096,char_const_*,unsigned___int64,char_const_*,unsigned___int64,char_const_*,char_const_*>
-          (ulong64 userId,char *name,char *<args_0>,ulong64 <args_1>,char *<args_2>,ulong64 <args_3>
-          ,char *<args_4>,char *<args_5>)
+          (ulong64 userId,char *name,char *args_0,ulong64 args_1,char *args_2,ulong64 args_3,
+          char *args_4,char *args_5)
 
 {
   bool bVar1;
@@ -916,9 +916,9 @@ DLog_RecordEvent<4096,char_const_*,unsigned___int64,char_const_*,unsigned___int6
      (bVar1 = DLog_IsActive(), bVar1)) {
     bVar1 = DLog_BeginEvent(&local_11a8,name);
     local_11a8.autoEndEvent = true;
-    if (((bVar1) && (bVar1 = DLog_UInt64(&local_11a8,<args_0>,<args_1>), bVar1)) &&
-       ((bVar1 = DLog_UInt64(&local_11a8,<args_2>,<args_3>), bVar1 &&
-        ((bVar1 = DLog_String(&local_11a8,<args_4>,<args_5>,false), bVar1 &&
+    if (((bVar1) && (bVar1 = DLog_UInt64(&local_11a8,args_0,args_1), bVar1)) &&
+       ((bVar1 = DLog_UInt64(&local_11a8,args_2,args_3), bVar1 &&
+        ((bVar1 = DLog_String(&local_11a8,args_4,args_5,false), bVar1 &&
          (bVar1 = DLog_RecordContext(&local_11a8), bVar1)))))) {
       return true;
     }
@@ -1043,8 +1043,8 @@ OnlineBattlepass::HandleUpdate
 
 bool __cdecl
 DLog_RecordEvent<char_const_*,unsigned___int64,char_const_*,unsigned___int64,char_const_*,char_const_*>
-          (ulong64 userId,char *name,char *<args_0>,ulong64 <args_1>,char *<args_2>,ulong64 <args_3>
-          ,char *<args_4>,char *<args_5>)
+          (ulong64 userId,char *name,char *args_0,ulong64 args_1,char *args_2,ulong64 args_3,
+          char *args_4,char *args_5)
 
 {
   bool bVar1;
@@ -1061,9 +1061,9 @@ DLog_RecordEvent<char_const_*,unsigned___int64,char_const_*,unsigned___int64,cha
      (bVar1 = DLog_IsActive(), bVar1)) {
     bVar1 = DLog_BeginEvent(&local_11a8,name);
     local_11a8.autoEndEvent = true;
-    if (((bVar1) && (bVar1 = DLog_UInt64(&local_11a8,<args_0>,<args_1>), bVar1)) &&
-       ((bVar1 = DLog_UInt64(&local_11a8,<args_2>,<args_3>), bVar1 &&
-        ((bVar1 = DLog_String(&local_11a8,<args_4>,<args_5>,false), bVar1 &&
+    if (((bVar1) && (bVar1 = DLog_UInt64(&local_11a8,args_0,args_1), bVar1)) &&
+       ((bVar1 = DLog_UInt64(&local_11a8,args_2,args_3), bVar1 &&
+        ((bVar1 = DLog_String(&local_11a8,args_4,args_5,false), bVar1 &&
          (bVar1 = DLog_RecordContext(&local_11a8), bVar1)))))) {
       return true;
     }
@@ -1527,8 +1527,8 @@ void __thiscall OnlineBattlepass::FixUp(OnlineBattlepass *this,int controllerInd
 
 bool __cdecl
 DLog_Event<char_const_*,unsigned___int64,char_const_*,unsigned___int64,char_const_*,char_const_*>
-          (DLogContext *context,char *name,char *<args_0>,ulong64 <args_1>,char *<args_2>,
-          ulong64 <args_3>,char *<args_4>,char *<args_5>)
+          (DLogContext *context,char *name,char *args_0,ulong64 args_1,char *args_2,ulong64 args_3,
+          char *args_4,char *args_5)
 
 {
   bool bVar1;
@@ -1537,9 +1537,9 @@ DLog_Event<char_const_*,unsigned___int64,char_const_*,unsigned___int64,char_cons
   if (bVar1) {
     bVar1 = DLog_BeginEvent(context,name);
     context->autoEndEvent = true;
-    if ((((bVar1) && (bVar1 = DLog_UInt64(context,<args_0>,<args_1>), bVar1)) &&
-        (bVar1 = DLog_UInt64(context,<args_2>,<args_3>), bVar1)) &&
-       (bVar1 = DLog_String(context,<args_4>,<args_5>,false), bVar1)) {
+    if ((((bVar1) && (bVar1 = DLog_UInt64(context,args_0,args_1), bVar1)) &&
+        (bVar1 = DLog_UInt64(context,args_2,args_3), bVar1)) &&
+       (bVar1 = DLog_String(context,args_4,args_5,false), bVar1)) {
       return true;
     }
   }

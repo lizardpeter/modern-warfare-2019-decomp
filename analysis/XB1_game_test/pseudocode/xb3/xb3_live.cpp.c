@@ -3294,12 +3294,12 @@ void __thiscall
 Platform::Details::
 __abi_FunctorCapture<<lambda_0321b93c4700c1716714f7d0ed903d32>,void,Windows::Foundation::IAsyncOperation<enum_Windows::Xbox::ApplicationModel::Store::PrivilegeCheckResult>_^,enum_Windows::Foundation::AsyncStatus>
 ::Invoke(void *this,
-        IAsyncOperation<Windows::Xbox::ApplicationModel::Store::PrivilegeCheckResult> *<__args_0>,
-        AsyncStatus <__args_1>)
+        IAsyncOperation<Windows::Xbox::ApplicationModel::Store::PrivilegeCheckResult> *__args_0,
+        AsyncStatus __args_1)
 
 {
   <lambda_0321b93c4700c1716714f7d0ed903d32>::operator()
-            ((void *)((longlong)this + 8),<__args_0>,<__args_1>);
+            ((void *)((longlong)this + 8),__args_0,__args_1);
   return;
 }
 
@@ -3311,11 +3311,11 @@ Platform::Details::
 __abi_FunctorCapture<<lambda_13c7162b4ee26cc81849ff5e185e7291>,void,Windows::Foundation::IAsyncOperation<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::System::VerifyStringResult_^>_^>_^,enum_Windows::Foundation::AsyncStatus>
 ::Invoke(void *this,
         IAsyncOperation<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::System::VerifyStringResult__>__>
-        *<__args_0>,AsyncStatus <__args_1>)
+        *__args_0,AsyncStatus __args_1)
 
 {
   <lambda_13c7162b4ee26cc81849ff5e185e7291>::operator()
-            ((void *)((longlong)this + 8),<__args_0>,<__args_1>);
+            ((void *)((longlong)this + 8),__args_0,__args_1);
   return;
 }
 
@@ -3325,12 +3325,12 @@ __abi_FunctorCapture<<lambda_13c7162b4ee26cc81849ff5e185e7291>,void,Windows::Fou
 void __thiscall
 Platform::Details::
 __abi_FunctorCapture<<lambda_2bd599fc2c27e2731783455f8c0ca9aa>,void,Windows::Foundation::IAsyncOperation<Windows::Xbox::UI::AccountPickerResult_^>_^,enum_Windows::Foundation::AsyncStatus>
-::Invoke(void *this,IAsyncOperation<Windows::Xbox::UI::AccountPickerResult__> *<__args_0>,
-        AsyncStatus <__args_1>)
+::Invoke(void *this,IAsyncOperation<Windows::Xbox::UI::AccountPickerResult__> *__args_0,
+        AsyncStatus __args_1)
 
 {
   <lambda_2bd599fc2c27e2731783455f8c0ca9aa>::operator()
-            ((void *)((longlong)this + 8),<__args_0>,<__args_1>);
+            ((void *)((longlong)this + 8),__args_0,__args_1);
   return;
 }
 
@@ -3341,12 +3341,12 @@ void __thiscall
 Platform::Details::
 __abi_FunctorCapture<<lambda_4ca7f739755220fb43dc0b7dbf9124c8>,void,Windows::Foundation::IAsyncOperation<Microsoft::Xbox::Services::UserStatistics::UserStatisticsResult_^>_^,enum_Windows::Foundation::AsyncStatus>
 ::Invoke(void *this,
-        IAsyncOperation<Microsoft::Xbox::Services::UserStatistics::UserStatisticsResult__>
-        *<__args_0>,AsyncStatus <__args_1>)
+        IAsyncOperation<Microsoft::Xbox::Services::UserStatistics::UserStatisticsResult__> *__args_0
+        ,AsyncStatus __args_1)
 
 {
   <lambda_4ca7f739755220fb43dc0b7dbf9124c8>::operator()
-            ((void *)((longlong)this + 8),<__args_0>,<__args_1>);
+            ((void *)((longlong)this + 8),__args_0,__args_1);
   return;
 }
 
@@ -3356,11 +3356,11 @@ __abi_FunctorCapture<<lambda_4ca7f739755220fb43dc0b7dbf9124c8>,void,Windows::Fou
 void __thiscall
 Platform::Details::
 __abi_FunctorCapture<<lambda_5d7a494902d053b77d4017b46e0c8d37>,void,Windows::Foundation::IAsyncAction_^,enum_Windows::Foundation::AsyncStatus>
-::Invoke(void *this,IAsyncAction *<__args_0>,AsyncStatus <__args_1>)
+::Invoke(void *this,IAsyncAction *__args_0,AsyncStatus __args_1)
 
 {
   <lambda_5d7a494902d053b77d4017b46e0c8d37>::operator()
-            ((void *)((longlong)this + 8),<__args_0>,<__args_1>);
+            ((void *)((longlong)this + 8),__args_0,__args_1);
   return;
 }
 
@@ -3371,12 +3371,12 @@ void __thiscall
 Platform::Details::
 __abi_FunctorCapture<<lambda_e72bcdfea546d167e96ceae860109e85>,void,Windows::Foundation::IAsyncOperation<Microsoft::Xbox::Services::UserStatistics::UserStatisticsResult_^>_^,enum_Windows::Foundation::AsyncStatus>
 ::Invoke(void *this,
-        IAsyncOperation<Microsoft::Xbox::Services::UserStatistics::UserStatisticsResult__>
-        *<__args_0>,AsyncStatus <__args_1>)
+        IAsyncOperation<Microsoft::Xbox::Services::UserStatistics::UserStatisticsResult__> *__args_0
+        ,AsyncStatus __args_1)
 
 {
   <lambda_e72bcdfea546d167e96ceae860109e85>::operator()
-            ((void *)((longlong)this + 8),<__args_0>,<__args_1>);
+            ((void *)((longlong)this + 8),__args_0,__args_1);
   return;
 }
 
@@ -23854,16 +23854,16 @@ std::
 _Func_impl_no_alloc<<lambda_1213adf5df6b34aa048411708a000ca6>,void,Concurrency::task<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::System::VerifyStringResult_^>_^>_>
 ::_Do_call(_Func_impl_no_alloc<<lambda_1213adf5df6b34aa048411708a000ca6>,void,Concurrency::task<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::System::VerifyStringResult__>__>_>
            *this,task<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::System::VerifyStringResult__>__>
-                 *<_Args_0>)
+                 *_Args_0)
 
 {
   task<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::System::VerifyStringResult__>__>
   local_20 [2];
   
-  local_20[0]._M_Impl._0_8_ = *(undefined8 *)&<_Args_0>->_M_Impl;
-  local_20[0]._M_Impl._8_8_ = *(undefined8 *)&(<_Args_0>->_M_Impl).field_0x8;
-  *(undefined8 *)&<_Args_0>->_M_Impl = 0;
-  *(undefined8 *)&(<_Args_0>->_M_Impl).field_0x8 = 0;
+  local_20[0]._M_Impl._0_8_ = *(undefined8 *)&_Args_0->_M_Impl;
+  local_20[0]._M_Impl._8_8_ = *(undefined8 *)&(_Args_0->_M_Impl).field_0x8;
+  *(undefined8 *)&_Args_0->_M_Impl = 0;
+  *(undefined8 *)&(_Args_0->_M_Impl).field_0x8 = 0;
   <lambda_1213adf5df6b34aa048411708a000ca6>::operator()(&this->_Callee,local_20);
   return;
 }
@@ -23910,15 +23910,15 @@ std::_Func_impl_no_alloc<<lambda_16f86ece4987e7fbe5104a55cc9c01fd>,void>::_Do_ca
 void __thiscall
 std::
 _Func_impl_no_alloc<<lambda_25090cb3a42d9611f2a4fa0483c818a4>,void,Concurrency::task<enum_Windows::Xbox::ApplicationModel::Store::PrivilegeCheckResult>_>
-::_Do_call(void *this,task<Windows::Xbox::ApplicationModel::Store::PrivilegeCheckResult> *<_Args_0>)
+::_Do_call(void *this,task<Windows::Xbox::ApplicationModel::Store::PrivilegeCheckResult> *_Args_0)
 
 {
   task<Windows::Xbox::ApplicationModel::Store::PrivilegeCheckResult> local_20 [2];
   
-  local_20[0]._M_Impl._0_8_ = *(undefined8 *)&<_Args_0>->_M_Impl;
-  local_20[0]._M_Impl._8_8_ = *(undefined8 *)&(<_Args_0>->_M_Impl).field_0x8;
-  *(undefined8 *)&<_Args_0>->_M_Impl = 0;
-  *(undefined8 *)&(<_Args_0>->_M_Impl).field_0x8 = 0;
+  local_20[0]._M_Impl._0_8_ = *(undefined8 *)&_Args_0->_M_Impl;
+  local_20[0]._M_Impl._8_8_ = *(undefined8 *)&(_Args_0->_M_Impl).field_0x8;
+  *(undefined8 *)&_Args_0->_M_Impl = 0;
+  *(undefined8 *)&(_Args_0->_M_Impl).field_0x8 = 0;
   <lambda_25090cb3a42d9611f2a4fa0483c818a4>::operator()
             ((<lambda_25090cb3a42d9611f2a4fa0483c818a4> *)((longlong)this + 8),local_20);
   return;
@@ -23943,7 +23943,7 @@ std::_Func_impl_no_alloc<<lambda_26eeb5e0e566bc1c84147f1390cc1d64>,void>::_Do_ca
 uchar __thiscall
 std::
 _Func_impl_no_alloc<<lambda_5ebdfe3665e0365f20a5c984d5a756ec>,unsigned_char,Concurrency::task<enum_Windows::Xbox::ApplicationModel::Store::PrivilegeCheckResult>_>
-::_Do_call(void *this,task<Windows::Xbox::ApplicationModel::Store::PrivilegeCheckResult> *<_Args_0>)
+::_Do_call(void *this,task<Windows::Xbox::ApplicationModel::Store::PrivilegeCheckResult> *_Args_0)
 
 {
   longlong *plVar1;
@@ -23957,10 +23957,10 @@ _Func_impl_no_alloc<<lambda_5ebdfe3665e0365f20a5c984d5a756ec>,unsigned_char,Conc
   undefined8 local_20;
   longlong *plStack_18;
   
-  local_20 = *(undefined8 *)&<_Args_0>->_M_Impl;
-  plVar4 = *(longlong **)&(<_Args_0>->_M_Impl).field_0x8;
-  *(undefined8 *)&<_Args_0>->_M_Impl = 0;
-  *(undefined8 *)&(<_Args_0>->_M_Impl).field_0x8 = 0;
+  local_20 = *(undefined8 *)&_Args_0->_M_Impl;
+  plVar4 = *(longlong **)&(_Args_0->_M_Impl).field_0x8;
+  *(undefined8 *)&_Args_0->_M_Impl = 0;
+  *(undefined8 *)&(_Args_0->_M_Impl).field_0x8 = 0;
   if (plVar4 != (longlong *)0x0) {
     LOCK();
     *(int *)(plVar4 + 1) = (int)plVar4[1] + 1;
@@ -24021,7 +24021,7 @@ std::
 _Func_impl_no_alloc<<lambda_603e656d835602c57984526784166d0c>,unsigned_char,Concurrency::task<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::System::VerifyStringResult_^>_^>_>
 ::_Do_call(_Func_impl_no_alloc<<lambda_603e656d835602c57984526784166d0c>,unsigned_char,Concurrency::task<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::System::VerifyStringResult__>__>_>
            *this,task<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::System::VerifyStringResult__>__>
-                 *<_Args_0>)
+                 *_Args_0)
 
 {
   longlong *plVar1;
@@ -24035,10 +24035,10 @@ _Func_impl_no_alloc<<lambda_603e656d835602c57984526784166d0c>,unsigned_char,Conc
   undefined8 local_20;
   longlong *plStack_18;
   
-  local_20 = *(undefined8 *)&<_Args_0>->_M_Impl;
-  plVar4 = *(longlong **)&(<_Args_0>->_M_Impl).field_0x8;
-  *(undefined8 *)&<_Args_0>->_M_Impl = 0;
-  *(undefined8 *)&(<_Args_0>->_M_Impl).field_0x8 = 0;
+  local_20 = *(undefined8 *)&_Args_0->_M_Impl;
+  plVar4 = *(longlong **)&(_Args_0->_M_Impl).field_0x8;
+  *(undefined8 *)&_Args_0->_M_Impl = 0;
+  *(undefined8 *)&(_Args_0->_M_Impl).field_0x8 = 0;
   if (plVar4 != (longlong *)0x0) {
     LOCK();
     *(int *)(plVar4 + 1) = (int)plVar4[1] + 1;
@@ -24098,15 +24098,15 @@ void __thiscall
 std::
 _Func_impl_no_alloc<<lambda_82c21ff187424bc419ee87622aa0186d>,void,Concurrency::task<Microsoft::Xbox::Services::UserStatistics::UserStatisticsResult_^>_>
 ::_Do_call(_Func_impl_no_alloc<<lambda_82c21ff187424bc419ee87622aa0186d>,void,Concurrency::task<Microsoft::Xbox::Services::UserStatistics::UserStatisticsResult__>_>
-           *this,task<Microsoft::Xbox::Services::UserStatistics::UserStatisticsResult__> *<_Args_0>)
+           *this,task<Microsoft::Xbox::Services::UserStatistics::UserStatisticsResult__> *_Args_0)
 
 {
   task<Microsoft::Xbox::Services::UserStatistics::UserStatisticsResult__> local_20 [2];
   
-  local_20[0]._M_Impl._0_8_ = *(undefined8 *)&<_Args_0>->_M_Impl;
-  local_20[0]._M_Impl._8_8_ = *(undefined8 *)&(<_Args_0>->_M_Impl).field_0x8;
-  *(undefined8 *)&<_Args_0>->_M_Impl = 0;
-  *(undefined8 *)&(<_Args_0>->_M_Impl).field_0x8 = 0;
+  local_20[0]._M_Impl._0_8_ = *(undefined8 *)&_Args_0->_M_Impl;
+  local_20[0]._M_Impl._8_8_ = *(undefined8 *)&(_Args_0->_M_Impl).field_0x8;
+  *(undefined8 *)&_Args_0->_M_Impl = 0;
+  *(undefined8 *)&(_Args_0->_M_Impl).field_0x8 = 0;
   <lambda_82c21ff187424bc419ee87622aa0186d>::operator()(&this->_Callee,local_20);
   return;
 }
@@ -24130,15 +24130,15 @@ std::_Func_impl_no_alloc<<lambda_980eb9892bcaa6c03b7c3319b3ceb02c>,void>::_Do_ca
 void __thiscall
 std::
 _Func_impl_no_alloc<<lambda_a3169f8246cbe95589ba0144a166111e>,void,Concurrency::task<enum_Windows::Xbox::ApplicationModel::Store::PrivilegeCheckResult>_>
-::_Do_call(void *this,task<Windows::Xbox::ApplicationModel::Store::PrivilegeCheckResult> *<_Args_0>)
+::_Do_call(void *this,task<Windows::Xbox::ApplicationModel::Store::PrivilegeCheckResult> *_Args_0)
 
 {
   task<Windows::Xbox::ApplicationModel::Store::PrivilegeCheckResult> local_20 [2];
   
-  local_20[0]._M_Impl._0_8_ = *(undefined8 *)&<_Args_0>->_M_Impl;
-  local_20[0]._M_Impl._8_8_ = *(undefined8 *)&(<_Args_0>->_M_Impl).field_0x8;
-  *(undefined8 *)&<_Args_0>->_M_Impl = 0;
-  *(undefined8 *)&(<_Args_0>->_M_Impl).field_0x8 = 0;
+  local_20[0]._M_Impl._0_8_ = *(undefined8 *)&_Args_0->_M_Impl;
+  local_20[0]._M_Impl._8_8_ = *(undefined8 *)&(_Args_0->_M_Impl).field_0x8;
+  *(undefined8 *)&_Args_0->_M_Impl = 0;
+  *(undefined8 *)&(_Args_0->_M_Impl).field_0x8 = 0;
   <lambda_a3169f8246cbe95589ba0144a166111e>::operator()
             ((<lambda_a3169f8246cbe95589ba0144a166111e> *)((longlong)this + 8),local_20);
   return;
@@ -24151,7 +24151,7 @@ uchar __thiscall
 std::
 _Func_impl_no_alloc<<lambda_b4b636e95366d7b61fab1e5079316232>,unsigned_char,Concurrency::task<Microsoft::Xbox::Services::UserStatistics::UserStatisticsResult_^>_>
 ::_Do_call(_Func_impl_no_alloc<<lambda_b4b636e95366d7b61fab1e5079316232>,unsigned_char,Concurrency::task<Microsoft::Xbox::Services::UserStatistics::UserStatisticsResult__>_>
-           *this,task<Microsoft::Xbox::Services::UserStatistics::UserStatisticsResult__> *<_Args_0>)
+           *this,task<Microsoft::Xbox::Services::UserStatistics::UserStatisticsResult__> *_Args_0)
 
 {
   longlong *plVar1;
@@ -24165,10 +24165,10 @@ _Func_impl_no_alloc<<lambda_b4b636e95366d7b61fab1e5079316232>,unsigned_char,Conc
   undefined8 local_20;
   longlong *plStack_18;
   
-  local_20 = *(undefined8 *)&<_Args_0>->_M_Impl;
-  plVar4 = *(longlong **)&(<_Args_0>->_M_Impl).field_0x8;
-  *(undefined8 *)&<_Args_0>->_M_Impl = 0;
-  *(undefined8 *)&(<_Args_0>->_M_Impl).field_0x8 = 0;
+  local_20 = *(undefined8 *)&_Args_0->_M_Impl;
+  plVar4 = *(longlong **)&(_Args_0->_M_Impl).field_0x8;
+  *(undefined8 *)&_Args_0->_M_Impl = 0;
+  *(undefined8 *)&(_Args_0->_M_Impl).field_0x8 = 0;
   if (plVar4 != (longlong *)0x0) {
     LOCK();
     *(int *)(plVar4 + 1) = (int)plVar4[1] + 1;
@@ -24227,15 +24227,15 @@ _Func_impl_no_alloc<<lambda_b4b636e95366d7b61fab1e5079316232>,unsigned_char,Conc
 void __thiscall
 std::
 _Func_impl_no_alloc<<lambda_c271f60dee6ac74fc869547bb3998754>,void,Concurrency::task<enum_Windows::Xbox::ApplicationModel::Store::PrivilegeCheckResult>_>
-::_Do_call(void *this,task<Windows::Xbox::ApplicationModel::Store::PrivilegeCheckResult> *<_Args_0>)
+::_Do_call(void *this,task<Windows::Xbox::ApplicationModel::Store::PrivilegeCheckResult> *_Args_0)
 
 {
   task<Windows::Xbox::ApplicationModel::Store::PrivilegeCheckResult> local_20 [2];
   
-  local_20[0]._M_Impl._0_8_ = *(undefined8 *)&<_Args_0>->_M_Impl;
-  local_20[0]._M_Impl._8_8_ = *(undefined8 *)&(<_Args_0>->_M_Impl).field_0x8;
-  *(undefined8 *)&<_Args_0>->_M_Impl = 0;
-  *(undefined8 *)&(<_Args_0>->_M_Impl).field_0x8 = 0;
+  local_20[0]._M_Impl._0_8_ = *(undefined8 *)&_Args_0->_M_Impl;
+  local_20[0]._M_Impl._8_8_ = *(undefined8 *)&(_Args_0->_M_Impl).field_0x8;
+  *(undefined8 *)&_Args_0->_M_Impl = 0;
+  *(undefined8 *)&(_Args_0->_M_Impl).field_0x8 = 0;
   <lambda_c271f60dee6ac74fc869547bb3998754>::operator()
             ((<lambda_c271f60dee6ac74fc869547bb3998754> *)((longlong)this + 8),local_20);
   return;

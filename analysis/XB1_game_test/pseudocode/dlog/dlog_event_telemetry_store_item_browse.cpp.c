@@ -143,14 +143,14 @@ void __thiscall DLogEvent_StoreItemBrowse::ResetData(DLogEvent_StoreItemBrowse *
 
 bool __cdecl
 DLog_Columns<unsigned_char,char_const_*,unsigned_char>
-          (DLogContext *context,char *name,uchar value,char *<args_0>,uchar <args_1>)
+          (DLogContext *context,char *name,uchar value,char *args_0,uchar args_1)
 
 {
   bool bVar1;
   
   bVar1 = DLog_UInt8(context,name,value);
   if (bVar1) {
-    bVar1 = DLog_UInt8(context,<args_0>,<args_1>);
+    bVar1 = DLog_UInt8(context,args_0,args_1);
     if (bVar1) {
       return true;
     }
@@ -163,17 +163,17 @@ DLog_Columns<unsigned_char,char_const_*,unsigned_char>
 
 bool __cdecl
 DLog_Columns<char_*,char_const_*,unsigned_char,char_const_*,unsigned_char>
-          (DLogContext *context,char *name,char *value,char *<args_0>,uchar <args_1>,char *<args_2>,
-          uchar <args_3>)
+          (DLogContext *context,char *name,char *value,char *args_0,uchar args_1,char *args_2,
+          uchar args_3)
 
 {
   bool bVar1;
   
   bVar1 = DLog_String(context,name,value,false);
   if (bVar1) {
-    bVar1 = DLog_UInt8(context,<args_0>,<args_1>);
+    bVar1 = DLog_UInt8(context,args_0,args_1);
     if (bVar1) {
-      bVar1 = DLog_UInt8(context,<args_2>,<args_3>);
+      bVar1 = DLog_UInt8(context,args_2,args_3);
       if (bVar1) {
         return true;
       }
@@ -187,19 +187,19 @@ DLog_Columns<char_*,char_const_*,unsigned_char,char_const_*,unsigned_char>
 
 bool __cdecl
 DLog_Columns<char_*,char_const_*,char_*,char_const_*,unsigned_char,char_const_*,unsigned_char>
-          (DLogContext *context,char *name,char *value,char *<args_0>,char *<args_1>,char *<args_2>,
-          uchar <args_3>,char *<args_4>,uchar <args_5>)
+          (DLogContext *context,char *name,char *value,char *args_0,char *args_1,char *args_2,
+          uchar args_3,char *args_4,uchar args_5)
 
 {
   bool bVar1;
   
   bVar1 = DLog_String(context,name,value,false);
   if (bVar1) {
-    bVar1 = DLog_String(context,<args_0>,<args_1>,false);
+    bVar1 = DLog_String(context,args_0,args_1,false);
     if (bVar1) {
-      bVar1 = DLog_UInt8(context,<args_2>,<args_3>);
+      bVar1 = DLog_UInt8(context,args_2,args_3);
       if (bVar1) {
-        bVar1 = DLog_UInt8(context,<args_4>,<args_5>);
+        bVar1 = DLog_UInt8(context,args_4,args_5);
         if (bVar1) {
           return true;
         }
@@ -214,8 +214,8 @@ DLog_Columns<char_*,char_const_*,char_*,char_const_*,unsigned_char,char_const_*,
 
 bool __cdecl
 DLog_Event<char_const_*,char_*,char_const_*,char_*,char_const_*,unsigned_char,char_const_*,unsigned_char>
-          (DLogContext *context,char *name,char *<args_0>,char *<args_1>,char *<args_2>,
-          char *<args_3>,char *<args_4>,uchar <args_5>,char *<args_6>,uchar <args_7>)
+          (DLogContext *context,char *name,char *args_0,char *args_1,char *args_2,char *args_3,
+          char *args_4,uchar args_5,char *args_6,uchar args_7)
 
 {
   bool bVar1;
@@ -224,10 +224,10 @@ DLog_Event<char_const_*,char_*,char_const_*,char_*,char_const_*,unsigned_char,ch
   if (bVar1) {
     bVar1 = DLog_BeginEvent(context,name);
     context->autoEndEvent = true;
-    if ((((bVar1) && (bVar1 = DLog_String(context,<args_0>,<args_1>,false), bVar1)) &&
-        (bVar1 = DLog_String(context,<args_2>,<args_3>,false), bVar1)) &&
-       ((bVar1 = DLog_UInt8(context,<args_4>,<args_5>), bVar1 &&
-        (bVar1 = DLog_UInt8(context,<args_6>,<args_7>), bVar1)))) {
+    if ((((bVar1) && (bVar1 = DLog_String(context,args_0,args_1,false), bVar1)) &&
+        (bVar1 = DLog_String(context,args_2,args_3,false), bVar1)) &&
+       ((bVar1 = DLog_UInt8(context,args_4,args_5), bVar1 &&
+        (bVar1 = DLog_UInt8(context,args_6,args_7), bVar1)))) {
       return true;
     }
   }

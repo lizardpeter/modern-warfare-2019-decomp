@@ -892,7 +892,7 @@ xbox_live_result<std::vector<std::basic_string<wchar_t,std::char_traits<wchar_t>
   ulong64 uVar11;
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *_Whereptr;
   undefined1 ptr [8];
-  basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *<_Val_0>;
+  basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *_Val_0;
   undefined1 auStack_1b8 [32];
   undefined1 local_198 [8];
   undefined1 local_190 [16];
@@ -926,10 +926,10 @@ xbox_live_result<std::vector<std::basic_string<wchar_t,std::char_traits<wchar_t>
          (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)0x0;
     _Whereptr = (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
                 local_190._0_8_;
-    <_Val_0> = (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
-               local_88._0_8_;
+    _Val_0 = (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
+             local_88._0_8_;
     do {
-      if (*(longlong *)&<_Val_0>->field_0x10 != 0) {
+      if (*(longlong *)&_Val_0->field_0x10 != 0) {
         if ((basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
             local_190._8_8_ == _Whereptr) {
           std::
@@ -937,22 +937,21 @@ xbox_live_result<std::vector<std::basic_string<wchar_t,std::char_traits<wchar_t>
           ::
           _Emplace_reallocate<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_&>
                     ((vector<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::allocator<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>
-                      *)local_198,_Whereptr,<_Val_0>);
+                      *)local_198,_Whereptr,_Val_0);
           _Whereptr = (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
                       local_190._0_8_;
         }
         else {
           std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
-          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-                    (_Whereptr,<_Val_0>);
+          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>(_Whereptr,_Val_0)
+          ;
           local_190._0_8_ = _Whereptr + 1;
           _Whereptr = _Whereptr + 1;
         }
       }
-      <_Val_0> = <_Val_0> + 1;
-    } while (<_Val_0> !=
-             (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
-             local_88._8_8_);
+      _Val_0 = _Val_0 + 1;
+    } while (_Val_0 != (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
+                       local_88._8_8_);
   }
   local_120 = &local_100;
   pbVar8 = std::basic_string<char,std::char_traits<char>,std::allocator<char>_>::
@@ -2225,7 +2224,7 @@ xbox_live_result<xbox::services::privacy::permission_check_result> * __thiscall
 _Func_impl_no_alloc<<lambda_5e72cb6ac7f70624306b082b03cbab7b>,xbox::services::xbox_live_result<xbox::services::privacy::permission_check_result>,std::shared_ptr<xbox::services::http_call_response>_>
 * __cdecl std::
           _Global_new<std::_Func_impl_no_alloc<<lambda_5e72cb6ac7f70624306b082b03cbab7b>,xbox::services::xbox_live_result<xbox::services::privacy::permission_check_result>,std::shared_ptr<xbox::services::http_call_response>_>,<lambda_5e72cb6ac7f70624306b082b03cbab7b>_const_&>
-                    (<lambda_5e72cb6ac7f70624306b082b03cbab7b> *<_Args_0>)
+                    (<lambda_5e72cb6ac7f70624306b082b03cbab7b> *_Args_0)
 
 {
   _Func_impl_no_alloc<<lambda_5e72cb6ac7f70624306b082b03cbab7b>,xbox::services::xbox_live_result<xbox::services::privacy::permission_check_result>,std::shared_ptr<xbox::services::http_call_response>_>
@@ -2238,7 +2237,7 @@ _Func_impl_no_alloc<<lambda_5e72cb6ac7f70624306b082b03cbab7b>,xbox::services::xb
        ::vftable;
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-            (&(p_Var1->_Callee).permissionId,&<_Args_0>->permissionId);
+            (&(p_Var1->_Callee).permissionId,&_Args_0->permissionId);
   return p_Var1;
 }
 
@@ -2248,7 +2247,7 @@ _Func_impl_no_alloc<<lambda_5e72cb6ac7f70624306b082b03cbab7b>,xbox::services::xb
 _Func_impl_no_alloc<<lambda_5e72cb6ac7f70624306b082b03cbab7b>,xbox::services::xbox_live_result<xbox::services::privacy::permission_check_result>,std::shared_ptr<xbox::services::http_call_response>_>
 * __cdecl std::
           _Global_new<std::_Func_impl_no_alloc<<lambda_5e72cb6ac7f70624306b082b03cbab7b>,xbox::services::xbox_live_result<xbox::services::privacy::permission_check_result>,std::shared_ptr<xbox::services::http_call_response>_>,<lambda_5e72cb6ac7f70624306b082b03cbab7b>_>
-                    (<lambda_5e72cb6ac7f70624306b082b03cbab7b> *<_Args_0>)
+                    (<lambda_5e72cb6ac7f70624306b082b03cbab7b> *_Args_0)
 
 {
   _Func_impl_no_alloc<<lambda_5e72cb6ac7f70624306b082b03cbab7b>,xbox::services::xbox_live_result<xbox::services::privacy::permission_check_result>,std::shared_ptr<xbox::services::http_call_response>_>
@@ -2261,7 +2260,7 @@ _Func_impl_no_alloc<<lambda_5e72cb6ac7f70624306b082b03cbab7b>,xbox::services::xb
        ::vftable;
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-            (&(p_Var1->_Callee).permissionId,&<_Args_0>->permissionId);
+            (&(p_Var1->_Callee).permissionId,&_Args_0->permissionId);
   return p_Var1;
 }
 
@@ -5261,7 +5260,7 @@ _Emplace_reallocate<std::shared_ptr<Concurrency::details::_Task_impl<xbox::servi
            *this,shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::privacy::multiple_permissions_check_result,std::allocator<xbox::services::privacy::multiple_permissions_check_result>_>_>_>_>
                  *_Whereptr,
           shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::privacy::multiple_permissions_check_result,std::allocator<xbox::services::privacy::multiple_permissions_check_result>_>_>_>_>
-          *<_Val_0>)
+          *_Val_0)
 
 {
   ulonglong uVar1;
@@ -5331,14 +5330,14 @@ LAB_14333ec35:
   puVar3 = (undefined8 *)((longlong)&psVar12->field_0x0 + uVar8);
   *puVar3 = 0;
   puVar3[1] = 0;
-  if (*(longlong *)&<_Val_0>->field_0x8 != 0) {
+  if (*(longlong *)&_Val_0->field_0x8 != 0) {
     LOCK();
-    piVar2 = (int *)(*(longlong *)&<_Val_0>->field_0x8 + 8);
+    piVar2 = (int *)(*(longlong *)&_Val_0->field_0x8 + 8);
     *piVar2 = *piVar2 + 1;
     UNLOCK();
   }
-  *puVar3 = *(undefined8 *)<_Val_0>;
-  puVar3[1] = *(undefined8 *)&<_Val_0>->field_0x8;
+  *puVar3 = *(undefined8 *)_Val_0;
+  puVar3[1] = *(undefined8 *)&_Val_0->field_0x8;
   psVar10 = *(shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::privacy::multiple_permissions_check_result,std::allocator<xbox::services::privacy::multiple_permissions_check_result>_>_>_>_>
               **)&this->field_0x8;
   psVar13 = *(shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::privacy::multiple_permissions_check_result,std::allocator<xbox::services::privacy::multiple_permissions_check_result>_>_>_>_>
@@ -5451,7 +5450,7 @@ _Emplace_reallocate<std::shared_ptr<Concurrency::details::_Task_impl<xbox::servi
            *this,shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::privacy::permission_check_result>_>_>
                  *_Whereptr,
           shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::privacy::permission_check_result>_>_>
-          *<_Val_0>)
+          *_Val_0)
 
 {
   ulonglong uVar1;
@@ -5521,14 +5520,14 @@ LAB_14333ef95:
   puVar3 = (undefined8 *)((longlong)&psVar12->field_0x0 + uVar8);
   *puVar3 = 0;
   puVar3[1] = 0;
-  if (*(longlong *)&<_Val_0>->field_0x8 != 0) {
+  if (*(longlong *)&_Val_0->field_0x8 != 0) {
     LOCK();
-    piVar2 = (int *)(*(longlong *)&<_Val_0>->field_0x8 + 8);
+    piVar2 = (int *)(*(longlong *)&_Val_0->field_0x8 + 8);
     *piVar2 = *piVar2 + 1;
     UNLOCK();
   }
-  *puVar3 = *(undefined8 *)<_Val_0>;
-  puVar3[1] = *(undefined8 *)&<_Val_0>->field_0x8;
+  *puVar3 = *(undefined8 *)_Val_0;
+  puVar3[1] = *(undefined8 *)&_Val_0->field_0x8;
   psVar10 = *(shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::privacy::permission_check_result>_>_>
               **)&this->field_0x8;
   psVar13 = *(shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::privacy::permission_check_result>_>_>
@@ -5636,7 +5635,7 @@ std::
 vector<xbox::services::privacy::avoid_list_item,std::allocator<xbox::services::privacy::avoid_list_item>_>
 ::_Emplace_reallocate<xbox::services::privacy::avoid_list_item_const_&>
           (vector<xbox::services::privacy::avoid_list_item,std::allocator<xbox::services::privacy::avoid_list_item>_>
-           *this,avoid_list_item *_Whereptr,avoid_list_item *<_Val_0>)
+           *this,avoid_list_item *_Whereptr,avoid_list_item *_Val_0)
 
 {
   avoid_list_item *paVar1;
@@ -5678,7 +5677,7 @@ vector<xbox::services::privacy::avoid_list_item,std::allocator<xbox::services::p
             (&(_Dest->m_xboxUserId).field_0x0 + uVar9);
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-            (this_00,&<_Val_0>->m_xboxUserId);
+            (this_00,&_Val_0->m_xboxUserId);
   paVar3 = *(avoid_list_item **)&this->field_0x8;
   if (_Whereptr == paVar3) {
     paVar4 = *(avoid_list_item **)this;
@@ -5742,7 +5741,7 @@ vector<xbox::services::privacy::multiple_permissions_check_result,std::allocator
 ::_Emplace_reallocate<xbox::services::privacy::multiple_permissions_check_result_const_&>
           (vector<xbox::services::privacy::multiple_permissions_check_result,std::allocator<xbox::services::privacy::multiple_permissions_check_result>_>
            *this,multiple_permissions_check_result *_Whereptr,
-          multiple_permissions_check_result *<_Val_0>)
+          multiple_permissions_check_result *_Val_0)
 
 {
   ulonglong uVar1;
@@ -5778,11 +5777,11 @@ vector<xbox::services::privacy::multiple_permissions_check_result,std::allocator
   pmVar7 = _Dest + lVar5;
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-            (&pmVar7->m_xboxUserId,&<_Val_0>->m_xboxUserId);
+            (&pmVar7->m_xboxUserId,&_Val_0->m_xboxUserId);
   vector<xbox::services::privacy::permission_check_result,std::allocator<xbox::services::privacy::permission_check_result>_>
   ::
   vector<xbox::services::privacy::permission_check_result,std::allocator<xbox::services::privacy::permission_check_result>_>
-            (&pmVar7->m_items,&<_Val_0>->m_items);
+            (&pmVar7->m_items,&_Val_0->m_items);
   pmVar6 = *(multiple_permissions_check_result **)&this->field_0x8;
   _First = *(multiple_permissions_check_result **)this;
   _Dest_00 = _Dest;

@@ -357,7 +357,7 @@ AD_WinAudioDeviceNotifier::OnDeviceRemoved(AD_WinAudioDeviceNotifier *this,wchar
 
 void __thiscall
 AD_EventFlagHelper<enum_AD_InterfaceThreadSignals,0>::Signal<enum_AD_InterfaceThreadSignals>
-          (void *this,AD_InterfaceThreadSignals <args_0>)
+          (void *this,AD_InterfaceThreadSignals args_0)
 
 {
   if (*(longlong *)this == 0) {
@@ -365,7 +365,7 @@ AD_EventFlagHelper<enum_AD_InterfaceThreadSignals,0>::Signal<enum_AD_InterfaceTh
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\rt\\ad_rt_event.h",0x8c,
                        ASSERT_TYPE_ASSERT,"event != nullptr","event != nullptr");
   }
-  AD_SignalEventFlags(*(AD_Event **)this,1L << ((ulonglong)<args_0> & 0x3f));
+  AD_SignalEventFlags(*(AD_Event **)this,1L << ((ulonglong)args_0 & 0x3f));
   return;
 }
 

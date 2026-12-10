@@ -260,7 +260,7 @@ void __cdecl _dynamic_initializer_for__s_serverFpsGraph__(void)
 
 void __cdecl
 stdext::inplace_function<void___cdecl(char_const_*),64,16>::
-invoke<<lambda_26b7cd888723198c4f703f1fcc9ca585>_>(char *<args_0>,void *dataPtr)
+invoke<<lambda_26b7cd888723198c4f703f1fcc9ca585>_>(char *args_0,void *dataPtr)
 
 {
   float fVar1;
@@ -268,7 +268,7 @@ invoke<<lambda_26b7cd888723198c4f703f1fcc9ca585>_>(char *<args_0>,void *dataPtr)
   fVar1 = CG_DrawDebug_CornerPrintScale
                     ((ScreenPlacement *)**(undefined8 **)((longlong)dataPtr + 0x10),
                      **(float **)((longlong)dataPtr + 0x18),**(float **)dataPtr,
-                     **(float **)((longlong)dataPtr + 0x20),<args_0>,"",&colorGreen,0.75,0.75,0.8,
+                     **(float **)((longlong)dataPtr + 0x20),args_0,"",&colorGreen,0.75,0.75,0.8,
                      false);
   **(float **)dataPtr = fVar1 + **(float **)dataPtr;
   return;
@@ -320,8 +320,7 @@ manage<<lambda_26b7cd888723198c4f703f1fcc9ca585>_>
 
 bool __thiscall
 std::_Ref_fn<<lambda_ccab88d376c46b8802cb87209bb62334>_>::operator()<unsigned_int_&,unsigned_int_&>
-          (_Ref_fn<<lambda_ccab88d376c46b8802cb87209bb62334>_> *this,uint *<_Vals_0>,uint *<_Vals_1>
-          )
+          (_Ref_fn<<lambda_ccab88d376c46b8802cb87209bb62334>_> *this,uint *_Vals_0,uint *_Vals_1)
 
 {
   ushort uVar1;
@@ -337,8 +336,8 @@ std::_Ref_fn<<lambda_ccab88d376c46b8802cb87209bb62334>_>::operator()<unsigned_in
   StTerrainClutterLayer *layer_00;
   
   p<Var2 = this->_Fn;
-  uVar9 = *<_Vals_0>;
-  uVar8 = *<_Vals_1>;
+  uVar9 = *_Vals_0;
+  uVar8 = *_Vals_1;
   layer = R_ST_GetClutterLayerForCollection(p<Var2->smodels->clutterCollections + uVar9);
   layer_00 = R_ST_GetClutterLayerForCollection(p<Var2->smodels->clutterCollections + uVar8);
   pGVar3 = p<Var2->smodels->clutterCollections;

@@ -1951,7 +1951,7 @@ __thiscall
 _Func_impl_no_alloc<<lambda_4864dd287f1bdfa14e3130006f890c9e>,xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>,std::shared_ptr<xbox::services::http_call_response>_>
 * __cdecl std::
           _Global_new<std::_Func_impl_no_alloc<<lambda_4864dd287f1bdfa14e3130006f890c9e>,xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>,std::shared_ptr<xbox::services::http_call_response>_>,<lambda_4864dd287f1bdfa14e3130006f890c9e>_const_&>
-                    (<lambda_4864dd287f1bdfa14e3130006f890c9e> *<_Args_0>)
+                    (<lambda_4864dd287f1bdfa14e3130006f890c9e> *_Args_0)
 
 {
   _Func_impl_no_alloc<<lambda_4864dd287f1bdfa14e3130006f890c9e>,xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>,std::shared_ptr<xbox::services::http_call_response>_>
@@ -1963,7 +1963,7 @@ _Func_impl_no_alloc<<lambda_4864dd287f1bdfa14e3130006f890c9e>,xbox::services::xb
        _Func_impl_no_alloc<<lambda_4864dd287f1bdfa14e3130006f890c9e>,xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>,std::shared_ptr<xbox::services::http_call_response>_>
        ::vftable;
   <lambda_4864dd287f1bdfa14e3130006f890c9e>::<lambda_4864dd287f1bdfa14e3130006f890c9e>
-            (&p_Var1->_Callee,<_Args_0>);
+            (&p_Var1->_Callee,_Args_0);
   return p_Var1;
 }
 
@@ -1973,7 +1973,7 @@ _Func_impl_no_alloc<<lambda_4864dd287f1bdfa14e3130006f890c9e>,xbox::services::xb
 _Func_impl_no_alloc<<lambda_4864dd287f1bdfa14e3130006f890c9e>,xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>,std::shared_ptr<xbox::services::http_call_response>_>
 * __cdecl std::
           _Global_new<std::_Func_impl_no_alloc<<lambda_4864dd287f1bdfa14e3130006f890c9e>,xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>,std::shared_ptr<xbox::services::http_call_response>_>,<lambda_4864dd287f1bdfa14e3130006f890c9e>_>
-                    (<lambda_4864dd287f1bdfa14e3130006f890c9e> *<_Args_0>)
+                    (<lambda_4864dd287f1bdfa14e3130006f890c9e> *_Args_0)
 
 {
   _Func_impl_no_alloc<<lambda_4864dd287f1bdfa14e3130006f890c9e>,xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>,std::shared_ptr<xbox::services::http_call_response>_>
@@ -1986,28 +1986,28 @@ _Func_impl_no_alloc<<lambda_4864dd287f1bdfa14e3130006f890c9e>,xbox::services::xb
        ::vftable;
   *(undefined8 *)&(p_Var1->_Callee).userContext = 0;
   *(undefined8 *)&(p_Var1->_Callee).userContext.field_0x8 = 0;
-  *(undefined8 *)&(p_Var1->_Callee).userContext = *(undefined8 *)&<_Args_0>->userContext;
+  *(undefined8 *)&(p_Var1->_Callee).userContext = *(undefined8 *)&_Args_0->userContext;
   *(undefined8 *)&(p_Var1->_Callee).userContext.field_0x8 =
-       *(undefined8 *)&(<_Args_0>->userContext).field_0x8;
-  *(undefined8 *)&<_Args_0>->userContext = 0;
-  *(undefined8 *)&(<_Args_0>->userContext).field_0x8 = 0;
+       *(undefined8 *)&(_Args_0->userContext).field_0x8;
+  *(undefined8 *)&_Args_0->userContext = 0;
+  *(undefined8 *)&(_Args_0->userContext).field_0x8 = 0;
   *(undefined8 *)&(p_Var1->_Callee).xboxLiveContextSettings = 0;
   *(undefined8 *)&(p_Var1->_Callee).xboxLiveContextSettings.field_0x8 = 0;
   *(undefined8 *)&(p_Var1->_Callee).xboxLiveContextSettings =
-       *(undefined8 *)&<_Args_0>->xboxLiveContextSettings;
+       *(undefined8 *)&_Args_0->xboxLiveContextSettings;
   *(undefined8 *)&(p_Var1->_Callee).xboxLiveContextSettings.field_0x8 =
-       *(undefined8 *)&(<_Args_0>->xboxLiveContextSettings).field_0x8;
-  *(undefined8 *)&<_Args_0>->xboxLiveContextSettings = 0;
-  *(undefined8 *)&(<_Args_0>->xboxLiveContextSettings).field_0x8 = 0;
+       *(undefined8 *)&(_Args_0->xboxLiveContextSettings).field_0x8;
+  *(undefined8 *)&_Args_0->xboxLiveContextSettings = 0;
+  *(undefined8 *)&(_Args_0->xboxLiveContextSettings).field_0x8 = 0;
   *(undefined8 *)&(p_Var1->_Callee).appConfig = 0;
   *(undefined8 *)&(p_Var1->_Callee).appConfig.field_0x8 = 0;
-  *(undefined8 *)&(p_Var1->_Callee).appConfig = *(undefined8 *)&<_Args_0>->appConfig;
+  *(undefined8 *)&(p_Var1->_Callee).appConfig = *(undefined8 *)&_Args_0->appConfig;
   *(undefined8 *)&(p_Var1->_Callee).appConfig.field_0x8 =
-       *(undefined8 *)&(<_Args_0>->appConfig).field_0x8;
-  *(undefined8 *)&<_Args_0>->appConfig = 0;
-  *(undefined8 *)&(<_Args_0>->appConfig).field_0x8 = 0;
-  (p_Var1->_Callee).skipItems = <_Args_0>->skipItems;
-  (p_Var1->_Callee).titleId = <_Args_0>->titleId;
+       *(undefined8 *)&(_Args_0->appConfig).field_0x8;
+  *(undefined8 *)&_Args_0->appConfig = 0;
+  *(undefined8 *)&(_Args_0->appConfig).field_0x8 = 0;
+  (p_Var1->_Callee).skipItems = _Args_0->skipItems;
+  (p_Var1->_Callee).titleId = _Args_0->titleId;
   return p_Var1;
 }
 
@@ -5762,7 +5762,7 @@ _Emplace_reallocate<std::shared_ptr<Concurrency::details::_Task_impl<xbox::servi
            *this,shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>_>_>
                  *_Whereptr,
           shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>_>_>
-          *<_Val_0>)
+          *_Val_0)
 
 {
   ulonglong uVar1;
@@ -5832,14 +5832,14 @@ LAB_143378ed5:
   puVar3 = (undefined8 *)((longlong)&psVar12->field_0x0 + uVar8);
   *puVar3 = 0;
   puVar3[1] = 0;
-  if (*(longlong *)&<_Val_0>->field_0x8 != 0) {
+  if (*(longlong *)&_Val_0->field_0x8 != 0) {
     LOCK();
-    piVar2 = (int *)(*(longlong *)&<_Val_0>->field_0x8 + 8);
+    piVar2 = (int *)(*(longlong *)&_Val_0->field_0x8 + 8);
     *piVar2 = *piVar2 + 1;
     UNLOCK();
   }
-  *puVar3 = *(undefined8 *)<_Val_0>;
-  puVar3[1] = *(undefined8 *)&<_Val_0>->field_0x8;
+  *puVar3 = *(undefined8 *)_Val_0;
+  puVar3[1] = *(undefined8 *)&_Val_0->field_0x8;
   psVar10 = *(shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>_>_>
               **)&this->field_0x8;
   psVar13 = *(shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>_>_>_>
@@ -5952,7 +5952,7 @@ _Emplace_reallocate<std::shared_ptr<Concurrency::details::_Task_impl<xbox::servi
            *this,shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>_>_>
                  *_Whereptr,
           shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>_>_>
-          *<_Val_0>)
+          *_Val_0)
 
 {
   ulonglong uVar1;
@@ -6022,14 +6022,14 @@ LAB_143379235:
   puVar3 = (undefined8 *)((longlong)&psVar12->field_0x0 + uVar8);
   *puVar3 = 0;
   puVar3[1] = 0;
-  if (*(longlong *)&<_Val_0>->field_0x8 != 0) {
+  if (*(longlong *)&_Val_0->field_0x8 != 0) {
     LOCK();
-    piVar2 = (int *)(*(longlong *)&<_Val_0>->field_0x8 + 8);
+    piVar2 = (int *)(*(longlong *)&_Val_0->field_0x8 + 8);
     *piVar2 = *piVar2 + 1;
     UNLOCK();
   }
-  *puVar3 = *(undefined8 *)<_Val_0>;
-  puVar3[1] = *(undefined8 *)&<_Val_0>->field_0x8;
+  *puVar3 = *(undefined8 *)_Val_0;
+  puVar3[1] = *(undefined8 *)&_Val_0->field_0x8;
   psVar10 = *(shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>_>_>
               **)&this->field_0x8;
   psVar13 = *(shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>_>_>
@@ -6137,7 +6137,7 @@ std::
 vector<xbox::services::contextual_search::contextual_config_result,std::allocator<xbox::services::contextual_search::contextual_config_result>_>
 ::_Emplace_reallocate<xbox::services::contextual_search::contextual_config_result_const_&>
           (vector<xbox::services::contextual_search::contextual_config_result,std::allocator<xbox::services::contextual_search::contextual_config_result>_>
-           *this,contextual_config_result *_Whereptr,contextual_config_result *<_Val_0>)
+           *this,contextual_config_result *_Whereptr,contextual_config_result *_Val_0)
 
 {
   ulonglong uVar1;
@@ -6205,15 +6205,15 @@ LAB_1433795c1:
   vector<xbox::services::contextual_search::contextual_config_result_stat,std::allocator<xbox::services::contextual_search::contextual_config_result_stat>_>
   ::
   vector<xbox::services::contextual_search::contextual_config_result_stat,std::allocator<xbox::services::contextual_search::contextual_config_result_stat>_>
-            (&this_00->m_stats,&<_Val_0>->m_stats);
+            (&this_00->m_stats,&_Val_0->m_stats);
   vector<xbox::services::contextual_search::contextual_config_result_metadata,std::allocator<xbox::services::contextual_search::contextual_config_result_metadata>_>
   ::
   vector<xbox::services::contextual_search::contextual_config_result_metadata,std::allocator<xbox::services::contextual_search::contextual_config_result_metadata>_>
-            (&this_00->m_metadataSet,&<_Val_0>->m_metadataSet);
+            (&this_00->m_metadataSet,&_Val_0->m_metadataSet);
   vector<xbox::services::contextual_search::contextual_config_result_set,std::allocator<xbox::services::contextual_search::contextual_config_result_set>_>
   ::
   vector<xbox::services::contextual_search::contextual_config_result_set,std::allocator<xbox::services::contextual_search::contextual_config_result_set>_>
-            (&this_00->m_sets,&<_Val_0>->m_sets);
+            (&this_00->m_sets,&_Val_0->m_sets);
   _Last = *(contextual_config_result **)&this->field_0x8;
   _First = *(contextual_config_result **)this;
   _Dest_00 = _Dest;
@@ -6277,7 +6277,7 @@ std::
 vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>
 ::_Emplace_reallocate<xbox::services::contextual_search::contextual_search_broadcast_const_&>
           (vector<xbox::services::contextual_search::contextual_search_broadcast,std::allocator<xbox::services::contextual_search::contextual_search_broadcast>_>
-           *this,contextual_search_broadcast *_Whereptr,contextual_search_broadcast *<_Val_0>)
+           *this,contextual_search_broadcast *_Whereptr,contextual_search_broadcast *_Val_0)
 
 {
   ulonglong uVar1;
@@ -6311,7 +6311,7 @@ vector<xbox::services::contextual_search::contextual_search_broadcast,std::alloc
                     ((allocator<xbox::services::contextual_search::contextual_search_broadcast> *)
                      this,_Count);
   xbox::services::contextual_search::contextual_search_broadcast::contextual_search_broadcast
-            (_Dest + lVar4,<_Val_0>);
+            (_Dest + lVar4,_Val_0);
   pcVar6 = *(contextual_search_broadcast **)&this->field_0x8;
   if (_Whereptr == pcVar6) {
     this_00 = _Dest;
@@ -15797,7 +15797,7 @@ then<<lambda_4864dd287f1bdfa14e3130006f890c9e>_>
   longlong lVar4;
   undefined8 uVar5;
   shared_ptr<Concurrency::scheduler_interface> *psVar6;
-  <lambda_4864dd287f1bdfa14e3130006f890c9e> *<_Args_0>;
+  <lambda_4864dd287f1bdfa14e3130006f890c9e> *_Args_0;
   _Func_impl_no_alloc<<lambda_4864dd287f1bdfa14e3130006f890c9e>,xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>,std::shared_ptr<xbox::services::http_call_response>_>
   *p_Var7;
   void *pvVar8;
@@ -15906,17 +15906,16 @@ then<<lambda_4864dd287f1bdfa14e3130006f890c9e>_>
         }
       }
     }
-    <_Args_0> = <lambda_4864dd287f1bdfa14e3130006f890c9e>::<lambda_4864dd287f1bdfa14e3130006f890c9e>
-                          (&local_c8,param_1);
+    _Args_0 = <lambda_4864dd287f1bdfa14e3130006f890c9e>::<lambda_4864dd287f1bdfa14e3130006f890c9e>
+                        (&local_c8,param_1);
     local_50._0_4_ = 0;
     local_50._4_4_ = 0;
-    local_1e8 = <_Args_0>;
+    local_1e8 = _Args_0;
     p_Var7 = std::
              _Global_new<std::_Func_impl_no_alloc<<lambda_4864dd287f1bdfa14e3130006f890c9e>,xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>,std::shared_ptr<xbox::services::http_call_response>_>,<lambda_4864dd287f1bdfa14e3130006f890c9e>_>
-                       (<_Args_0>);
+                       (_Args_0);
     local_50 = p_Var7;
-    <lambda_4864dd287f1bdfa14e3130006f890c9e>::~<lambda_4864dd287f1bdfa14e3130006f890c9e>(<_Args_0>)
-    ;
+    <lambda_4864dd287f1bdfa14e3130006f890c9e>::~<lambda_4864dd287f1bdfa14e3130006f890c9e>(_Args_0);
     _ThenImpl<std::shared_ptr<xbox::services::http_call_response>,std::function<xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>___cdecl(std::shared_ptr<xbox::services::http_call_response>)>_>
               (this,__return_storage_ptr__,
                (function<xbox::services::xbox_live_result<xbox::services::contextual_search::contextual_search_game_clips_result>___cdecl(std::shared_ptr<xbox::services::http_call_response>)>

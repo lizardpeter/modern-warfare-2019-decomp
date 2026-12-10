@@ -1236,7 +1236,7 @@ undefined8 `<lambda_1cc6d2565a0c94ca4fb3c68a296e665d>::operator()'::__l1::catch_
 _Func_impl_no_alloc<<lambda_1cc6d2565a0c94ca4fb3c68a296e665d>,void> * __cdecl
 std::
 _Global_new<std::_Func_impl_no_alloc<<lambda_1cc6d2565a0c94ca4fb3c68a296e665d>,void>,<lambda_1cc6d2565a0c94ca4fb3c68a296e665d>_const_&>
-          (<lambda_1cc6d2565a0c94ca4fb3c68a296e665d> *<_Args_0>)
+          (<lambda_1cc6d2565a0c94ca4fb3c68a296e665d> *_Args_0)
 
 {
   undefined8 *puVar1;
@@ -1250,7 +1250,7 @@ _Global_new<std::_Func_impl_no_alloc<<lambda_1cc6d2565a0c94ca4fb3c68a296e665d>,v
   p_Var2->_padding_ =
        (longlong)_Func_impl_no_alloc<<lambda_1cc6d2565a0c94ca4fb3c68a296e665d>,void>::vftable;
   *(undefined8 *)&(p_Var2->_Callee).subscriptionHandler.field_0x38 = 0;
-  puVar1 = *(undefined8 **)&(<_Args_0>->subscriptionHandler).field_0x38;
+  puVar1 = *(undefined8 **)&(_Args_0->subscriptionHandler).field_0x38;
   if (puVar1 != (undefined8 *)0x0) {
     uVar3 = (**(code **)*puVar1)(puVar1,&p_Var2->_Callee,in_R8,in_R9,uVar3);
     *(undefined8 *)&(p_Var2->_Callee).subscriptionHandler.field_0x38 = uVar3;
@@ -1264,7 +1264,7 @@ _Global_new<std::_Func_impl_no_alloc<<lambda_1cc6d2565a0c94ca4fb3c68a296e665d>,v
 _Func_impl_no_alloc<<lambda_1cc6d2565a0c94ca4fb3c68a296e665d>,void> * __cdecl
 std::
 _Global_new<std::_Func_impl_no_alloc<<lambda_1cc6d2565a0c94ca4fb3c68a296e665d>,void>,<lambda_1cc6d2565a0c94ca4fb3c68a296e665d>_>
-          (<lambda_1cc6d2565a0c94ca4fb3c68a296e665d> *<_Args_0>)
+          (<lambda_1cc6d2565a0c94ca4fb3c68a296e665d> *_Args_0)
 
 {
   <lambda_1cc6d2565a0c94ca4fb3c68a296e665d> *p<Var1;
@@ -1278,25 +1278,25 @@ _Global_new<std::_Func_impl_no_alloc<<lambda_1cc6d2565a0c94ca4fb3c68a296e665d>,v
   p_Var2->_padding_ =
        (longlong)_Func_impl_no_alloc<<lambda_1cc6d2565a0c94ca4fb3c68a296e665d>,void>::vftable;
   *(undefined8 *)&(p_Var2->_Callee).subscriptionHandler.field_0x38 = 0;
-  p<Var1 = *(<lambda_1cc6d2565a0c94ca4fb3c68a296e665d> **)
-            &(<_Args_0>->subscriptionHandler).field_0x38;
+  p<Var1 = *(<lambda_1cc6d2565a0c94ca4fb3c68a296e665d> **)&(_Args_0->subscriptionHandler).field_0x38
+  ;
   if (p<Var1 != (<lambda_1cc6d2565a0c94ca4fb3c68a296e665d> *)0x0) {
-    if (p<Var1 == <_Args_0>) {
+    if (p<Var1 == _Args_0) {
       uVar3 = (**(code **)(*(longlong *)&p<Var1->subscriptionHandler + 8))
                         (p<Var1,&p_Var2->_Callee,in_R8,in_R9,uVar3);
       *(undefined8 *)&(p_Var2->_Callee).subscriptionHandler.field_0x38 = uVar3;
       p<Var1 = *(<lambda_1cc6d2565a0c94ca4fb3c68a296e665d> **)
-                &(<_Args_0>->subscriptionHandler).field_0x38;
+                &(_Args_0->subscriptionHandler).field_0x38;
       if (p<Var1 == (<lambda_1cc6d2565a0c94ca4fb3c68a296e665d> *)0x0) {
         return p_Var2;
       }
-      (**(code **)(*(longlong *)&p<Var1->subscriptionHandler + 0x20))(p<Var1,p<Var1 != <_Args_0>);
+      (**(code **)(*(longlong *)&p<Var1->subscriptionHandler + 0x20))(p<Var1,p<Var1 != _Args_0);
     }
     else {
       *(<lambda_1cc6d2565a0c94ca4fb3c68a296e665d> **)
        &(p_Var2->_Callee).subscriptionHandler.field_0x38 = p<Var1;
     }
-    *(undefined8 *)&(<_Args_0>->subscriptionHandler).field_0x38 = 0;
+    *(undefined8 *)&(_Args_0->subscriptionHandler).field_0x38 = 0;
   }
   return p_Var2;
 }

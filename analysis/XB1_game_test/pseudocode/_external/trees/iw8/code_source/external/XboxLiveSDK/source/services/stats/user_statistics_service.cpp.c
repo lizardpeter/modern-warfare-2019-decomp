@@ -1986,7 +1986,7 @@ LAB_14330b26f:
 _Func_impl_no_alloc<<lambda_8cccafeff2f45331368136fee156bdc2>,xbox::services::xbox_live_result<xbox::services::user_statistics::user_statistics_result>,std::shared_ptr<xbox::services::http_call_response>_>
 * __cdecl std::
           _Global_new<std::_Func_impl_no_alloc<<lambda_8cccafeff2f45331368136fee156bdc2>,xbox::services::xbox_live_result<xbox::services::user_statistics::user_statistics_result>,std::shared_ptr<xbox::services::http_call_response>_>,<lambda_8cccafeff2f45331368136fee156bdc2>_const_&>
-                    (<lambda_8cccafeff2f45331368136fee156bdc2> *<_Args_0>)
+                    (<lambda_8cccafeff2f45331368136fee156bdc2> *_Args_0)
 
 {
   _Func_impl_no_alloc<<lambda_8cccafeff2f45331368136fee156bdc2>,xbox::services::xbox_live_result<xbox::services::user_statistics::user_statistics_result>,std::shared_ptr<xbox::services::http_call_response>_>
@@ -1999,7 +1999,7 @@ _Func_impl_no_alloc<<lambda_8cccafeff2f45331368136fee156bdc2>,xbox::services::xb
        ::vftable;
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-            (&(p_Var1->_Callee).serviceConfigurationId,&<_Args_0>->serviceConfigurationId);
+            (&(p_Var1->_Callee).serviceConfigurationId,&_Args_0->serviceConfigurationId);
   return p_Var1;
 }
 
@@ -2009,7 +2009,7 @@ _Func_impl_no_alloc<<lambda_8cccafeff2f45331368136fee156bdc2>,xbox::services::xb
 _Func_impl_no_alloc<<lambda_8cccafeff2f45331368136fee156bdc2>,xbox::services::xbox_live_result<xbox::services::user_statistics::user_statistics_result>,std::shared_ptr<xbox::services::http_call_response>_>
 * __cdecl std::
           _Global_new<std::_Func_impl_no_alloc<<lambda_8cccafeff2f45331368136fee156bdc2>,xbox::services::xbox_live_result<xbox::services::user_statistics::user_statistics_result>,std::shared_ptr<xbox::services::http_call_response>_>,<lambda_8cccafeff2f45331368136fee156bdc2>_>
-                    (<lambda_8cccafeff2f45331368136fee156bdc2> *<_Args_0>)
+                    (<lambda_8cccafeff2f45331368136fee156bdc2> *_Args_0)
 
 {
   _Func_impl_no_alloc<<lambda_8cccafeff2f45331368136fee156bdc2>,xbox::services::xbox_live_result<xbox::services::user_statistics::user_statistics_result>,std::shared_ptr<xbox::services::http_call_response>_>
@@ -2022,7 +2022,7 @@ _Func_impl_no_alloc<<lambda_8cccafeff2f45331368136fee156bdc2>,xbox::services::xb
        ::vftable;
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-            (&(p_Var1->_Callee).serviceConfigurationId,&<_Args_0>->serviceConfigurationId);
+            (&(p_Var1->_Callee).serviceConfigurationId,&_Args_0->serviceConfigurationId);
   return p_Var1;
 }
 
@@ -2033,7 +2033,7 @@ _Func_impl_no_alloc<std::function<void___cdecl(xbox::services::user_statistics::
 * __cdecl std::
           _Global_new<std::_Func_impl_no_alloc<std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args)>,void,xbox::services::user_statistics::statistic_change_event_args_const_&>,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args)>_const_&>
                     (function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args)>
-                     *<_Args_0>)
+                     *_Args_0)
 
 {
   undefined8 *puVar1;
@@ -2050,7 +2050,7 @@ _Func_impl_no_alloc<std::function<void___cdecl(xbox::services::user_statistics::
        _Func_impl_no_alloc<std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args)>,void,xbox::services::user_statistics::statistic_change_event_args_const&___ptr64>
        ::vftable;
   *(undefined8 *)&(p_Var2->_Callee).field_0x38 = 0;
-  puVar1 = *(undefined8 **)&<_Args_0>->field_0x38;
+  puVar1 = *(undefined8 **)&_Args_0->field_0x38;
   if (puVar1 != (undefined8 *)0x0) {
     uVar3 = (**(code **)*puVar1)(puVar1,&p_Var2->_Callee,in_R8,in_R9,uVar3);
     *(undefined8 *)&(p_Var2->_Callee).field_0x38 = uVar3;
@@ -2065,7 +2065,7 @@ _Func_impl_no_alloc<std::function<void___cdecl(xbox::services::user_statistics::
 * __cdecl std::
           _Global_new<std::_Func_impl_no_alloc<std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args)>,void,xbox::services::user_statistics::statistic_change_event_args_const_&>,std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args)>_>
                     (function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args)>
-                     *<_Args_0>)
+                     *_Args_0)
 
 {
   _Func_impl_no_alloc<std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args)>,void,xbox::services::user_statistics::statistic_change_event_args_const_&>
@@ -2078,7 +2078,7 @@ _Func_impl_no_alloc<std::function<void___cdecl(xbox::services::user_statistics::
        ::vftable;
   function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args)>::
   function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args)>
-            (&p_Var1->_Callee,<_Args_0>);
+            (&p_Var1->_Callee,_Args_0);
   return p_Var1;
 }
 
@@ -3682,7 +3682,7 @@ _Emplace_reallocate<std::shared_ptr<Concurrency::details::_Task_impl<xbox::servi
            *this,shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::user_statistics::user_statistics_result,std::allocator<xbox::services::user_statistics::user_statistics_result>_>_>_>_>
                  *_Whereptr,
           shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::user_statistics::user_statistics_result,std::allocator<xbox::services::user_statistics::user_statistics_result>_>_>_>_>
-          *<_Val_0>)
+          *_Val_0)
 
 {
   ulonglong uVar1;
@@ -3752,14 +3752,14 @@ LAB_1432fe1c5:
   puVar3 = (undefined8 *)((longlong)&psVar12->field_0x0 + uVar8);
   *puVar3 = 0;
   puVar3[1] = 0;
-  if (*(longlong *)&<_Val_0>->field_0x8 != 0) {
+  if (*(longlong *)&_Val_0->field_0x8 != 0) {
     LOCK();
-    piVar2 = (int *)(*(longlong *)&<_Val_0>->field_0x8 + 8);
+    piVar2 = (int *)(*(longlong *)&_Val_0->field_0x8 + 8);
     *piVar2 = *piVar2 + 1;
     UNLOCK();
   }
-  *puVar3 = *(undefined8 *)<_Val_0>;
-  puVar3[1] = *(undefined8 *)&<_Val_0>->field_0x8;
+  *puVar3 = *(undefined8 *)_Val_0;
+  puVar3[1] = *(undefined8 *)&_Val_0->field_0x8;
   psVar10 = *(shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::user_statistics::user_statistics_result,std::allocator<xbox::services::user_statistics::user_statistics_result>_>_>_>_>
               **)&this->field_0x8;
   psVar13 = *(shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::user_statistics::user_statistics_result,std::allocator<xbox::services::user_statistics::user_statistics_result>_>_>_>_>
@@ -3872,7 +3872,7 @@ _Emplace_reallocate<std::shared_ptr<Concurrency::details::_Task_impl<xbox::servi
            *this,shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::user_statistics::user_statistics_result>_>_>
                  *_Whereptr,
           shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::user_statistics::user_statistics_result>_>_>
-          *<_Val_0>)
+          *_Val_0)
 
 {
   ulonglong uVar1;
@@ -3942,14 +3942,14 @@ LAB_1432fe525:
   puVar3 = (undefined8 *)((longlong)&psVar12->field_0x0 + uVar8);
   *puVar3 = 0;
   puVar3[1] = 0;
-  if (*(longlong *)&<_Val_0>->field_0x8 != 0) {
+  if (*(longlong *)&_Val_0->field_0x8 != 0) {
     LOCK();
-    piVar2 = (int *)(*(longlong *)&<_Val_0>->field_0x8 + 8);
+    piVar2 = (int *)(*(longlong *)&_Val_0->field_0x8 + 8);
     *piVar2 = *piVar2 + 1;
     UNLOCK();
   }
-  *puVar3 = *(undefined8 *)<_Val_0>;
-  puVar3[1] = *(undefined8 *)&<_Val_0>->field_0x8;
+  *puVar3 = *(undefined8 *)_Val_0;
+  puVar3[1] = *(undefined8 *)&_Val_0->field_0x8;
   psVar10 = *(shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::user_statistics::user_statistics_result>_>_>
               **)&this->field_0x8;
   psVar13 = *(shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::user_statistics::user_statistics_result>_>_>
@@ -4057,7 +4057,7 @@ std::
 vector<xbox::services::user_statistics::user_statistics_result,std::allocator<xbox::services::user_statistics::user_statistics_result>_>
 ::_Emplace_reallocate<xbox::services::user_statistics::user_statistics_result_const_&>
           (vector<xbox::services::user_statistics::user_statistics_result,std::allocator<xbox::services::user_statistics::user_statistics_result>_>
-           *this,user_statistics_result *_Whereptr,user_statistics_result *<_Val_0>)
+           *this,user_statistics_result *_Whereptr,user_statistics_result *_Val_0)
 
 {
   ulonglong uVar1;
@@ -4093,11 +4093,11 @@ vector<xbox::services::user_statistics::user_statistics_result,std::allocator<xb
   puVar7 = _Dest + lVar5;
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-            (&puVar7->m_xboxUserId,&<_Val_0>->m_xboxUserId);
+            (&puVar7->m_xboxUserId,&_Val_0->m_xboxUserId);
   vector<xbox::services::user_statistics::service_configuration_statistic,std::allocator<xbox::services::user_statistics::service_configuration_statistic>_>
   ::
   vector<xbox::services::user_statistics::service_configuration_statistic,std::allocator<xbox::services::user_statistics::service_configuration_statistic>_>
-            (&puVar7->m_serviceConfigStatistics,&<_Val_0>->m_serviceConfigStatistics);
+            (&puVar7->m_serviceConfigStatistics,&_Val_0->m_serviceConfigStatistics);
   puVar6 = *(user_statistics_result **)&this->field_0x8;
   _First = *(user_statistics_result **)this;
   _Dest_00 = _Dest;
@@ -4148,7 +4148,7 @@ std::
 vector<xbox::services::user_statistics::requested_statistics,std::allocator<xbox::services::user_statistics::requested_statistics>_>
 ::_Emplace_reallocate<xbox::services::user_statistics::requested_statistics>
           (vector<xbox::services::user_statistics::requested_statistics,std::allocator<xbox::services::user_statistics::requested_statistics>_>
-           *this,requested_statistics *_Whereptr,requested_statistics *<_Val_0>)
+           *this,requested_statistics *_Whereptr,requested_statistics *_Val_0)
 
 {
   ulonglong uVar1;
@@ -4212,28 +4212,28 @@ LAB_1432feb50:
   prVar13 = _Dest + lVar4;
   *(undefined8 *)&(prVar13->m_serviceConfigurationId).field_0x10 = 0;
   *(undefined8 *)&(prVar13->m_serviceConfigurationId).field_0x18 = 0;
-  uVar5 = *(undefined8 *)&(<_Val_0>->m_serviceConfigurationId).field_0x8;
-  uVar6 = *(undefined8 *)&(<_Val_0>->m_serviceConfigurationId).field_0x10;
-  uVar7 = *(undefined8 *)&(<_Val_0>->m_serviceConfigurationId).field_0x18;
+  uVar5 = *(undefined8 *)&(_Val_0->m_serviceConfigurationId).field_0x8;
+  uVar6 = *(undefined8 *)&(_Val_0->m_serviceConfigurationId).field_0x10;
+  uVar7 = *(undefined8 *)&(_Val_0->m_serviceConfigurationId).field_0x18;
   *(undefined8 *)&prVar13->m_serviceConfigurationId =
-       *(undefined8 *)&<_Val_0>->m_serviceConfigurationId;
+       *(undefined8 *)&_Val_0->m_serviceConfigurationId;
   *(undefined8 *)&(prVar13->m_serviceConfigurationId).field_0x8 = uVar5;
   *(undefined8 *)&(prVar13->m_serviceConfigurationId).field_0x10 = uVar6;
   *(undefined8 *)&(prVar13->m_serviceConfigurationId).field_0x18 = uVar7;
-  *(undefined8 *)&(<_Val_0>->m_serviceConfigurationId).field_0x10 = 0;
-  *(undefined8 *)&(<_Val_0>->m_serviceConfigurationId).field_0x18 = 7;
-  *(undefined2 *)&<_Val_0>->m_serviceConfigurationId = 0;
+  *(undefined8 *)&(_Val_0->m_serviceConfigurationId).field_0x10 = 0;
+  *(undefined8 *)&(_Val_0->m_serviceConfigurationId).field_0x18 = 7;
+  *(undefined2 *)&_Val_0->m_serviceConfigurationId = 0;
   *(undefined8 *)&prVar13->m_statistics = 0;
   *(undefined8 *)&(prVar13->m_statistics).field_0x8 = 0;
   *(undefined8 *)&(prVar13->m_statistics).field_0x10 = 0;
-  *(undefined8 *)&prVar13->m_statistics = *(undefined8 *)&<_Val_0>->m_statistics;
+  *(undefined8 *)&prVar13->m_statistics = *(undefined8 *)&_Val_0->m_statistics;
   *(undefined8 *)&(prVar13->m_statistics).field_0x8 =
-       *(undefined8 *)&(<_Val_0>->m_statistics).field_0x8;
+       *(undefined8 *)&(_Val_0->m_statistics).field_0x8;
   *(undefined8 *)&(prVar13->m_statistics).field_0x10 =
-       *(undefined8 *)&(<_Val_0>->m_statistics).field_0x10;
-  *(undefined8 *)&<_Val_0>->m_statistics = 0;
-  *(undefined8 *)&(<_Val_0>->m_statistics).field_0x8 = 0;
-  *(undefined8 *)&(<_Val_0>->m_statistics).field_0x10 = 0;
+       *(undefined8 *)&(_Val_0->m_statistics).field_0x10;
+  *(undefined8 *)&_Val_0->m_statistics = 0;
+  *(undefined8 *)&(_Val_0->m_statistics).field_0x8 = 0;
+  *(undefined8 *)&(_Val_0->m_statistics).field_0x10 = 0;
   prVar12 = *(requested_statistics **)&this->field_0x8;
   _First = *(requested_statistics **)this;
   _Dest_00 = _Dest;
@@ -14042,7 +14042,7 @@ void __thiscall
 std::
 _Func_impl_no_alloc<std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args)>,void,xbox::services::user_statistics::statistic_change_event_args_const_&>
 ::_Do_call(_Func_impl_no_alloc<std::function<void___cdecl(xbox::services::user_statistics::statistic_change_event_args)>,void,xbox::services::user_statistics::statistic_change_event_args_const_&>
-           *this,statistic_change_event_args *<_Args_0>)
+           *this,statistic_change_event_args *_Args_0)
 
 {
   longlong *plVar1;
@@ -14050,19 +14050,19 @@ _Func_impl_no_alloc<std::function<void___cdecl(xbox::services::user_statistics::
   
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-            (&local_b0.m_xboxUserId,&<_Args_0>->m_xboxUserId);
+            (&local_b0.m_xboxUserId,&_Args_0->m_xboxUserId);
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-            (&local_b0.m_serviceConfigurationId,&<_Args_0>->m_serviceConfigurationId);
+            (&local_b0.m_serviceConfigurationId,&_Args_0->m_serviceConfigurationId);
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-            (&local_b0.m_latestStatistic.m_statName,&(<_Args_0>->m_latestStatistic).m_statName);
+            (&local_b0.m_latestStatistic.m_statName,&(_Args_0->m_latestStatistic).m_statName);
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-            (&local_b0.m_latestStatistic.m_statType,&(<_Args_0>->m_latestStatistic).m_statType);
+            (&local_b0.m_latestStatistic.m_statType,&(_Args_0->m_latestStatistic).m_statType);
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-            (&local_b0.m_latestStatistic.m_value,&(<_Args_0>->m_latestStatistic).m_value);
+            (&local_b0.m_latestStatistic.m_value,&(_Args_0->m_latestStatistic).m_value);
   plVar1 = *(longlong **)&(this->_Callee).field_0x38;
   if (plVar1 != (longlong *)0x0) {
     (**(code **)(*plVar1 + 0x10))(plVar1,&local_b0);

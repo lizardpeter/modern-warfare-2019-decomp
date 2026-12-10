@@ -873,17 +873,17 @@ LAB_14098e622:
 
 bool __cdecl
 DLog_Columns<unsigned_char,char_const_*,unsigned___int64,char_const_*,unsigned_char>
-          (DLogContext *context,char *name,uchar value,char *<args_0>,ulong64 <args_1>,
-          char *<args_2>,uchar <args_3>)
+          (DLogContext *context,char *name,uchar value,char *args_0,ulong64 args_1,char *args_2,
+          uchar args_3)
 
 {
   bool bVar1;
   
   bVar1 = DLog_UInt8(context,name,value);
   if (bVar1) {
-    bVar1 = DLog_UInt64(context,<args_0>,<args_1>);
+    bVar1 = DLog_UInt64(context,args_0,args_1);
     if (bVar1) {
-      bVar1 = DLog_UInt8(context,<args_2>,<args_3>);
+      bVar1 = DLog_UInt8(context,args_2,args_3);
       if (bVar1) {
         return true;
       }
@@ -897,14 +897,14 @@ DLog_Columns<unsigned_char,char_const_*,unsigned___int64,char_const_*,unsigned_c
 
 bool __cdecl
 DLog_Columns<unsigned___int64,char_const_*,unsigned_char>
-          (DLogContext *context,char *name,ulong64 value,char *<args_0>,uchar <args_1>)
+          (DLogContext *context,char *name,ulong64 value,char *args_0,uchar args_1)
 
 {
   bool bVar1;
   
   bVar1 = DLog_UInt64(context,name,value);
   if (bVar1) {
-    bVar1 = DLog_UInt8(context,<args_0>,<args_1>);
+    bVar1 = DLog_UInt8(context,args_0,args_1);
     if (bVar1) {
       return true;
     }
@@ -917,19 +917,19 @@ DLog_Columns<unsigned___int64,char_const_*,unsigned_char>
 
 bool __cdecl
 DLog_Columns<unsigned___int64,char_const_*,unsigned_char,char_const_*,unsigned___int64,char_const_*,unsigned_char>
-          (DLogContext *context,char *name,ulong64 value,char *<args_0>,uchar <args_1>,
-          char *<args_2>,ulong64 <args_3>,char *<args_4>,uchar <args_5>)
+          (DLogContext *context,char *name,ulong64 value,char *args_0,uchar args_1,char *args_2,
+          ulong64 args_3,char *args_4,uchar args_5)
 
 {
   bool bVar1;
   
   bVar1 = DLog_UInt64(context,name,value);
   if (bVar1) {
-    bVar1 = DLog_UInt8(context,<args_0>,<args_1>);
+    bVar1 = DLog_UInt8(context,args_0,args_1);
     if (bVar1) {
-      bVar1 = DLog_UInt64(context,<args_2>,<args_3>);
+      bVar1 = DLog_UInt64(context,args_2,args_3);
       if (bVar1) {
-        bVar1 = DLog_UInt8(context,<args_4>,<args_5>);
+        bVar1 = DLog_UInt8(context,args_4,args_5);
         if (bVar1) {
           return true;
         }
@@ -944,22 +944,21 @@ DLog_Columns<unsigned___int64,char_const_*,unsigned_char,char_const_*,unsigned__
 
 bool __cdecl
 DLog_Columns<unsigned___int64,char_const_*,unsigned___int64,char_const_*,unsigned_char,char_const_*,unsigned___int64,char_const_*,unsigned_char>
-          (DLogContext *context,char *name,ulong64 value,char *<args_0>,ulong64 <args_1>,
-          char *<args_2>,uchar <args_3>,char *<args_4>,ulong64 <args_5>,char *<args_6>,
-          uchar <args_7>)
+          (DLogContext *context,char *name,ulong64 value,char *args_0,ulong64 args_1,char *args_2,
+          uchar args_3,char *args_4,ulong64 args_5,char *args_6,uchar args_7)
 
 {
   bool bVar1;
   
   bVar1 = DLog_UInt64(context,name,value);
   if (bVar1) {
-    bVar1 = DLog_UInt64(context,<args_0>,<args_1>);
+    bVar1 = DLog_UInt64(context,args_0,args_1);
     if (bVar1) {
-      bVar1 = DLog_UInt8(context,<args_2>,<args_3>);
+      bVar1 = DLog_UInt8(context,args_2,args_3);
       if (bVar1) {
-        bVar1 = DLog_UInt64(context,<args_4>,<args_5>);
+        bVar1 = DLog_UInt64(context,args_4,args_5);
         if (bVar1) {
-          bVar1 = DLog_UInt8(context,<args_6>,<args_7>);
+          bVar1 = DLog_UInt8(context,args_6,args_7);
           if (bVar1) {
             return true;
           }
@@ -975,9 +974,8 @@ DLog_Columns<unsigned___int64,char_const_*,unsigned___int64,char_const_*,unsigne
 
 bool __cdecl
 DLog_Row<char_const_*,unsigned___int64,char_const_*,unsigned___int64,char_const_*,unsigned_char,char_const_*,unsigned___int64,char_const_*,unsigned_char>
-          (DLogContext *context,char *name,char *<args_0>,ulong64 <args_1>,char *<args_2>,
-          ulong64 <args_3>,char *<args_4>,uchar <args_5>,char *<args_6>,ulong64 <args_7>,
-          char *<args_8>,uchar <args_9>)
+          (DLogContext *context,char *name,char *args_0,ulong64 args_1,char *args_2,ulong64 args_3,
+          char *args_4,uchar args_5,char *args_6,ulong64 args_7,char *args_8,uchar args_9)
 
 {
   bool bVar1;
@@ -985,12 +983,12 @@ DLog_Row<char_const_*,unsigned___int64,char_const_*,unsigned___int64,char_const_
   bVar1 = DLog_IsActive();
   if (bVar1) {
     bVar1 = DLog_BeginRow(context,name);
-    if ((((bVar1) && (bVar1 = DLog_UInt64(context,<args_0>,<args_1>), bVar1)) &&
-        (bVar1 = DLog_UInt64(context,<args_2>,<args_3>), bVar1)) &&
-       (((bVar1 = DLog_UInt8(context,<args_4>,<args_5>), bVar1 &&
-         (bVar1 = DLog_UInt64(context,<args_6>,<args_7>), bVar1)) &&
-        ((bVar1 = DLog_UInt8(context,<args_8>,<args_9>), bVar1 &&
-         (bVar1 = DLog_EndRow(context), bVar1)))))) {
+    if ((((bVar1) && (bVar1 = DLog_UInt64(context,args_0,args_1), bVar1)) &&
+        (bVar1 = DLog_UInt64(context,args_2,args_3), bVar1)) &&
+       (((bVar1 = DLog_UInt8(context,args_4,args_5), bVar1 &&
+         (bVar1 = DLog_UInt64(context,args_6,args_7), bVar1)) &&
+        ((bVar1 = DLog_UInt8(context,args_8,args_9), bVar1 && (bVar1 = DLog_EndRow(context), bVar1))
+        )))) {
       return true;
     }
   }

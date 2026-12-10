@@ -2504,11 +2504,11 @@ void __cdecl hkPack::Unpack<unsigned___int64>(ulong64 *pack)
 
 void __cdecl
 hkPack::Unpack<unsigned___int64,unsigned_char,hkPack::hkPackInt<38>_>
-          (ulong64 *pack,uchar *head,hkPackInt<38> *<tail_0>)
+          (ulong64 *pack,uchar *head,hkPackInt<38> *tail_0)
 
 {
   *head = (uchar)(*pack >> 0x26);
-  Unpack<unsigned___int64,hkPack::hkPackInt<38>_>(pack,<tail_0>);
+  Unpack<unsigned___int64,hkPack::hkPackInt<38>_>(pack,tail_0);
   return;
 }
 

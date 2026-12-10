@@ -121,8 +121,8 @@ LAB_14099024e:
 
 bool __cdecl
 DLog_RecordEvent<8192,char_const_*,int,char_const_*,char_const_*,char_const_*,char_const_*,char_const_*,int>
-          (ulong64 userId,char *name,char *<args_0>,int <args_1>,char *<args_2>,char *<args_3>,
-          char *<args_4>,char *<args_5>,char *<args_6>,int <args_7>)
+          (ulong64 userId,char *name,char *args_0,int args_1,char *args_2,char *args_3,char *args_4,
+          char *args_5,char *args_6,int args_7)
 
 {
   bool bVar1;
@@ -135,16 +135,16 @@ DLog_RecordEvent<8192,char_const_*,int,char_const_*,char_const_*,char_const_*,ch
   
   uStack_48 = 0x14098ff47;
   local_58 = __security_cookie ^ (ulonglong)auStack_21e8;
-  local_21c8 = <args_3>;
+  local_21c8 = args_3;
   bVar1 = DLog_IsActive();
   if (((bVar1) && (bVar1 = DLog_CreateContext(&local_21b8,userId,local_2058,0x2000), bVar1)) &&
      (bVar1 = DLog_IsActive(), bVar1)) {
     bVar1 = DLog_BeginEvent(&local_21b8,name);
     local_21b8.autoEndEvent = true;
-    if ((((bVar1) && (bVar1 = DLog_Int32(&local_21b8,<args_0>,<args_1>), bVar1)) &&
-        ((bVar1 = DLog_String(&local_21b8,<args_2>,local_21c8,false), bVar1 &&
-         ((bVar1 = DLog_String(&local_21b8,<args_4>,<args_5>,false), bVar1 &&
-          (bVar1 = DLog_Int32(&local_21b8,<args_6>,<args_7>), bVar1)))))) &&
+    if ((((bVar1) && (bVar1 = DLog_Int32(&local_21b8,args_0,args_1), bVar1)) &&
+        ((bVar1 = DLog_String(&local_21b8,args_2,local_21c8,false), bVar1 &&
+         ((bVar1 = DLog_String(&local_21b8,args_4,args_5,false), bVar1 &&
+          (bVar1 = DLog_Int32(&local_21b8,args_6,args_7), bVar1)))))) &&
        (bVar1 = DLog_RecordContext(&local_21b8), bVar1)) {
       return true;
     }
@@ -157,19 +157,19 @@ DLog_RecordEvent<8192,char_const_*,int,char_const_*,char_const_*,char_const_*,ch
 
 bool __cdecl
 DLog_Columns<int,char_const_*,char_const_*,char_const_*,char_const_*,char_const_*,int>
-          (DLogContext *context,char *name,int value,char *<args_0>,char *<args_1>,char *<args_2>,
-          char *<args_3>,char *<args_4>,int <args_5>)
+          (DLogContext *context,char *name,int value,char *args_0,char *args_1,char *args_2,
+          char *args_3,char *args_4,int args_5)
 
 {
   bool bVar1;
   
   bVar1 = DLog_Int32(context,name,value);
   if (bVar1) {
-    bVar1 = DLog_String(context,<args_0>,<args_1>,false);
+    bVar1 = DLog_String(context,args_0,args_1,false);
     if (bVar1) {
-      bVar1 = DLog_String(context,<args_2>,<args_3>,false);
+      bVar1 = DLog_String(context,args_2,args_3,false);
       if (bVar1) {
-        bVar1 = DLog_Int32(context,<args_4>,<args_5>);
+        bVar1 = DLog_Int32(context,args_4,args_5);
         if (bVar1) {
           return true;
         }
@@ -184,8 +184,8 @@ DLog_Columns<int,char_const_*,char_const_*,char_const_*,char_const_*,char_const_
 
 bool __cdecl
 DLog_Event<char_const_*,int,char_const_*,char_const_*,char_const_*,char_const_*,char_const_*,int>
-          (DLogContext *context,char *name,char *<args_0>,int <args_1>,char *<args_2>,char *<args_3>
-          ,char *<args_4>,char *<args_5>,char *<args_6>,int <args_7>)
+          (DLogContext *context,char *name,char *args_0,int args_1,char *args_2,char *args_3,
+          char *args_4,char *args_5,char *args_6,int args_7)
 
 {
   bool bVar1;
@@ -194,10 +194,10 @@ DLog_Event<char_const_*,int,char_const_*,char_const_*,char_const_*,char_const_*,
   if (bVar1) {
     bVar1 = DLog_BeginEvent(context,name);
     context->autoEndEvent = true;
-    if ((((bVar1) && (bVar1 = DLog_Int32(context,<args_0>,<args_1>), bVar1)) &&
-        (bVar1 = DLog_String(context,<args_2>,<args_3>,false), bVar1)) &&
-       ((bVar1 = DLog_String(context,<args_4>,<args_5>,false), bVar1 &&
-        (bVar1 = DLog_Int32(context,<args_6>,<args_7>), bVar1)))) {
+    if ((((bVar1) && (bVar1 = DLog_Int32(context,args_0,args_1), bVar1)) &&
+        (bVar1 = DLog_String(context,args_2,args_3,false), bVar1)) &&
+       ((bVar1 = DLog_String(context,args_4,args_5,false), bVar1 &&
+        (bVar1 = DLog_Int32(context,args_6,args_7), bVar1)))) {
       return true;
     }
   }

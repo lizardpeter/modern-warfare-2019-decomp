@@ -622,7 +622,7 @@ std::
 vector<xbox::services::privacy::permission_deny_reason,std::allocator<xbox::services::privacy::permission_deny_reason>_>
 ::_Emplace_reallocate<xbox::services::privacy::permission_deny_reason_const_&>
           (vector<xbox::services::privacy::permission_deny_reason,std::allocator<xbox::services::privacy::permission_deny_reason>_>
-           *this,permission_deny_reason *_Whereptr,permission_deny_reason *<_Val_0>)
+           *this,permission_deny_reason *_Whereptr,permission_deny_reason *_Val_0)
 
 {
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *this_00;
@@ -657,10 +657,10 @@ vector<xbox::services::privacy::permission_deny_reason,std::allocator<xbox::serv
             (&(_Dest->m_reason).field_0x0 + uVar2);
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-            (this_00,&<_Val_0>->m_reason);
+            (this_00,&_Val_0->m_reason);
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-            (this_00 + 1,&<_Val_0>->m_restrictedSetting);
+            (this_00 + 1,&_Val_0->m_restrictedSetting);
   ppVar3 = *(permission_deny_reason **)&this->field_0x8;
   _First = *(permission_deny_reason **)this;
   ppVar4 = _Dest;

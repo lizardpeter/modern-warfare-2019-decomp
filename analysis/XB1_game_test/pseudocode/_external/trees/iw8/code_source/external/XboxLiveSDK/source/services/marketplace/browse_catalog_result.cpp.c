@@ -1519,7 +1519,7 @@ std::
 vector<xbox::services::marketplace::catalog_item,std::allocator<xbox::services::marketplace::catalog_item>_>
 ::_Emplace_reallocate<xbox::services::marketplace::catalog_item_const_&>
           (vector<xbox::services::marketplace::catalog_item,std::allocator<xbox::services::marketplace::catalog_item>_>
-           *this,catalog_item *_Whereptr,catalog_item *<_Val_0>)
+           *this,catalog_item *_Whereptr,catalog_item *_Val_0)
 
 {
   ulonglong uVar1;
@@ -1556,7 +1556,7 @@ vector<xbox::services::marketplace::catalog_item,std::allocator<xbox::services::
   }
   _Dest = allocator<xbox::services::marketplace::catalog_item>::allocate
                     ((allocator<xbox::services::marketplace::catalog_item> *)this,_Count);
-  xbox::services::marketplace::catalog_item::catalog_item(_Dest + lVar7,<_Val_0>);
+  xbox::services::marketplace::catalog_item::catalog_item(_Dest + lVar7,_Val_0);
   pcVar6 = *(catalog_item **)&this->field_0x8;
   pcVar4 = *(catalog_item **)this;
   _Dest_00 = _Dest;
@@ -1608,7 +1608,7 @@ std::
 vector<xbox::services::marketplace::catalog_total,std::allocator<xbox::services::marketplace::catalog_total>_>
 ::_Emplace_reallocate<xbox::services::marketplace::catalog_total_const_&>
           (vector<xbox::services::marketplace::catalog_total,std::allocator<xbox::services::marketplace::catalog_total>_>
-           *this,catalog_total *_Whereptr,catalog_total *<_Val_0>)
+           *this,catalog_total *_Whereptr,catalog_total *_Val_0)
 
 {
   ulonglong uVar1;
@@ -1669,7 +1669,7 @@ vector<xbox::services::marketplace::catalog_total,std::allocator<xbox::services:
   *(void **)((longlong)pvVar9 + -8) = pvVar3;
 LAB_14345fb39:
   uVar7 = 0;
-  *(uint *)((longlong)pvVar9 + lVar12 * 4) = <_Val_0>->m_total;
+  *(uint *)((longlong)pvVar9 + lVar12 * 4) = _Val_0->m_total;
   pcVar4 = *(catalog_total **)&this->field_0x8;
   pcVar8 = *(catalog_total **)this;
   if (_Whereptr == pcVar4) {

@@ -4386,7 +4386,7 @@ vector<xbox::services::contextual_search::contextual_config_result_metadata,std:
 ::_Emplace_reallocate<xbox::services::contextual_search::contextual_config_result_metadata_const_&>
           (vector<xbox::services::contextual_search::contextual_config_result_metadata,std::allocator<xbox::services::contextual_search::contextual_config_result_metadata>_>
            *this,contextual_config_result_metadata *_Whereptr,
-          contextual_config_result_metadata *<_Val_0>)
+          contextual_config_result_metadata *_Val_0)
 
 {
   ulonglong uVar1;
@@ -4425,7 +4425,7 @@ vector<xbox::services::contextual_search::contextual_config_result_metadata,std:
                     ((allocator<xbox::services::contextual_search::contextual_config_result_metadata>
                       *)this,_Count);
   xbox::services::contextual_search::contextual_config_result_metadata::
-  contextual_config_result_metadata(_Dest + lVar7,<_Val_0>);
+  contextual_config_result_metadata(_Dest + lVar7,_Val_0);
   pcVar6 = *(contextual_config_result_metadata **)&this->field_0x8;
   pcVar4 = *(contextual_config_result_metadata **)this;
   _Dest_00 = _Dest;
@@ -4481,7 +4481,7 @@ std::
 vector<xbox::services::contextual_search::contextual_config_result_set,std::allocator<xbox::services::contextual_search::contextual_config_result_set>_>
 ::_Emplace_reallocate<xbox::services::contextual_search::contextual_config_result_set_const_&>
           (vector<xbox::services::contextual_search::contextual_config_result_set,std::allocator<xbox::services::contextual_search::contextual_config_result_set>_>
-           *this,contextual_config_result_set *_Whereptr,contextual_config_result_set *<_Val_0>)
+           *this,contextual_config_result_set *_Whereptr,contextual_config_result_set *_Val_0)
 
 {
   ulonglong uVar1;
@@ -4516,11 +4516,11 @@ vector<xbox::services::contextual_search::contextual_config_result_set,std::allo
   pcVar6 = _Dest + lVar5;
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-            (&pcVar6->m_name,&<_Val_0>->m_name);
+            (&pcVar6->m_name,&_Val_0->m_name);
   unordered_map<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::hash<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>,std::equal_to<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>,std::allocator<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>_>
   ::
   unordered_map<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::hash<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>,std::equal_to<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>,std::allocator<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>_>
-            (&pcVar6->m_values,&<_Val_0>->m_values);
+            (&pcVar6->m_values,&_Val_0->m_values);
   if (_Whereptr == *(contextual_config_result_set **)&this->field_0x8) {
     _Uninitialized_copy<xbox::services::contextual_search::contextual_config_result_set_*,xbox::services::contextual_search::contextual_config_result_set_*,std::allocator<xbox::services::contextual_search::contextual_config_result_set>_>
               (*(contextual_config_result_set **)this,
@@ -4569,7 +4569,7 @@ vector<xbox::services::contextual_search::contextual_config_result_set_pair,std:
 ::_Emplace_reallocate<xbox::services::contextual_search::contextual_config_result_set_pair_const_&>
           (vector<xbox::services::contextual_search::contextual_config_result_set_pair,std::allocator<xbox::services::contextual_search::contextual_config_result_set_pair>_>
            *this,contextual_config_result_set_pair *_Whereptr,
-          contextual_config_result_set_pair *<_Val_0>)
+          contextual_config_result_set_pair *_Val_0)
 
 {
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *this_00;
@@ -4631,10 +4631,10 @@ LAB_1434573ee:
             (&(_Dest->m_statValue).field_0x0 + uVar4);
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-            (this_00,&<_Val_0>->m_statValue);
+            (this_00,&_Val_0->m_statValue);
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-            (this_00 + 1,&<_Val_0>->m_displayName);
+            (this_00 + 1,&_Val_0->m_displayName);
   pcVar6 = *(contextual_config_result_set_pair **)&this->field_0x8;
   pcVar5 = *(contextual_config_result_set_pair **)this;
   _Dest_00 = _Dest;
@@ -4688,7 +4688,7 @@ std::
 vector<xbox::services::contextual_search::contextual_config_result_stat,std::allocator<xbox::services::contextual_search::contextual_config_result_stat>_>
 ::_Emplace_reallocate<xbox::services::contextual_search::contextual_config_result_stat_const_&>
           (vector<xbox::services::contextual_search::contextual_config_result_stat,std::allocator<xbox::services::contextual_search::contextual_config_result_stat>_>
-           *this,contextual_config_result_stat *_Whereptr,contextual_config_result_stat *<_Val_0>)
+           *this,contextual_config_result_stat *_Whereptr,contextual_config_result_stat *_Val_0)
 
 {
   ulonglong uVar1;
@@ -4725,11 +4725,11 @@ vector<xbox::services::contextual_search::contextual_config_result_stat,std::all
   pcVar7 = _Dest + lVar6;
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-            (&pcVar7->m_name,&<_Val_0>->m_name);
+            (&pcVar7->m_name,&_Val_0->m_name);
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-            (&pcVar7->m_type,&<_Val_0>->m_type);
-  pcVar7->m_visibility = <_Val_0>->m_visibility;
+            (&pcVar7->m_type,&_Val_0->m_type);
+  pcVar7->m_visibility = _Val_0->m_visibility;
   pcVar5 = *(contextual_config_result_stat **)&this->field_0x8;
   _First = *(contextual_config_result_stat **)this;
   _Dest_00 = _Dest;
@@ -4782,7 +4782,7 @@ vector<xbox::services::contextual_search::contextual_search_configured_stat,std:
 ::_Emplace_reallocate<xbox::services::contextual_search::contextual_search_configured_stat_const_&>
           (vector<xbox::services::contextual_search::contextual_search_configured_stat,std::allocator<xbox::services::contextual_search::contextual_search_configured_stat>_>
            *this,contextual_search_configured_stat *_Whereptr,
-          contextual_search_configured_stat *<_Val_0>)
+          contextual_search_configured_stat *_Val_0)
 
 {
   ulonglong uVar1;
@@ -4842,7 +4842,7 @@ vector<xbox::services::contextual_search::contextual_search_configured_stat,std:
   _Dest[-1].m_rangeMax = (ulong64)pvVar4;
 LAB_143457977:
   xbox::services::contextual_search::contextual_search_configured_stat::
-  contextual_search_configured_stat(_Dest + lVar6,<_Val_0>);
+  contextual_search_configured_stat(_Dest + lVar6,_Val_0);
   pcVar7 = *(contextual_search_configured_stat **)&this->field_0x8;
   if (_Whereptr == pcVar7) {
     this_00 = _Dest;

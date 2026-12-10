@@ -22,10 +22,10 @@ void __cdecl SV_LatencyProfileMP_Init(bool isGameServer)
 
 {
   dvar_t *pdVar1;
-  uint <args_7>;
+  uint args_7;
   SvGameModeApplication *this;
   longlong lVar2;
-  char *<args_3>;
+  char *args_3;
   
   pdVar1 = DVARBOOL_server_latency_profile_log_enabled;
   if (isGameServer) {
@@ -41,11 +41,11 @@ void __cdecl SV_LatencyProfileMP_Init(bool isGameServer)
       this = SvGameModeApplication::GetActiveServerApplication();
       lVar2 = _Xtime_get_ticks();
       lVar2 = lVar2 + SUB168(SEXT816(-0x29406b2a1a85bd43) * SEXT816(lVar2),8);
-      <args_7> = SvGameModeApplication::GetFrameDuration(this);
-      <args_3> = OnlineMatchId::GetMatchIdString();
+      args_7 = SvGameModeApplication::GetFrameDuration(this);
+      args_3 = OnlineMatchId::GetMatchIdString();
       DLog_RecordEvent<char_const_*,char_const_*,char_const_*,char_*,char_const_*,unsigned___int64,char_const_*,unsigned_int>
-                (0,"sv_profile_latency_session","status","begin","match_guid",<args_3>,"timestamp",
-                 (lVar2 >> 0x17) - (lVar2 >> 0x3f),"expected_frame_time",<args_7>);
+                (0,"sv_profile_latency_session","status","begin","match_guid",args_3,"timestamp",
+                 (lVar2 >> 0x17) - (lVar2 >> 0x3f),"expected_frame_time",args_7);
       return;
     }
   }
@@ -60,21 +60,21 @@ void __cdecl SV_LatencyProfileMP_Init(bool isGameServer)
 void __cdecl SV_LatencyProfileMP_Shutdown(void)
 
 {
-  uint <args_7>;
+  uint args_7;
   SvGameModeApplication *this;
   longlong lVar1;
-  char *<args_3>;
+  char *args_3;
   
   if (s_svLatencyProfEnabled) {
     Com_Printf(0xf,"Ending Latency Profile Session\n");
     this = SvGameModeApplication::GetActiveServerApplication();
     lVar1 = _Xtime_get_ticks();
     lVar1 = lVar1 + SUB168(SEXT816(-0x29406b2a1a85bd43) * SEXT816(lVar1),8);
-    <args_7> = SvGameModeApplication::GetFrameDuration(this);
-    <args_3> = OnlineMatchId::GetMatchIdString();
+    args_7 = SvGameModeApplication::GetFrameDuration(this);
+    args_3 = OnlineMatchId::GetMatchIdString();
     DLog_RecordEvent<char_const_*,char_const_*,char_const_*,char_*,char_const_*,unsigned___int64,char_const_*,unsigned_int>
-              (0,"sv_profile_latency_session","status","end","match_guid",<args_3>,"timestamp",
-               (lVar1 >> 0x17) - (lVar1 >> 0x3f),"expected_frame_time",<args_7>);
+              (0,"sv_profile_latency_session","status","end","match_guid",args_3,"timestamp",
+               (lVar1 >> 0x17) - (lVar1 >> 0x3f),"expected_frame_time",args_7);
   }
   s_svLatencyProfEnabled = false;
   return;

@@ -27,7 +27,7 @@ xbox::services::presence::presence_user_batch_request::presence_user_batch_reque
   undefined8 uVar7;
   vector<xbox::services::presence::presence_device_type,std::allocator<xbox::services::presence::presence_device_type>_>
   *pvVar8;
-  basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *<_Val_0>;
+  basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *_Val_0;
   wchar_t *pwVar9;
   wchar_t *pwVar10;
   void *pvVar11;
@@ -124,7 +124,7 @@ xbox::services::presence::presence_user_batch_request::presence_user_batch_reque
   local_88 = socialGroup;
   local_80 = socialGroupOwnerXboxUserId;
   for (ppVar15 = *(presence_device_type **)deviceTypes; ppVar15 != ppVar2; ppVar15 = ppVar15 + 1) {
-    <_Val_0> = presence_device_record::_Convert_presence_device_type_to_string(&local_78,*ppVar15);
+    _Val_0 = presence_device_record::_Convert_presence_device_type_to_string(&local_78,*ppVar15);
     pbVar3 = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)
               &(this->m_deviceTypes).field_0x8;
     if (*(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)
@@ -133,21 +133,21 @@ xbox::services::presence::presence_user_batch_request::presence_user_batch_reque
       vector<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::allocator<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>
       ::
       _Emplace_reallocate<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>
-                (&this->m_deviceTypes,pbVar3,<_Val_0>);
+                (&this->m_deviceTypes,pbVar3,_Val_0);
     }
     else {
       *(undefined8 *)&pbVar3->field_0x10 = 0;
       *(undefined8 *)&pbVar3->field_0x18 = 0;
-      uVar5 = *(undefined8 *)&<_Val_0>->field_0x8;
-      uVar6 = *(undefined8 *)&<_Val_0>->field_0x10;
-      uVar7 = *(undefined8 *)&<_Val_0>->field_0x18;
-      *(undefined8 *)pbVar3 = *(undefined8 *)<_Val_0>;
+      uVar5 = *(undefined8 *)&_Val_0->field_0x8;
+      uVar6 = *(undefined8 *)&_Val_0->field_0x10;
+      uVar7 = *(undefined8 *)&_Val_0->field_0x18;
+      *(undefined8 *)pbVar3 = *(undefined8 *)_Val_0;
       *(undefined8 *)&pbVar3->field_0x8 = uVar5;
       *(undefined8 *)&pbVar3->field_0x10 = uVar6;
       *(undefined8 *)&pbVar3->field_0x18 = uVar7;
-      *(undefined8 *)&<_Val_0>->field_0x10 = 0;
-      *(undefined8 *)&<_Val_0>->field_0x18 = 7;
-      *(undefined2 *)<_Val_0> = 0;
+      *(undefined8 *)&_Val_0->field_0x10 = 0;
+      *(undefined8 *)&_Val_0->field_0x18 = 7;
+      *(undefined2 *)_Val_0 = 0;
       puVar1 = &(this->m_deviceTypes).field_0x8;
       *(longlong *)puVar1 = *(longlong *)puVar1 + 0x20;
     }

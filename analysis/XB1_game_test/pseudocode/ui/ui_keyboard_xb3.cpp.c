@@ -260,7 +260,7 @@ __abi_winrt_ptrto_delegate_dtor<Windows::Foundation::AsyncOperationCompletedHand
 void __thiscall
 Platform::Details::
 __abi_FunctorCapture<<lambda_2aedc0b2fd20ae6733201255f147c300>,void,Windows::Foundation::IAsyncOperation<Platform::String_^>_^,enum_Windows::Foundation::AsyncStatus>
-::Invoke(void *this,IAsyncOperation<Platform::String__> *<__args_0>,AsyncStatus <__args_1>)
+::Invoke(void *this,IAsyncOperation<Platform::String__> *__args_0,AsyncStatus __args_1)
 
 {
   int cbMultiByte;
@@ -270,10 +270,10 @@ __abi_FunctorCapture<<lambda_2aedc0b2fd20ae6733201255f147c300>,void,Windows::Fou
   longlong local_res8;
   undefined8 local_res10;
   
-  if (<__args_1> == Completed) {
+  if (__args_1 == Completed) {
     cbMultiByte = *(int *)((longlong)this + 8);
     local_res8 = 0;
-    iVar1 = (**(code **)(*(longlong *)<__args_0> + 0x40))(<__args_0>,&local_res8);
+    iVar1 = (**(code **)(*(longlong *)__args_0 + 0x40))(__args_0,&local_res8);
     if (iVar1 < 0) {
                     /* WARNING: Subroutine does not return */
       __abi_WinRTraiseException(iVar1);
@@ -299,14 +299,14 @@ __abi_FunctorCapture<<lambda_2aedc0b2fd20ae6733201255f147c300>,void,Windows::Fou
     s_xb3KeyboardStore.wasCanceled = false;
     return;
   }
-  if (<__args_1> == Canceled) {
+  if (__args_1 == Canceled) {
     s_xb3KeyboardStore.str[0] = '\0';
     s_xb3KeyboardStore.isComplete = true;
     s_xb3KeyboardStore.wasError = false;
     s_xb3KeyboardStore.wasCanceled = true;
     return;
   }
-  if (<__args_1> == Error) {
+  if (__args_1 == Error) {
     s_xb3KeyboardStore.str[0] = '\0';
     s_xb3KeyboardStore.isComplete = true;
     s_xb3KeyboardStore.wasError = true;

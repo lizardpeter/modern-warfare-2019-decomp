@@ -912,7 +912,7 @@ LAB_14178a07e:
 
 char * __cdecl
 stdext::inplace_function<char_const_*___cdecl(int),32,16>::
-invoke<<lambda_0b223ba60550f6368c5b3582b854bd9d>_>(int <args_0>,void *dataPtr)
+invoke<<lambda_0b223ba60550f6368c5b3582b854bd9d>_>(int args_0,void *dataPtr)
 
 {
   char *pcVar1;
@@ -927,7 +927,7 @@ invoke<<lambda_0b223ba60550f6368c5b3582b854bd9d>_>(int <args_0>,void *dataPtr)
 
 void __cdecl
 stdext::inplace_function<void___cdecl(void_*,unsigned___int64),32,16>::
-invoke<<lambda_3511d6a16932ab6d3e0b6ae8e0e35998>_>(void *<args_0>,ulong64 <args_1>,void *dataPtr)
+invoke<<lambda_3511d6a16932ab6d3e0b6ae8e0e35998>_>(void *args_0,ulong64 args_1,void *dataPtr)
 
 {
   bool bVar1;
@@ -942,11 +942,11 @@ invoke<<lambda_3511d6a16932ab6d3e0b6ae8e0e35998>_>(void *<args_0>,ulong64 <args_
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_loader.cpp",0x157,
                        ASSERT_TYPE_ASSERT,"(m_runningJobCount > 0)","%s");
   }
-  if ((<args_1> == 0) || (*(char *)(*(longlong *)dataPtr + 0x54) != '\0')) {
+  if ((args_1 == 0) || (*(char *)(*(longlong *)dataPtr + 0x54) != '\0')) {
     StreamLoader::Finish(*(StreamLoader **)dataPtr,*(Job **)((longlong)dataPtr + 8),false);
   }
   else {
-    if (<args_1> < *(uint *)(*(longlong *)((longlong)dataPtr + 8) + 0x264)) {
+    if (args_1 < *(uint *)(*(longlong *)((longlong)dataPtr + 8) + 0x264)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_loader.cpp",0x15c,
                          ASSERT_TYPE_ASSERT,"(job->m_readSize <= buffSize)","%s");
@@ -956,7 +956,7 @@ invoke<<lambda_3511d6a16932ab6d3e0b6ae8e0e35998>_>(void *<args_0>,ulong64 <args_
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_loader.cpp",0x15d,
                          ASSERT_TYPE_ASSERT,"(!job->m_srcData)","%s");
     }
-    *(void **)(*(longlong *)((longlong)dataPtr + 8) + 600) = <args_0>;
+    *(void **)(*(longlong *)((longlong)dataPtr + 8) + 600) = args_0;
     bVar1 = Stream_BackendQueue_IsComplete
                       (*(StreamUpdateId *)(*(longlong *)((longlong)dataPtr + 8) + 0x30));
     if (bVar1) {
@@ -977,7 +977,7 @@ invoke<<lambda_3511d6a16932ab6d3e0b6ae8e0e35998>_>(void *<args_0>,ulong64 <args_
 
 void __cdecl
 stdext::inplace_function<void___cdecl(bool),32,16>::
-invoke<<lambda_3df850bf9ab8ef58c6bfbfd1f85f9b9d>_>(bool <args_0>,void *dataPtr)
+invoke<<lambda_3df850bf9ab8ef58c6bfbfd1f85f9b9d>_>(bool args_0,void *dataPtr)
 
 {
   longlong lVar1;
@@ -993,14 +993,14 @@ invoke<<lambda_3df850bf9ab8ef58c6bfbfd1f85f9b9d>_>(bool <args_0>,void *dataPtr)
                        ASSERT_TYPE_ASSERT,"(job->m_srcData)","%s");
   }
   *(undefined8 *)(*(longlong *)((longlong)dataPtr + 8) + 600) = 0;
-  if ((<args_0>) &&
+  if ((args_0) &&
      (lVar1 = *(longlong *)((longlong)dataPtr + 8),
      *(longlong *)(lVar1 + 0x280) < *(longlong *)(lVar1 + 0x278))) {
     *(undefined4 *)(lVar1 + 0x250) = 1;
     StreamLoader::Read(*(StreamLoader **)dataPtr,*(Job **)((longlong)dataPtr + 8));
     return;
   }
-  StreamLoader::Finish(*(StreamLoader **)dataPtr,*(Job **)((longlong)dataPtr + 8),<args_0>);
+  StreamLoader::Finish(*(StreamLoader **)dataPtr,*(Job **)((longlong)dataPtr + 8),args_0);
   return;
 }
 
@@ -1010,12 +1010,12 @@ invoke<<lambda_3df850bf9ab8ef58c6bfbfd1f85f9b9d>_>(bool <args_0>,void *dataPtr)
 bool __cdecl
 stdext::inplace_function<bool___cdecl(int,StreamDecompressItem_*),32,16>::
 invoke<<lambda_8cf32654943a0140ea85665a97d6afa6>_>
-          (int <args_0>,StreamDecompressItem *<args_1>,void *dataPtr)
+          (int args_0,StreamDecompressItem *args_1,void *dataPtr)
 
 {
   bool bVar1;
   
-  bVar1 = <lambda_8cf32654943a0140ea85665a97d6afa6>::operator()(dataPtr,<args_0>,<args_1>);
+  bVar1 = <lambda_8cf32654943a0140ea85665a97d6afa6>::operator()(dataPtr,args_0,args_1);
   return bVar1;
 }
 
@@ -1025,10 +1025,10 @@ invoke<<lambda_8cf32654943a0140ea85665a97d6afa6>_>
 void __cdecl
 stdext::inplace_function<void___cdecl(int,StreamDecompressItem_const_*),32,16>::
 invoke<<lambda_daa1bd346ce2cbc1faa5ba2babdcc38e>_>
-          (int <args_0>,StreamDecompressItem *<args_1>,void *dataPtr)
+          (int args_0,StreamDecompressItem *args_1,void *dataPtr)
 
 {
-  <lambda_daa1bd346ce2cbc1faa5ba2babdcc38e>::operator()(dataPtr,<args_0>,<args_1>);
+  <lambda_daa1bd346ce2cbc1faa5ba2babdcc38e>::operator()(dataPtr,args_0,args_1);
   return;
 }
 

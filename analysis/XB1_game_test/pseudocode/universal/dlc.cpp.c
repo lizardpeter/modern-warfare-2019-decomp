@@ -3338,10 +3338,10 @@ void __thiscall
 Platform::Details::
 __abi_FunctorCapture<<lambda_c7bd41fa649a370d8216e86f9c7012a9>,void,Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^,Windows::Xbox::Management::Deployment::ILicenseTerminatedEventArgs_^>
 ::Invoke(__abi_FunctorCapture<<lambda_c7bd41fa649a370d8216e86f9c7012a9>,void,Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,Windows::Xbox::Management::Deployment::ILicenseTerminatedEventArgs__>
-         *this,IDownloadableContentPackage *<__args_0>,ILicenseTerminatedEventArgs *<__args_1>)
+         *this,IDownloadableContentPackage *__args_0,ILicenseTerminatedEventArgs *__args_1)
 
 {
-  <lambda_c7bd41fa649a370d8216e86f9c7012a9>::operator()(&this->functor,<__args_0>,<__args_1>);
+  <lambda_c7bd41fa649a370d8216e86f9c7012a9>::operator()(&this->functor,__args_0,__args_1);
   return;
 }
 
@@ -3354,7 +3354,7 @@ vector<Platform::Agile<Windows::Xbox::Management::Deployment::IDownloadableConte
 ::_Emplace_reallocate<Windows::Xbox::Management::Deployment::IDownloadableContentPackage___&>
           (vector<Platform::Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1>,std::allocator<Platform::Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1>_>_>
            *this,Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1>
-                 *_Whereptr,IDownloadableContentPackage **<_Val_0>)
+                 *_Whereptr,IDownloadableContentPackage **_Val_0)
 
 {
   Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1> *this_00;
@@ -3391,7 +3391,7 @@ vector<Platform::Agile<Windows::Xbox::Management::Deployment::IDownloadableConte
   this_00 = (Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1> *)
             ((longlong)&_Dest->_object + uVar3);
   Platform::Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^,1>::
-  Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1>(this_00,*<_Val_0>);
+  Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1>(this_00,*_Val_0);
   _Last = *(Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1> **)
            &this->field_0x8;
   _First = *(Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1> **)this;
@@ -3451,7 +3451,7 @@ vector<Platform::Agile<Windows::Xbox::Management::Deployment::IDownloadableConte
 ::emplace<Windows::Xbox::Management::Deployment::IDownloadableContentPackage___&>
           (vector<Platform::Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1>,std::allocator<Platform::Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1>_>_>
            *this,_Vector_const_iterator<std::_Vector_val<std::_Simple_types<Platform::Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1>_>_>_>
-                 _Where,IDownloadableContentPackage **<_Val_0>)
+                 _Where,IDownloadableContentPackage **_Val_0)
 
 {
   IDownloadableContentPackage *This;
@@ -3473,15 +3473,15 @@ vector<Platform::Agile<Windows::Xbox::Management::Deployment::IDownloadableConte
        &this->field_0x10 == pAVar2) {
     pAVar2 = _Emplace_reallocate<Windows::Xbox::Management::Deployment::IDownloadableContentPackage___&>
                        (this,(Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1>
-                              *)<_Val_0>,in_R9);
+                              *)_Val_0,in_R9);
     (_Where._Ptr)->_object = (IDownloadableContentPackage *)pAVar2;
   }
-  else if ((Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1> *)<_Val_0>
+  else if ((Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1> *)_Val_0
            == pAVar2) {
     Platform::Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^,1>::
     Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1>(pAVar2,*in_R9);
     *(longlong *)&this->field_0x8 = *(longlong *)&this->field_0x8 + 0x20;
-    (_Where._Ptr)->_object = (IDownloadableContentPackage *)<_Val_0>;
+    (_Where._Ptr)->_object = (IDownloadableContentPackage *)_Val_0;
   }
   else {
     Platform::Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^,1>::
@@ -3494,7 +3494,7 @@ vector<Platform::Agile<Windows::Xbox::Management::Deployment::IDownloadableConte
     Platform::Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^,1>::Swap
               (pAVar2,object);
     *(longlong *)&this->field_0x8 = *(longlong *)&this->field_0x8 + 0x20;
-    if ((Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1> *)<_Val_0> !=
+    if ((Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1> *)_Val_0 !=
         object) {
       lVar3 = (longlong)pAVar2 - (longlong)object;
       do {
@@ -3519,7 +3519,7 @@ vector<Platform::Agile<Windows::Xbox::Management::Deployment::IDownloadableConte
           (**(code **)((longlong)*(IDownloadableContentPackage *)local_50._0_8_ + 0x10))();
         }
       } while (object != (Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1>
-                          *)<_Val_0>);
+                          *)_Val_0);
     }
     local_50 = (undefined1  [16])0x0;
     local_40 = 0;
@@ -3529,8 +3529,8 @@ vector<Platform::Agile<Windows::Xbox::Management::Deployment::IDownloadableConte
                local_50,&local_70);
     Platform::Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage_^,1>::
     operator=((Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1> *)
-              <_Val_0>,(Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1>
-                        *)local_50);
+              _Val_0,(Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1>
+                      *)local_50);
     This = local_70._object;
     if (local_70._object != (IDownloadableContentPackage *)0x0) {
       local_70._object = (IDownloadableContentPackage *)0x0;
@@ -3563,7 +3563,7 @@ vector<Platform::Agile<Windows::Xbox::Management::Deployment::IDownloadableConte
     if (local_70._object != (IDownloadableContentPackage *)0x0) {
       (*(*(IUnknownVtbl **)local_70._object)->Release)((IUnknown *)local_70._object);
     }
-    (_Where._Ptr)->_object = (IDownloadableContentPackage *)<_Val_0>;
+    (_Where._Ptr)->_object = (IDownloadableContentPackage *)_Val_0;
   }
   return (_Vector_iterator<std::_Vector_val<std::_Simple_types<Platform::Agile<Windows::Xbox::Management::Deployment::IDownloadableContentPackage__,1>_>_>_>
           )_Where._Ptr;

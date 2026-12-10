@@ -686,7 +686,7 @@ std::
 vector<xbox::services::privacy::permission_check_result,std::allocator<xbox::services::privacy::permission_check_result>_>
 ::_Emplace_reallocate<xbox::services::privacy::permission_check_result_const_&>
           (vector<xbox::services::privacy::permission_check_result,std::allocator<xbox::services::privacy::permission_check_result>_>
-           *this,permission_check_result *_Whereptr,permission_check_result *<_Val_0>)
+           *this,permission_check_result *_Whereptr,permission_check_result *_Val_0)
 
 {
   bool *pbVar1;
@@ -718,16 +718,16 @@ vector<xbox::services::privacy::permission_check_result,std::allocator<xbox::ser
                     ((allocator<xbox::services::privacy::permission_check_result> *)this,_Count);
   uVar3 = (longlong)_Whereptr - lVar2 & 0xffffffffffffffc0;
   pbVar1 = &_Dest->m_isAllowed + uVar3;
-  *pbVar1 = <_Val_0>->m_isAllowed;
+  *pbVar1 = _Val_0->m_isAllowed;
   vector<xbox::services::privacy::permission_deny_reason,std::allocator<xbox::services::privacy::permission_deny_reason>_>
   ::
   vector<xbox::services::privacy::permission_deny_reason,std::allocator<xbox::services::privacy::permission_deny_reason>_>
             ((vector<xbox::services::privacy::permission_deny_reason,std::allocator<xbox::services::privacy::permission_deny_reason>_>
-              *)(pbVar1 + 8),&<_Val_0>->m_denyReasons);
+              *)(pbVar1 + 8),&_Val_0->m_denyReasons);
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
             ((basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
-             (pbVar1 + 0x20),&<_Val_0>->m_permissionRequested);
+             (pbVar1 + 0x20),&_Val_0->m_permissionRequested);
   ppVar5 = *(permission_check_result **)&this->field_0x8;
   ppVar4 = *(permission_check_result **)this;
   _Dest_00 = _Dest;

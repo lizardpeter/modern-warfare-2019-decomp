@@ -442,12 +442,12 @@ subscribe<hclSimClothAabbViewer,void_(__cdecl_hclSimClothAabbViewer::*)(hclWorld
 
 ulong64 __cdecl
 hkPack::Pack<unsigned___int64,hkPack::hkPackInt<14>,unsigned_char>
-          (hkPackInt<14> *head,uchar *<tail_0>)
+          (hkPackInt<14> *head,uchar *tail_0)
 
 {
   ulong64 uVar1;
   
-  uVar1 = Pack<unsigned___int64,unsigned_char>(<tail_0>);
+  uVar1 = Pack<unsigned___int64,unsigned_char>(tail_0);
   return uVar1 + head->m_value * 0x100;
 }
 

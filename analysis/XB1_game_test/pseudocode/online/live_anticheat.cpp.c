@@ -206,8 +206,8 @@ void __cdecl _dynamic_initializer_for__s_playerInfractionsUserStats__(void)
 
 bool __cdecl
 DLog_RecordEvent<4096,char_const_*,bool,char_const_*,char_const_*,char_const_*,unsigned___int64,char_const_*,enum_ReportOffense>
-          (ulong64 userId,char *name,char *<args_0>,bool <args_1>,char *<args_2>,char *<args_3>,
-          char *<args_4>,ulong64 <args_5>,char *<args_6>,ReportOffense <args_7>)
+          (ulong64 userId,char *name,char *args_0,bool args_1,char *args_2,char *args_3,char *args_4
+          ,ulong64 args_5,char *args_6,ReportOffense args_7)
 
 {
   bool bVar1;
@@ -224,10 +224,10 @@ DLog_RecordEvent<4096,char_const_*,bool,char_const_*,char_const_*,char_const_*,u
      (bVar1 = DLog_IsActive(), bVar1)) {
     bVar1 = DLog_BeginEvent(&local_11b8,name);
     local_11b8.autoEndEvent = true;
-    if ((((bVar1) && (bVar1 = DLog_Bool(&local_11b8,<args_0>,<args_1>), bVar1)) &&
-        ((bVar1 = DLog_String(&local_11b8,<args_2>,<args_3>,false), bVar1 &&
-         ((bVar1 = DLog_UInt64(&local_11b8,<args_4>,<args_5>), bVar1 &&
-          (bVar1 = DLog_Int32(&local_11b8,<args_6>,<args_7>), bVar1)))))) &&
+    if ((((bVar1) && (bVar1 = DLog_Bool(&local_11b8,args_0,args_1), bVar1)) &&
+        ((bVar1 = DLog_String(&local_11b8,args_2,args_3,false), bVar1 &&
+         ((bVar1 = DLog_UInt64(&local_11b8,args_4,args_5), bVar1 &&
+          (bVar1 = DLog_Int32(&local_11b8,args_6,args_7), bVar1)))))) &&
        (bVar1 = DLog_RecordContext(&local_11b8), bVar1)) {
       return true;
     }
@@ -265,8 +265,8 @@ LiveAntiCheatQuickBuf_Init
 
 bool __cdecl
 DLog_RecordEvent<char_const_*,bool,char_const_*,char_const_*,char_const_*,unsigned___int64,char_const_*,enum_ReportOffense>
-          (ulong64 userId,char *name,char *<args_0>,bool <args_1>,char *<args_2>,char *<args_3>,
-          char *<args_4>,ulong64 <args_5>,char *<args_6>,ReportOffense <args_7>)
+          (ulong64 userId,char *name,char *args_0,bool args_1,char *args_2,char *args_3,char *args_4
+          ,ulong64 args_5,char *args_6,ReportOffense args_7)
 
 {
   bool bVar1;
@@ -283,10 +283,10 @@ DLog_RecordEvent<char_const_*,bool,char_const_*,char_const_*,char_const_*,unsign
      (bVar1 = DLog_IsActive(), bVar1)) {
     bVar1 = DLog_BeginEvent(&local_11b8,name);
     local_11b8.autoEndEvent = true;
-    if ((((bVar1) && (bVar1 = DLog_Bool(&local_11b8,<args_0>,<args_1>), bVar1)) &&
-        ((bVar1 = DLog_String(&local_11b8,<args_2>,<args_3>,false), bVar1 &&
-         ((bVar1 = DLog_UInt64(&local_11b8,<args_4>,<args_5>), bVar1 &&
-          (bVar1 = DLog_Int32(&local_11b8,<args_6>,<args_7>), bVar1)))))) &&
+    if ((((bVar1) && (bVar1 = DLog_Bool(&local_11b8,args_0,args_1), bVar1)) &&
+        ((bVar1 = DLog_String(&local_11b8,args_2,args_3,false), bVar1 &&
+         ((bVar1 = DLog_UInt64(&local_11b8,args_4,args_5), bVar1 &&
+          (bVar1 = DLog_Int32(&local_11b8,args_6,args_7), bVar1)))))) &&
        (bVar1 = DLog_RecordContext(&local_11b8), bVar1)) {
       return true;
     }
@@ -386,17 +386,17 @@ LiveAntiCheatMemoryInfo_Init
 
 bool __cdecl
 DLog_Columns<char_const_*,char_const_*,unsigned___int64,char_const_*,enum_ReportOffense>
-          (DLogContext *context,char *name,char *value,char *<args_0>,ulong64 <args_1>,
-          char *<args_2>,ReportOffense <args_3>)
+          (DLogContext *context,char *name,char *value,char *args_0,ulong64 args_1,char *args_2,
+          ReportOffense args_3)
 
 {
   bool bVar1;
   
   bVar1 = DLog_String(context,name,value,false);
   if (bVar1) {
-    bVar1 = DLog_UInt64(context,<args_0>,<args_1>);
+    bVar1 = DLog_UInt64(context,args_0,args_1);
     if (bVar1) {
-      bVar1 = DLog_Int32(context,<args_2>,<args_3>);
+      bVar1 = DLog_Int32(context,args_2,args_3);
       if (bVar1) {
         return true;
       }
@@ -422,14 +422,14 @@ bool __cdecl DLog_Columns<enum_ReportOffense>(DLogContext *context,char *name,Re
 
 bool __cdecl
 DLog_Columns<unsigned___int64,char_const_*,enum_ReportOffense>
-          (DLogContext *context,char *name,ulong64 value,char *<args_0>,ReportOffense <args_1>)
+          (DLogContext *context,char *name,ulong64 value,char *args_0,ReportOffense args_1)
 
 {
   bool bVar1;
   
   bVar1 = DLog_UInt64(context,name,value);
   if (bVar1) {
-    bVar1 = DLog_Int32(context,<args_0>,<args_1>);
+    bVar1 = DLog_Int32(context,args_0,args_1);
     if (bVar1) {
       return true;
     }
@@ -442,19 +442,19 @@ DLog_Columns<unsigned___int64,char_const_*,enum_ReportOffense>
 
 bool __cdecl
 DLog_Columns<bool,char_const_*,char_const_*,char_const_*,unsigned___int64,char_const_*,enum_ReportOffense>
-          (DLogContext *context,char *name,bool value,char *<args_0>,char *<args_1>,char *<args_2>,
-          ulong64 <args_3>,char *<args_4>,ReportOffense <args_5>)
+          (DLogContext *context,char *name,bool value,char *args_0,char *args_1,char *args_2,
+          ulong64 args_3,char *args_4,ReportOffense args_5)
 
 {
   bool bVar1;
   
   bVar1 = DLog_Bool(context,name,value);
   if (bVar1) {
-    bVar1 = DLog_String(context,<args_0>,<args_1>,false);
+    bVar1 = DLog_String(context,args_0,args_1,false);
     if (bVar1) {
-      bVar1 = DLog_UInt64(context,<args_2>,<args_3>);
+      bVar1 = DLog_UInt64(context,args_2,args_3);
       if (bVar1) {
-        bVar1 = DLog_Int32(context,<args_4>,<args_5>);
+        bVar1 = DLog_Int32(context,args_4,args_5);
         if (bVar1) {
           return true;
         }
@@ -469,8 +469,8 @@ DLog_Columns<bool,char_const_*,char_const_*,char_const_*,unsigned___int64,char_c
 
 bool __cdecl
 DLog_Event<char_const_*,bool,char_const_*,char_const_*,char_const_*,unsigned___int64,char_const_*,enum_ReportOffense>
-          (DLogContext *context,char *name,char *<args_0>,bool <args_1>,char *<args_2>,
-          char *<args_3>,char *<args_4>,ulong64 <args_5>,char *<args_6>,ReportOffense <args_7>)
+          (DLogContext *context,char *name,char *args_0,bool args_1,char *args_2,char *args_3,
+          char *args_4,ulong64 args_5,char *args_6,ReportOffense args_7)
 
 {
   bool bVar1;
@@ -479,10 +479,10 @@ DLog_Event<char_const_*,bool,char_const_*,char_const_*,char_const_*,unsigned___i
   if (bVar1) {
     bVar1 = DLog_BeginEvent(context,name);
     context->autoEndEvent = true;
-    if ((((bVar1) && (bVar1 = DLog_Bool(context,<args_0>,<args_1>), bVar1)) &&
-        (bVar1 = DLog_String(context,<args_2>,<args_3>,false), bVar1)) &&
-       ((bVar1 = DLog_UInt64(context,<args_4>,<args_5>), bVar1 &&
-        (bVar1 = DLog_Int32(context,<args_6>,<args_7>), bVar1)))) {
+    if ((((bVar1) && (bVar1 = DLog_Bool(context,args_0,args_1), bVar1)) &&
+        (bVar1 = DLog_String(context,args_2,args_3,false), bVar1)) &&
+       ((bVar1 = DLog_UInt64(context,args_4,args_5), bVar1 &&
+        (bVar1 = DLog_Int32(context,args_6,args_7), bVar1)))) {
       return true;
     }
   }

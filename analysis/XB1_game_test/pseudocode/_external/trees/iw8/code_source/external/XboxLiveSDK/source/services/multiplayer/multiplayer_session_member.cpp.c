@@ -1301,7 +1301,7 @@ xbox::services::multiplayer::multiplayer_session_member::set_members_list
   undefined1 ptr [8];
   ulonglong uVar5;
   ulonglong uVar6;
-  shared_ptr<xbox::services::multiplayer::multiplayer_session_member> *<_Val_0>;
+  shared_ptr<xbox::services::multiplayer::multiplayer_session_member> *_Val_0;
   undefined1 local_40 [8];
   undefined1 local_38 [16];
   
@@ -1319,12 +1319,10 @@ xbox::services::multiplayer::multiplayer_session_member::set_members_list
     _Whereptr = (shared_ptr<xbox::services::multiplayer::multiplayer_session_member> *)
                 local_38._0_8_;
     do {
-      for (<_Val_0> = *(shared_ptr<xbox::services::multiplayer::multiplayer_session_member> **)
-                       param_1;
-          <_Val_0> !=
-          *(shared_ptr<xbox::services::multiplayer::multiplayer_session_member> **)
-           &param_1->field_0x8; <_Val_0> = <_Val_0> + 1) {
-        if (**(int **)<_Val_0> == *piVar4) {
+      for (_Val_0 = *(shared_ptr<xbox::services::multiplayer::multiplayer_session_member> **)param_1
+          ; _Val_0 != *(shared_ptr<xbox::services::multiplayer::multiplayer_session_member> **)
+                       &param_1->field_0x8; _Val_0 = _Val_0 + 1) {
+        if (**(int **)_Val_0 == *piVar4) {
           if ((shared_ptr<xbox::services::multiplayer::multiplayer_session_member> *)local_38._8_8_
               == _Whereptr) {
             std::
@@ -1332,7 +1330,7 @@ xbox::services::multiplayer::multiplayer_session_member::set_members_list
             ::
             _Emplace_reallocate<std::shared_ptr<xbox::services::multiplayer::multiplayer_session_member>_const_&>
                       ((vector<std::shared_ptr<xbox::services::multiplayer::multiplayer_session_member>,std::allocator<std::shared_ptr<xbox::services::multiplayer::multiplayer_session_member>_>_>
-                        *)local_40,_Whereptr,<_Val_0>);
+                        *)local_40,_Whereptr,_Val_0);
             _Whereptr = (shared_ptr<xbox::services::multiplayer::multiplayer_session_member> *)
                         local_38._0_8_;
           }
@@ -1340,16 +1338,16 @@ xbox::services::multiplayer::multiplayer_session_member::set_members_list
             *(undefined8 *)_Whereptr = 0;
             *(undefined8 *)&_Whereptr->field_0x8 = 0;
             psVar3 = _Whereptr;
-            if (*(longlong *)&<_Val_0>->field_0x8 != 0) {
+            if (*(longlong *)&_Val_0->field_0x8 != 0) {
               LOCK();
-              piVar1 = (int *)(*(longlong *)&<_Val_0>->field_0x8 + 8);
+              piVar1 = (int *)(*(longlong *)&_Val_0->field_0x8 + 8);
               *piVar1 = *piVar1 + 1;
               UNLOCK();
               psVar3 = (shared_ptr<xbox::services::multiplayer::multiplayer_session_member> *)
                        local_38._0_8_;
             }
-            *(undefined8 *)psVar3 = *(undefined8 *)<_Val_0>;
-            *(undefined8 *)&_Whereptr->field_0x8 = *(undefined8 *)&<_Val_0>->field_0x8;
+            *(undefined8 *)psVar3 = *(undefined8 *)_Val_0;
+            *(undefined8 *)&_Whereptr->field_0x8 = *(undefined8 *)&_Val_0->field_0x8;
             local_38._0_8_ = psVar3 + 1;
             _Whereptr = psVar3 + 1;
           }
@@ -4952,9 +4950,9 @@ _Buynode<std::piecewise_construct_t_const_&,std::tuple<std::basic_string<wchar_t
            *this,_List_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>,void_*>
                  *_Next,
           _List_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>,void_*>
-          *_Prev,piecewise_construct_t *<_Val_0>,
+          *_Prev,piecewise_construct_t *_Val_0,
           tuple<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_&>
-          *<_Val_1>,tuple<> *<_Val_2>)
+          *_Val_1,tuple<> *_Val_2)
 
 {
   _List_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>,void_*>
@@ -4965,7 +4963,7 @@ _Buynode<std::piecewise_construct_t_const_&,std::tuple<std::basic_string<wchar_t
                         *)this,_Next,_Prev);
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-            (&(p_Var1->_Myval).first,(<_Val_1>->_Myfirst)._Val);
+            (&(p_Var1->_Myval).first,(_Val_1->_Myfirst)._Val);
   *(undefined8 *)&(p_Var1->_Myval).second.field_0x10 = 0;
   *(undefined8 *)&(p_Var1->_Myval).second.field_0x18 = 7;
   *(undefined2 *)&(p_Var1->_Myval).second = 0;
@@ -4985,9 +4983,9 @@ _Buynode<std::piecewise_construct_t_const_&,std::tuple<std::basic_string<wchar_t
            *this,_List_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::tournaments::tournament_team_result>,void_*>
                  *_Next,
           _List_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::tournaments::tournament_team_result>,void_*>
-          *_Prev,piecewise_construct_t *<_Val_0>,
+          *_Prev,piecewise_construct_t *_Val_0,
           tuple<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_&>
-          *<_Val_1>,tuple<> *<_Val_2>)
+          *_Val_1,tuple<> *_Val_2)
 
 {
   _List_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::tournaments::tournament_team_result>,void_*>
@@ -4998,7 +4996,7 @@ _Buynode<std::piecewise_construct_t_const_&,std::tuple<std::basic_string<wchar_t
                         *)this,_Next,_Prev);
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-            (&(p_Var1->_Myval).first,(<_Val_1>->_Myfirst)._Val);
+            (&(p_Var1->_Myval).first,(_Val_1->_Myfirst)._Val);
   xbox::services::tournaments::tournament_team_result::tournament_team_result
             (&(p_Var1->_Myval).second);
   return p_Var1;
@@ -5054,7 +5052,7 @@ vector<xbox::services::multiplayer::multiplayer_quality_of_service_measurements,
 _Emplace_reallocate<xbox::services::multiplayer::multiplayer_quality_of_service_measurements_const_&>
           (vector<xbox::services::multiplayer::multiplayer_quality_of_service_measurements,std::allocator<xbox::services::multiplayer::multiplayer_quality_of_service_measurements>_>
            *this,multiplayer_quality_of_service_measurements *_Whereptr,
-          multiplayer_quality_of_service_measurements *<_Val_0>)
+          multiplayer_quality_of_service_measurements *_Val_0)
 
 {
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *this_00;
@@ -5119,11 +5117,11 @@ LAB_14315d05e:
             (&(_Dest->m_memberDeviceToken).field_0x0 + uVar4);
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-            (this_00,&<_Val_0>->m_memberDeviceToken);
-  *(long64 *)(this_00 + 1) = (<_Val_0>->m_latency)._MyRep;
-  *(ulong64 *)&this_00[1].field_0x8 = <_Val_0>->m_bandwidthDownInKilobitsPerSecond;
-  *(ulong64 *)&this_00[1].field_0x10 = <_Val_0>->m_bandwidthUpInKilobitsPerSecond;
-  web::json::value::value((value *)&this_00[1].field_0x18,&<_Val_0>->m_customJson);
+            (this_00,&_Val_0->m_memberDeviceToken);
+  *(long64 *)(this_00 + 1) = (_Val_0->m_latency)._MyRep;
+  *(ulong64 *)&this_00[1].field_0x8 = _Val_0->m_bandwidthDownInKilobitsPerSecond;
+  *(ulong64 *)&this_00[1].field_0x10 = _Val_0->m_bandwidthUpInKilobitsPerSecond;
+  web::json::value::value((value *)&this_00[1].field_0x18,&_Val_0->m_customJson);
   pmVar6 = *(multiplayer_quality_of_service_measurements **)&this->field_0x8;
   _First = *(multiplayer_quality_of_service_measurements **)this;
   _Dest_00 = _Dest;

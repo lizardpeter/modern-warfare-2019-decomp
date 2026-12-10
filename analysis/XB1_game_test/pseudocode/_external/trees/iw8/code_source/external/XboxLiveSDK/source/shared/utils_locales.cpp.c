@@ -153,7 +153,7 @@ void __cdecl xbox::services::utils::generate_locales(void)
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *pbVar15;
   ulonglong uVar16;
   undefined1 _First [8];
-  basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *<_Val_0>;
+  basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *_Val_0;
   allocator<wchar_t> *this;
   undefined1 *puVar17;
   void *pvVar18;
@@ -186,8 +186,8 @@ void __cdecl xbox::services::utils::generate_locales(void)
     ;
     pbVar12 = (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
               local_a0._0_8_;
-    <_Val_0> = (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
-               local_78._0_8_;
+    _Val_0 = (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
+             local_78._0_8_;
     do {
       if ((basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)local_a0._8_8_
           == pbVar12) {
@@ -196,7 +196,7 @@ void __cdecl xbox::services::utils::generate_locales(void)
         ::
         _Emplace_reallocate<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_&>
                   ((vector<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::allocator<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>
-                    *)local_a8,pbVar12,<_Val_0>);
+                    *)local_a8,pbVar12,_Val_0);
         pbVar12 = (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
                   local_a0._0_8_;
       }
@@ -206,16 +206,16 @@ void __cdecl xbox::services::utils::generate_locales(void)
         ::
         construct<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_&>
                   ((allocator<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>
-                    *)local_a8,pbVar12,<_Val_0>);
+                    *)local_a8,pbVar12,_Val_0);
         local_a0._0_8_ = pbVar12 + 1;
         pbVar12 = pbVar12 + 1;
       }
-      pbVar9 = <_Val_0>;
-      if (7 < *(ulonglong *)&<_Val_0>->field_0x18) {
+      pbVar9 = _Val_0;
+      if (7 < *(ulonglong *)&_Val_0->field_0x18) {
         pbVar9 = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)
-                  <_Val_0>;
+                  _Val_0;
       }
-      uVar5 = *(ulonglong *)&<_Val_0>->field_0x10;
+      uVar5 = *(ulonglong *)&_Val_0->field_0x10;
       uVar16 = uVar13;
       if (uVar5 != 0) {
         uVar11 = uVar13;
@@ -253,10 +253,10 @@ joined_r0x0001433c4158:
         if (uVar5 < uVar16) {
           uVar11 = uVar5;
         }
-        pbVar9 = <_Val_0>;
-        if (7 < *(ulonglong *)&<_Val_0>->field_0x18) {
+        pbVar9 = _Val_0;
+        if (7 < *(ulonglong *)&_Val_0->field_0x18) {
           pbVar9 = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)
-                    <_Val_0>;
+                    _Val_0;
         }
         std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::assign
                   (&local_50,(wchar_t *)pbVar9,uVar11);
@@ -296,13 +296,13 @@ joined_r0x0001433c4158:
           }
           ::operator_delete(pvVar8,uVar11);
         }
-        pbVar9 = <_Val_0>;
-        if (7 < *(ulonglong *)&<_Val_0>->field_0x18) {
+        pbVar9 = _Val_0;
+        if (7 < *(ulonglong *)&_Val_0->field_0x18) {
           pbVar9 = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)
-                    <_Val_0>;
+                    _Val_0;
         }
         uVar11 = uVar16 - 1;
-        uVar5 = *(ulonglong *)&<_Val_0>->field_0x10;
+        uVar5 = *(ulonglong *)&_Val_0->field_0x10;
         uVar16 = uVar13;
         if (uVar5 != 0) {
           if (uVar5 - 1 < uVar11) {
@@ -332,10 +332,10 @@ joined_r0x0001433c4158:
         }
         goto joined_r0x0001433c4158;
       }
-      <_Val_0> = <_Val_0> + 1;
+      _Val_0 = _Val_0 + 1;
       pbVar9 = (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)local_a8;
-    } while (<_Val_0> !=
-             (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)uVar4);
+    } while (_Val_0 != (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
+                       uVar4);
   }
   local_90 = pbVar9;
   pbVar9 = local_90;
@@ -608,7 +608,7 @@ _Default_allocator_traits<std::allocator<std::basic_string<wchar_t,std::char_tra
 construct<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_&>
           (allocator<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>
            *__formal,basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *_Ptr,
-          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *<_Args_0>)
+          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *_Args_0)
 
 {
   ulonglong uVar1;
@@ -618,14 +618,13 @@ construct<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wch
   
   *(undefined8 *)&_Ptr->field_0x10 = 0;
   *(undefined8 *)&_Ptr->field_0x18 = 0;
-  uVar1 = *(ulonglong *)&<_Args_0>->field_0x10;
-  if (7 < *(ulonglong *)&<_Args_0>->field_0x18) {
-    <_Args_0> = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)
-                 <_Args_0>;
+  uVar1 = *(ulonglong *)&_Args_0->field_0x10;
+  if (7 < *(ulonglong *)&_Args_0->field_0x18) {
+    _Args_0 = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)_Args_0;
   }
   if (uVar1 < 8) {
-    uVar2 = *(undefined8 *)&<_Args_0>->field_0x8;
-    *(undefined8 *)_Ptr = *(undefined8 *)<_Args_0>;
+    uVar2 = *(undefined8 *)&_Args_0->field_0x8;
+    *(undefined8 *)_Ptr = *(undefined8 *)_Args_0;
     *(undefined8 *)&_Ptr->field_0x8 = uVar2;
     *(ulonglong *)&_Ptr->field_0x10 = uVar1;
     *(undefined8 *)&_Ptr->field_0x18 = 7;
@@ -637,7 +636,7 @@ construct<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wch
   }
   _Dst = allocator<wchar_t>::allocate((allocator<wchar_t> *)_Ptr,uVar3 + 1);
   *(wchar_t **)_Ptr = _Dst;
-  memcpy(_Dst,<_Args_0>,uVar1 * 2 + 2);
+  memcpy(_Dst,_Args_0,uVar1 * 2 + 2);
   *(ulonglong *)&_Ptr->field_0x10 = uVar1;
   *(ulonglong *)&_Ptr->field_0x18 = uVar3;
   return;

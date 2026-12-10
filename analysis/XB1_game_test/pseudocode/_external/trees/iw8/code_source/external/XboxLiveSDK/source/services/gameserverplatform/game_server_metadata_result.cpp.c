@@ -2418,7 +2418,7 @@ std::
 vector<xbox::services::game_server_platform::game_server_image_set,std::allocator<xbox::services::game_server_platform::game_server_image_set>_>
 ::_Emplace_reallocate<xbox::services::game_server_platform::game_server_image_set_const_&>
           (vector<xbox::services::game_server_platform::game_server_image_set,std::allocator<xbox::services::game_server_platform::game_server_image_set>_>
-           *this,game_server_image_set *_Whereptr,game_server_image_set *<_Val_0>)
+           *this,game_server_image_set *_Whereptr,game_server_image_set *_Val_0)
 
 {
   ulonglong uVar1;
@@ -2452,7 +2452,7 @@ vector<xbox::services::game_server_platform::game_server_image_set,std::allocato
                     ((allocator<xbox::services::game_server_platform::game_server_image_set> *)this,
                      _Count);
   xbox::services::game_server_platform::game_server_image_set::game_server_image_set
-            (_Dest + lVar4,<_Val_0>);
+            (_Dest + lVar4,_Val_0);
   pgVar6 = *(game_server_image_set **)&this->field_0x8;
   if (_Whereptr == pgVar6) {
     this_00 = _Dest;
@@ -2509,7 +2509,7 @@ std::
 vector<xbox::services::game_server_platform::game_variant,std::allocator<xbox::services::game_server_platform::game_variant>_>
 ::_Emplace_reallocate<xbox::services::game_server_platform::game_variant_const_&>
           (vector<xbox::services::game_server_platform::game_variant,std::allocator<xbox::services::game_server_platform::game_variant>_>
-           *this,game_variant *_Whereptr,game_variant *<_Val_0>)
+           *this,game_variant *_Whereptr,game_variant *_Val_0)
 
 {
   ulonglong uVar1;
@@ -2540,7 +2540,7 @@ vector<xbox::services::game_server_platform::game_variant,std::allocator<xbox::s
   }
   _Dest = allocator<xbox::services::game_server_platform::game_variant>::allocate
                     ((allocator<xbox::services::game_server_platform::game_variant> *)this,_Count);
-  xbox::services::game_server_platform::game_variant::game_variant(_Dest + lVar5,<_Val_0>);
+  xbox::services::game_server_platform::game_variant::game_variant(_Dest + lVar5,_Val_0);
   pgVar7 = *(game_variant **)&this->field_0x8;
   pgVar6 = *(game_variant **)this;
   _Dest_00 = _Dest;
@@ -2591,7 +2591,7 @@ std::
 vector<xbox::services::game_server_platform::game_variant_schema,std::allocator<xbox::services::game_server_platform::game_variant_schema>_>
 ::_Emplace_reallocate<xbox::services::game_server_platform::game_variant_schema_const_&>
           (vector<xbox::services::game_server_platform::game_variant_schema,std::allocator<xbox::services::game_server_platform::game_variant_schema>_>
-           *this,game_variant_schema *_Whereptr,game_variant_schema *<_Val_0>)
+           *this,game_variant_schema *_Whereptr,game_variant_schema *_Val_0)
 
 {
   ulonglong uVar1;
@@ -2628,13 +2628,13 @@ vector<xbox::services::game_server_platform::game_variant_schema,std::allocator<
   pgVar7 = _Dest + lVar6;
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-            (&pgVar7->m_schemaId,&<_Val_0>->m_schemaId);
+            (&pgVar7->m_schemaId,&_Val_0->m_schemaId);
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-            (&pgVar7->m_schemaContent,&<_Val_0>->m_schemaContent);
+            (&pgVar7->m_schemaContent,&_Val_0->m_schemaContent);
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-            (&pgVar7->m_schemaName,&<_Val_0>->m_schemaName);
+            (&pgVar7->m_schemaName,&_Val_0->m_schemaName);
   pgVar5 = *(game_variant_schema **)&this->field_0x8;
   _First = *(game_variant_schema **)this;
   _Dest_00 = _Dest;
@@ -2806,9 +2806,9 @@ _Tree_comp_alloc<std::_Tmap_traits<std::basic_string<wchar_t,std::char_traits<wc
 ::
 _Buynode<std::piecewise_construct_t_const_&,std::tuple<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_&>,std::tuple<>_>
           (_Tree_comp_alloc<std::_Tmap_traits<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,xbox::services::game_server_platform::game_variant_schema,std::less<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>,std::allocator<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>_>,0>_>
-           *this,piecewise_construct_t *<_Val_0>,
+           *this,piecewise_construct_t *_Val_0,
           tuple<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_&>
-          *<_Val_1>,tuple<> *<_Val_2>)
+          *_Val_1,tuple<> *_Val_2)
 
 {
   _Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::game_server_platform::game_variant_schema>,void_*>
@@ -2819,7 +2819,7 @@ _Buynode<std::piecewise_construct_t_const_&,std::tuple<std::basic_string<wchar_t
   p_Var1->_Isnil = '\0';
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-            (&(p_Var1->_Myval).first,(<_Val_1>->_Myfirst)._Val);
+            (&(p_Var1->_Myval).first,(_Val_1->_Myfirst)._Val);
   xbox::services::game_server_platform::game_variant_schema::game_variant_schema
             (&(p_Var1->_Myval).second);
   return p_Var1;

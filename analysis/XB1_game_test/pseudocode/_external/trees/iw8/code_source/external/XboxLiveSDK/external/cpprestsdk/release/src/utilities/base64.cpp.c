@@ -442,7 +442,7 @@ basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> * __thi
 std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
 _Reallocate_grow_by<<lambda_25953b27f3c43b57ba59f021c7f225c5>,wchar_t>
           (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *this,
-          ulong64 _Size_increase,<lambda_25953b27f3c43b57ba59f021c7f225c5> _Fn,wchar_t <_Args_0>)
+          ulong64 _Size_increase,<lambda_25953b27f3c43b57ba59f021c7f225c5> _Fn,wchar_t _Args_0)
 
 {
   longlong lVar1;
@@ -490,14 +490,14 @@ _Reallocate_grow_by<<lambda_25953b27f3c43b57ba59f021c7f225c5>,wchar_t>
   *(ulonglong *)&this->field_0x18 = uVar6;
   if (uVar2 < 8) {
     memcpy(_Dst,this,_Size);
-    *(wchar_t *)(_Size + (longlong)_Dst) = <_Args_0>;
+    *(wchar_t *)(_Size + (longlong)_Dst) = _Args_0;
     *(undefined2 *)(_Size + 2 + (longlong)_Dst) = 0;
   }
   else {
     pvVar3 = *(void **)this;
     memcpy(_Dst,pvVar3,_Size);
     uVar6 = uVar2 * 2 + 2;
-    *(wchar_t *)(_Size + (longlong)_Dst) = <_Args_0>;
+    *(wchar_t *)(_Size + (longlong)_Dst) = _Args_0;
     *(undefined2 *)(_Size + 2 + (longlong)_Dst) = 0;
     ptr = pvVar3;
     if (0xfff < uVar6) {

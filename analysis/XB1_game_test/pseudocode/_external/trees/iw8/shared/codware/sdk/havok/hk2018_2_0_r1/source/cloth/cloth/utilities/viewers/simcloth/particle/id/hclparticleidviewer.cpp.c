@@ -1322,12 +1322,12 @@ void __thiscall hclParticleIdViewer::worldRemovedCallback(hclParticleIdViewer *t
 
 ulong64 __cdecl
 hkPack::Pack<unsigned___int64,unsigned_char,hkPack::hkPackInt<14>,unsigned_short>
-          (uchar *head,hkPackInt<14> *<tail_0>,ushort *<tail_1>)
+          (uchar *head,hkPackInt<14> *tail_0,ushort *tail_1)
 
 {
   ulong64 uVar1;
   
-  uVar1 = Pack<unsigned___int64,hkPack::hkPackInt<14>,unsigned_short>(<tail_0>,<tail_1>);
+  uVar1 = Pack<unsigned___int64,hkPack::hkPackInt<14>,unsigned_short>(tail_0,tail_1);
   return uVar1 + (ulonglong)*head * 0x40000000;
 }
 
@@ -1336,12 +1336,12 @@ hkPack::Pack<unsigned___int64,unsigned_char,hkPack::hkPackInt<14>,unsigned_short
 
 ulong64 __cdecl
 hkPack::Pack<unsigned___int64,hkPack::hkPackInt<14>,unsigned_short>
-          (hkPackInt<14> *head,ushort *<tail_0>)
+          (hkPackInt<14> *head,ushort *tail_0)
 
 {
   ulong64 uVar1;
   
-  uVar1 = Pack<unsigned___int64,unsigned_short>(<tail_0>);
+  uVar1 = Pack<unsigned___int64,unsigned_short>(tail_0);
   return uVar1 + head->m_value * 0x10000;
 }
 

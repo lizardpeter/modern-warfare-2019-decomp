@@ -994,9 +994,9 @@ xbox::services::leaderboard::serializers::deserialize_result
   value_type vVar7;
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *pbVar8;
   value vVar9;
-  leaderboard_column *<_Val_0>;
+  leaderboard_column *_Val_0;
   leaderboard_column *plVar10;
-  leaderboard_row *<_Val_0>_00;
+  leaderboard_row *_Val_0_00;
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *display_name;
   leaderboard_result *__that;
   short *psVar11;
@@ -1351,42 +1351,42 @@ xbox::services::leaderboard::serializers::deserialize_result
       uVar15 = local_720;
       _Whereptr_00 = (leaderboard_column *)local_790._8_8_;
       do {
-        <_Val_0> = deserialize_column((leaderboard_column *)local_2d8,(value *)uVar15,&local_7c8);
+        _Val_0 = deserialize_column((leaderboard_column *)local_2d8,(value *)uVar15,&local_7c8);
         if (plVar10 == _Whereptr_00) {
           std::
           vector<xbox::services::leaderboard::leaderboard_column,std::allocator<xbox::services::leaderboard::leaderboard_column>_>
           ::_Emplace_reallocate<xbox::services::leaderboard::leaderboard_column>
                     ((vector<xbox::services::leaderboard::leaderboard_column,std::allocator<xbox::services::leaderboard::leaderboard_column>_>
-                      *)local_790,_Whereptr_00,<_Val_0>);
+                      *)local_790,_Whereptr_00,_Val_0);
           _Whereptr_00 = (leaderboard_column *)local_790._8_8_;
           plVar10 = local_780;
         }
         else {
           *(undefined8 *)&(_Whereptr_00->m_displayName).field_0x10 = 0;
           *(undefined8 *)&(_Whereptr_00->m_displayName).field_0x18 = 0;
-          uVar22 = *(undefined8 *)&(<_Val_0>->m_displayName).field_0x8;
-          uVar2 = *(undefined8 *)&(<_Val_0>->m_displayName).field_0x10;
-          uVar3 = *(undefined8 *)&(<_Val_0>->m_displayName).field_0x18;
-          *(undefined8 *)&_Whereptr_00->m_displayName = *(undefined8 *)&<_Val_0>->m_displayName;
+          uVar22 = *(undefined8 *)&(_Val_0->m_displayName).field_0x8;
+          uVar2 = *(undefined8 *)&(_Val_0->m_displayName).field_0x10;
+          uVar3 = *(undefined8 *)&(_Val_0->m_displayName).field_0x18;
+          *(undefined8 *)&_Whereptr_00->m_displayName = *(undefined8 *)&_Val_0->m_displayName;
           *(undefined8 *)&(_Whereptr_00->m_displayName).field_0x8 = uVar22;
           *(undefined8 *)&(_Whereptr_00->m_displayName).field_0x10 = uVar2;
           *(undefined8 *)&(_Whereptr_00->m_displayName).field_0x18 = uVar3;
-          *(undefined8 *)&(<_Val_0>->m_displayName).field_0x10 = 0;
-          *(undefined8 *)&(<_Val_0>->m_displayName).field_0x18 = 7;
-          *(undefined2 *)&<_Val_0>->m_displayName = 0;
+          *(undefined8 *)&(_Val_0->m_displayName).field_0x10 = 0;
+          *(undefined8 *)&(_Val_0->m_displayName).field_0x18 = 7;
+          *(undefined2 *)&_Val_0->m_displayName = 0;
           *(undefined8 *)&(_Whereptr_00->m_statName).field_0x10 = 0;
           *(undefined8 *)&(_Whereptr_00->m_statName).field_0x18 = 0;
-          uVar22 = *(undefined8 *)&(<_Val_0>->m_statName).field_0x8;
-          uVar2 = *(undefined8 *)&(<_Val_0>->m_statName).field_0x10;
-          uVar3 = *(undefined8 *)&(<_Val_0>->m_statName).field_0x18;
-          *(undefined8 *)&_Whereptr_00->m_statName = *(undefined8 *)&<_Val_0>->m_statName;
+          uVar22 = *(undefined8 *)&(_Val_0->m_statName).field_0x8;
+          uVar2 = *(undefined8 *)&(_Val_0->m_statName).field_0x10;
+          uVar3 = *(undefined8 *)&(_Val_0->m_statName).field_0x18;
+          *(undefined8 *)&_Whereptr_00->m_statName = *(undefined8 *)&_Val_0->m_statName;
           *(undefined8 *)&(_Whereptr_00->m_statName).field_0x8 = uVar22;
           *(undefined8 *)&(_Whereptr_00->m_statName).field_0x10 = uVar2;
           *(undefined8 *)&(_Whereptr_00->m_statName).field_0x18 = uVar3;
-          *(undefined8 *)&(<_Val_0>->m_statName).field_0x10 = 0;
-          *(undefined8 *)&(<_Val_0>->m_statName).field_0x18 = 7;
-          *(undefined2 *)&<_Val_0>->m_statName = 0;
-          _Whereptr_00->m_stat_type = <_Val_0>->m_stat_type;
+          *(undefined8 *)&(_Val_0->m_statName).field_0x10 = 0;
+          *(undefined8 *)&(_Val_0->m_statName).field_0x18 = 7;
+          *(undefined2 *)&_Val_0->m_statName = 0;
+          _Whereptr_00->m_stat_type = _Val_0->m_stat_type;
           local_790._8_8_ = _Whereptr_00 + 1;
           _Whereptr_00 = _Whereptr_00 + 1;
         }
@@ -1531,13 +1531,13 @@ LAB_1433d18a4:
     pvVar17 = local_688;
     _Whereptr = (leaderboard_row *)local_7a8._8_8_;
     do {
-      <_Val_0>_00 = deserialize_row(&local_288,pvVar17,&local_7c8);
+      _Val_0_00 = deserialize_row(&local_288,pvVar17,&local_7c8);
       if (plVar19 == _Whereptr) {
         std::
         vector<xbox::services::leaderboard::leaderboard_row,std::allocator<xbox::services::leaderboard::leaderboard_row>_>
         ::_Emplace_reallocate<xbox::services::leaderboard::leaderboard_row>
                   ((vector<xbox::services::leaderboard::leaderboard_row,std::allocator<xbox::services::leaderboard::leaderboard_row>_>
-                    *)local_7a8,_Whereptr,<_Val_0>_00);
+                    *)local_7a8,_Whereptr,_Val_0_00);
         _Whereptr = (leaderboard_row *)local_7a8._8_8_;
         plVar19 = local_798;
       }
@@ -1546,7 +1546,7 @@ LAB_1433d18a4:
         _Default_allocator_traits<std::allocator<xbox::services::leaderboard::leaderboard_row>_>::
         construct<xbox::services::leaderboard::leaderboard_row,xbox::services::leaderboard::leaderboard_row>
                   ((allocator<xbox::services::leaderboard::leaderboard_row> *)local_7a8,_Whereptr,
-                   <_Val_0>_00);
+                   _Val_0_00);
         local_7a8._8_8_ = _Whereptr + 1;
         _Whereptr = _Whereptr + 1;
       }
@@ -1720,7 +1720,7 @@ void __cdecl
 std::_Default_allocator_traits<std::allocator<xbox::services::leaderboard::leaderboard_row>_>::
 construct<xbox::services::leaderboard::leaderboard_row,xbox::services::leaderboard::leaderboard_row>
           (allocator<xbox::services::leaderboard::leaderboard_row> *__formal,leaderboard_row *_Ptr,
-          leaderboard_row *<_Args_0>)
+          leaderboard_row *_Args_0)
 
 {
   undefined8 uVar1;
@@ -1729,42 +1729,42 @@ construct<xbox::services::leaderboard::leaderboard_row,xbox::services::leaderboa
   
   *(undefined8 *)&(_Ptr->m_gamertag).field_0x10 = 0;
   *(undefined8 *)&(_Ptr->m_gamertag).field_0x18 = 0;
-  uVar1 = *(undefined8 *)&(<_Args_0>->m_gamertag).field_0x8;
-  uVar2 = *(undefined8 *)&(<_Args_0>->m_gamertag).field_0x10;
-  uVar3 = *(undefined8 *)&(<_Args_0>->m_gamertag).field_0x18;
-  *(undefined8 *)&_Ptr->m_gamertag = *(undefined8 *)&<_Args_0>->m_gamertag;
+  uVar1 = *(undefined8 *)&(_Args_0->m_gamertag).field_0x8;
+  uVar2 = *(undefined8 *)&(_Args_0->m_gamertag).field_0x10;
+  uVar3 = *(undefined8 *)&(_Args_0->m_gamertag).field_0x18;
+  *(undefined8 *)&_Ptr->m_gamertag = *(undefined8 *)&_Args_0->m_gamertag;
   *(undefined8 *)&(_Ptr->m_gamertag).field_0x8 = uVar1;
   *(undefined8 *)&(_Ptr->m_gamertag).field_0x10 = uVar2;
   *(undefined8 *)&(_Ptr->m_gamertag).field_0x18 = uVar3;
-  *(undefined8 *)&(<_Args_0>->m_gamertag).field_0x10 = 0;
-  *(undefined8 *)&(<_Args_0>->m_gamertag).field_0x18 = 7;
-  *(undefined2 *)&<_Args_0>->m_gamertag = 0;
+  *(undefined8 *)&(_Args_0->m_gamertag).field_0x10 = 0;
+  *(undefined8 *)&(_Args_0->m_gamertag).field_0x18 = 7;
+  *(undefined2 *)&_Args_0->m_gamertag = 0;
   *(undefined8 *)&(_Ptr->m_xboxUserId).field_0x10 = 0;
   *(undefined8 *)&(_Ptr->m_xboxUserId).field_0x18 = 0;
-  uVar1 = *(undefined8 *)&(<_Args_0>->m_xboxUserId).field_0x8;
-  uVar2 = *(undefined8 *)&(<_Args_0>->m_xboxUserId).field_0x10;
-  uVar3 = *(undefined8 *)&(<_Args_0>->m_xboxUserId).field_0x18;
-  *(undefined8 *)&_Ptr->m_xboxUserId = *(undefined8 *)&<_Args_0>->m_xboxUserId;
+  uVar1 = *(undefined8 *)&(_Args_0->m_xboxUserId).field_0x8;
+  uVar2 = *(undefined8 *)&(_Args_0->m_xboxUserId).field_0x10;
+  uVar3 = *(undefined8 *)&(_Args_0->m_xboxUserId).field_0x18;
+  *(undefined8 *)&_Ptr->m_xboxUserId = *(undefined8 *)&_Args_0->m_xboxUserId;
   *(undefined8 *)&(_Ptr->m_xboxUserId).field_0x8 = uVar1;
   *(undefined8 *)&(_Ptr->m_xboxUserId).field_0x10 = uVar2;
   *(undefined8 *)&(_Ptr->m_xboxUserId).field_0x18 = uVar3;
-  *(undefined8 *)&(<_Args_0>->m_xboxUserId).field_0x10 = 0;
-  *(undefined8 *)&(<_Args_0>->m_xboxUserId).field_0x18 = 7;
-  *(undefined2 *)&<_Args_0>->m_xboxUserId = 0;
-  _Ptr->m_percentile = <_Args_0>->m_percentile;
-  _Ptr->m_rank = <_Args_0>->m_rank;
+  *(undefined8 *)&(_Args_0->m_xboxUserId).field_0x10 = 0;
+  *(undefined8 *)&(_Args_0->m_xboxUserId).field_0x18 = 7;
+  *(undefined2 *)&_Args_0->m_xboxUserId = 0;
+  _Ptr->m_percentile = _Args_0->m_percentile;
+  _Ptr->m_rank = _Args_0->m_rank;
   *(undefined8 *)&_Ptr->m_columnValues = 0;
   *(undefined8 *)&(_Ptr->m_columnValues).field_0x8 = 0;
   *(undefined8 *)&(_Ptr->m_columnValues).field_0x10 = 0;
-  *(undefined8 *)&_Ptr->m_columnValues = *(undefined8 *)&<_Args_0>->m_columnValues;
+  *(undefined8 *)&_Ptr->m_columnValues = *(undefined8 *)&_Args_0->m_columnValues;
   *(undefined8 *)&(_Ptr->m_columnValues).field_0x8 =
-       *(undefined8 *)&(<_Args_0>->m_columnValues).field_0x8;
+       *(undefined8 *)&(_Args_0->m_columnValues).field_0x8;
   *(undefined8 *)&(_Ptr->m_columnValues).field_0x10 =
-       *(undefined8 *)&(<_Args_0>->m_columnValues).field_0x10;
-  *(undefined8 *)&<_Args_0>->m_columnValues = 0;
-  *(undefined8 *)&(<_Args_0>->m_columnValues).field_0x8 = 0;
-  *(undefined8 *)&(<_Args_0>->m_columnValues).field_0x10 = 0;
-  web::json::value::value(&_Ptr->m_metadata,&<_Args_0>->m_metadata);
+       *(undefined8 *)&(_Args_0->m_columnValues).field_0x10;
+  *(undefined8 *)&_Args_0->m_columnValues = 0;
+  *(undefined8 *)&(_Args_0->m_columnValues).field_0x8 = 0;
+  *(undefined8 *)&(_Args_0->m_columnValues).field_0x10 = 0;
+  web::json::value::value(&_Ptr->m_metadata,&_Args_0->m_metadata);
   return;
 }
 
@@ -1776,7 +1776,7 @@ std::
 vector<xbox::services::leaderboard::leaderboard_row,std::allocator<xbox::services::leaderboard::leaderboard_row>_>
 ::_Emplace_reallocate<xbox::services::leaderboard::leaderboard_row>
           (vector<xbox::services::leaderboard::leaderboard_row,std::allocator<xbox::services::leaderboard::leaderboard_row>_>
-           *this,leaderboard_row *_Whereptr,leaderboard_row *<_Val_0>)
+           *this,leaderboard_row *_Whereptr,leaderboard_row *_Val_0)
 
 {
   ulonglong uVar1;
@@ -1811,8 +1811,7 @@ vector<xbox::services::leaderboard::leaderboard_row,std::allocator<xbox::service
   lVar5 = lVar3 * 0x70;
   _Default_allocator_traits<std::allocator<xbox::services::leaderboard::leaderboard_row>_>::
   construct<xbox::services::leaderboard::leaderboard_row,xbox::services::leaderboard::leaderboard_row>
-            ((allocator<xbox::services::leaderboard::leaderboard_row> *)this,plVar4 + lVar3,<_Val_0>
-            );
+            ((allocator<xbox::services::leaderboard::leaderboard_row> *)this,plVar4 + lVar3,_Val_0);
   plVar8 = *(leaderboard_row **)&this->field_0x8;
   if (_Whereptr == plVar8) {
     plVar6 = *(leaderboard_row **)this;
@@ -1927,7 +1926,7 @@ emplace<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::alloc
            *this,_Vector_const_iterator<std::_Vector_val<std::_Simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,web::json::value>_>_>_>
                  _Where,
           pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,web::json::value>
-          *<_Val_0>)
+          *_Val_0)
 
 {
   undefined8 *puVar1;
@@ -1959,12 +1958,12 @@ emplace<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::alloc
   if (*(pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,web::json::value>
         **)&this->field_0x10 == ppVar7) {
     ppVar7 = _Emplace_reallocate<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,web::json::value>_>
-                       (this,<_Val_0>,in_R9);
+                       (this,_Val_0,in_R9);
     *(pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,web::json::value>
       **)&(_Where._Ptr)->first = ppVar7;
   }
   else {
-    if (<_Val_0> == ppVar7) {
+    if (_Val_0 == ppVar7) {
       *(undefined8 *)&(ppVar7->first).field_0x10 = 0;
       *(undefined8 *)&(ppVar7->first).field_0x18 = 0;
       uVar4 = *(undefined8 *)&(in_R9->first).field_0x8;
@@ -2005,7 +2004,7 @@ emplace<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::alloc
       *(undefined2 *)&ppVar2->first = 0;
       web::json::value::value(&ppVar7->second,&ppVar7[-1].second);
       *(longlong *)&this->field_0x8 = *(longlong *)&this->field_0x8 + 0x28;
-      if (<_Val_0> != ppVar2) {
+      if (_Val_0 != ppVar2) {
         lVar11 = (longlong)ppVar7 - (longlong)ppVar2;
         do {
           puVar1 = puVar10 + -5;
@@ -2043,22 +2042,21 @@ emplace<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::alloc
           web::json::value::operator=
                     ((value *)(lVar11 + 8 + (longlong)puVar1),(value *)(puVar10 + -4));
           puVar10 = puVar1;
-        } while (<_Val_0> != ppVar7);
+        } while (_Val_0 != ppVar7);
       }
-      if (<_Val_0> !=
-          (pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,web::json::value>
-           *)local_68) {
+      if (_Val_0 != (pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,web::json::value>
+                     *)local_68) {
         basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::_Tidy_deallocate
-                  (&<_Val_0>->first);
-        *(void **)&<_Val_0>->first = local_68[0];
-        *(void **)&(<_Val_0>->first).field_0x8 = local_68[1];
-        *(undefined8 *)&(<_Val_0>->first).field_0x10 = uStack_58;
-        *(ulonglong *)&(<_Val_0>->first).field_0x18 = uStack_50;
+                  (&_Val_0->first);
+        *(void **)&_Val_0->first = local_68[0];
+        *(void **)&(_Val_0->first).field_0x8 = local_68[1];
+        *(undefined8 *)&(_Val_0->first).field_0x10 = uStack_58;
+        *(ulonglong *)&(_Val_0->first).field_0x18 = uStack_50;
         uStack_58 = 0;
         uStack_50 = 7;
         local_68[0] = (void *)((ulonglong)local_68[0] & 0xffffffffffff0000);
       }
-      web::json::value::operator=(&<_Val_0>->second,&local_48);
+      web::json::value::operator=(&_Val_0->second,&local_48);
       if (local_48.m_value !=
           (unique_ptr<web::json::details::_Value,std::default_delete<web::json::details::_Value>_>)
           0x0) {
@@ -2080,7 +2078,7 @@ LAB_1433d05f4:
       }
     }
     *(pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,web::json::value>
-      **)&(_Where._Ptr)->first = <_Val_0>;
+      **)&(_Where._Ptr)->first = _Val_0;
   }
   return (_Vector_iterator<std::_Vector_val<std::_Simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,web::json::value>_>_>_>
           )_Where._Ptr;

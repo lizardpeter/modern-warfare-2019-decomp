@@ -1740,12 +1740,12 @@ ulong64 __cdecl hkPack::Pack<unsigned___int64,hkPack::hkPackInt<6>_>(hkPackInt<6
 
 ulong64 __cdecl
 hkPack::Pack<unsigned___int64,hkPack::hkPackInt<6>,unsigned_short>
-          (hkPackInt<6> *head,ushort *<tail_0>)
+          (hkPackInt<6> *head,ushort *tail_0)
 
 {
   ulong64 uVar1;
   
-  uVar1 = Pack<unsigned___int64,unsigned_short>(<tail_0>);
+  uVar1 = Pack<unsigned___int64,unsigned_short>(tail_0);
   return uVar1 + head->m_value * 0x10000;
 }
 
@@ -1897,11 +1897,11 @@ hclWorldInspectorViewerEx::onClothViewerOptionsTweaked
 
 void __cdecl
 hkPack::Unpack<unsigned___int64,unsigned_char,unsigned_short>
-          (ulong64 *pack,uchar *head,ushort *<tail_0>)
+          (ulong64 *pack,uchar *head,ushort *tail_0)
 
 {
   *head = (uchar)((uint)(int)*pack >> 0x10);
-  Unpack<unsigned___int64,unsigned_short>(pack,<tail_0>);
+  Unpack<unsigned___int64,unsigned_short>(pack,tail_0);
   return;
 }
 
@@ -1910,11 +1910,11 @@ hkPack::Unpack<unsigned___int64,unsigned_char,unsigned_short>
 
 void __cdecl
 hkPack::Unpack<unsigned___int64,unsigned_char,hkPack::hkPackInt<6>_>
-          (ulong64 *pack,uchar *head,hkPackInt<6> *<tail_0>)
+          (ulong64 *pack,uchar *head,hkPackInt<6> *tail_0)
 
 {
   *head = (uchar)((uint)*pack >> 6);
-  Unpack<unsigned___int64,hkPack::hkPackInt<6>_>(pack,<tail_0>);
+  Unpack<unsigned___int64,hkPack::hkPackInt<6>_>(pack,tail_0);
   return;
 }
 

@@ -366,14 +366,14 @@ web::json::details::append_escape_string<char>
           basic_string<char,std::char_traits<char>,std::allocator<char>_> *escaped)
 
 {
-  char <_Args_0>;
+  char _Args_0;
   longlong lVar1;
   basic_string<char,std::char_traits<char>,std::allocator<char>_> *pbVar2;
   basic_string<char,std::char_traits<char>,std::allocator<char>_> *pbVar3;
   ulonglong uVar4;
   ulonglong uVar5;
   basic_string<char,std::char_traits<char>,std::allocator<char>_> *pbVar6;
-  byte <_Args_0>_00;
+  byte _Args_0_00;
   
   pbVar3 = escaped;
   pbVar6 = escaped;
@@ -387,8 +387,8 @@ web::json::details::append_escape_string<char>
                   (&pbVar3->field_0x0 + lVar1)) {
       return;
     }
-    <_Args_0>_00 = *(byte *)pbVar6;
-    switch(<_Args_0>_00) {
+    _Args_0_00 = *(byte *)pbVar6;
+    switch(_Args_0_00) {
     case 8:
       uVar4 = *(ulonglong *)&str->field_0x10;
       if (uVar4 < *(ulonglong *)&str->field_0x18) {
@@ -414,11 +414,11 @@ web::json::details::append_escape_string<char>
         *(undefined2 *)(&pbVar2->field_0x0 + uVar4) = 0x62;
       }
       else {
-        <_Args_0>_00 = 0x62;
+        _Args_0_00 = 0x62;
 LAB_14310afd1:
         std::basic_string<char,std::char_traits<char>,std::allocator<char>_>::
         _Reallocate_grow_by<<lambda_319d5e083f45f90dcdce5dce53cbb275>,char>
-                  (str,1,(<lambda_319d5e083f45f90dcdce5dce53cbb275>)0x0,<_Args_0>_00);
+                  (str,1,(<lambda_319d5e083f45f90dcdce5dce53cbb275>)0x0,_Args_0_00);
       }
       break;
     case 9:
@@ -438,7 +438,7 @@ LAB_14310afd1:
       }
       uVar4 = *(ulonglong *)&str->field_0x10;
       if (*(ulonglong *)&str->field_0x18 <= uVar4) {
-        <_Args_0>_00 = 0x74;
+        _Args_0_00 = 0x74;
         goto LAB_14310afd1;
       }
       *(ulonglong *)&str->field_0x10 = uVar4 + 1;
@@ -465,7 +465,7 @@ LAB_14310afd1:
       }
       uVar4 = *(ulonglong *)&str->field_0x10;
       if (*(ulonglong *)&str->field_0x18 <= uVar4) {
-        <_Args_0>_00 = 0x6e;
+        _Args_0_00 = 0x6e;
         goto LAB_14310afd1;
       }
       *(ulonglong *)&str->field_0x10 = uVar4 + 1;
@@ -478,7 +478,7 @@ LAB_14310afd1:
     default:
       uVar4 = *(ulonglong *)&str->field_0x10;
       uVar5 = *(ulonglong *)&str->field_0x18;
-      if (<_Args_0>_00 < 0x20) {
+      if (_Args_0_00 < 0x20) {
         if (uVar4 < uVar5) {
           *(ulonglong *)&str->field_0x10 = uVar4 + 1;
           pbVar2 = str;
@@ -535,24 +535,24 @@ LAB_14310afd1:
                     (str,1,(<lambda_319d5e083f45f90dcdce5dce53cbb275>)0x0,'0');
         }
         uVar4 = *(ulonglong *)&str->field_0x10;
-        <_Args_0> = "0123456789ABCDEF"[*(byte *)pbVar6 >> 4];
+        _Args_0 = "0123456789ABCDEF"[*(byte *)pbVar6 >> 4];
         if (uVar4 < *(ulonglong *)&str->field_0x18) {
           *(ulonglong *)&str->field_0x10 = uVar4 + 1;
           pbVar2 = str;
           if (0xf < *(ulonglong *)&str->field_0x18) {
             pbVar2 = *(basic_string<char,std::char_traits<char>,std::allocator<char>_> **)str;
           }
-          (&pbVar2->field_0x0)[uVar4] = <_Args_0>;
+          (&pbVar2->field_0x0)[uVar4] = _Args_0;
           (&pbVar2->field_0x1)[uVar4] = 0;
         }
         else {
           std::basic_string<char,std::char_traits<char>,std::allocator<char>_>::
           _Reallocate_grow_by<<lambda_319d5e083f45f90dcdce5dce53cbb275>,char>
-                    (str,1,(<lambda_319d5e083f45f90dcdce5dce53cbb275>)0x0,<_Args_0>);
+                    (str,1,(<lambda_319d5e083f45f90dcdce5dce53cbb275>)0x0,_Args_0);
         }
         uVar4 = *(ulonglong *)&str->field_0x10;
         uVar5 = *(ulonglong *)&str->field_0x18;
-        <_Args_0>_00 = "0123456789ABCDEF"[(int)(char)*(byte *)pbVar6 & 0xf];
+        _Args_0_00 = "0123456789ABCDEF"[(int)(char)*(byte *)pbVar6 & 0xf];
       }
       if (uVar5 <= uVar4) goto LAB_14310afd1;
       *(ulonglong *)&str->field_0x10 = uVar4 + 1;
@@ -561,7 +561,7 @@ LAB_14310afd1:
         pbVar2 = *(basic_string<char,std::char_traits<char>,std::allocator<char>_> **)str;
       }
       (&pbVar2->field_0x1)[uVar4] = 0;
-      (&pbVar2->field_0x0)[uVar4] = <_Args_0>_00;
+      (&pbVar2->field_0x0)[uVar4] = _Args_0_00;
       break;
     case 0xc:
       uVar4 = *(ulonglong *)&str->field_0x10;
@@ -580,7 +580,7 @@ LAB_14310afd1:
       }
       uVar4 = *(ulonglong *)&str->field_0x10;
       if (*(ulonglong *)&str->field_0x18 <= uVar4) {
-        <_Args_0>_00 = 0x66;
+        _Args_0_00 = 0x66;
         goto LAB_14310afd1;
       }
       *(ulonglong *)&str->field_0x10 = uVar4 + 1;
@@ -607,7 +607,7 @@ LAB_14310afd1:
       }
       uVar4 = *(ulonglong *)&str->field_0x10;
       if (*(ulonglong *)&str->field_0x18 <= uVar4) {
-        <_Args_0>_00 = 0x72;
+        _Args_0_00 = 0x72;
         goto LAB_14310afd1;
       }
       *(ulonglong *)&str->field_0x10 = uVar4 + 1;
@@ -634,7 +634,7 @@ LAB_14310afd1:
       }
       uVar4 = *(ulonglong *)&str->field_0x10;
       if (*(ulonglong *)&str->field_0x18 <= uVar4) {
-        <_Args_0>_00 = 0x22;
+        _Args_0_00 = 0x22;
         goto LAB_14310afd1;
       }
       *(ulonglong *)&str->field_0x10 = uVar4 + 1;
@@ -661,7 +661,7 @@ LAB_14310afd1:
       }
       uVar4 = *(ulonglong *)&str->field_0x10;
       if (*(ulonglong *)&str->field_0x18 <= uVar4) {
-        <_Args_0>_00 = 0x5c;
+        _Args_0_00 = 0x5c;
         goto LAB_14310afd1;
       }
       *(ulonglong *)&str->field_0x10 = uVar4 + 1;

@@ -1624,12 +1624,12 @@ Platform::Details::__abi_FunctorCapture<<lambda_0fb4f5ff6f1e73e57153a3de207506cc
 void __thiscall
 Platform::Details::
 __abi_FunctorCapture<<lambda_a8fe06598148cf6ce6f408065f84a5c5>,void,Windows::Foundation::IAsyncOperation<Windows::UI::Popups::IUICommand_^>_^,enum_Windows::Foundation::AsyncStatus>
-::Invoke(void *this,IAsyncOperation<Windows::UI::Popups::IUICommand__> *<__args_0>,
-        AsyncStatus <__args_1>)
+::Invoke(void *this,IAsyncOperation<Windows::UI::Popups::IUICommand__> *__args_0,
+        AsyncStatus __args_1)
 
 {
   <lambda_a8fe06598148cf6ce6f408065f84a5c5>::operator()
-            ((void *)((longlong)this + 8),<__args_0>,<__args_1>);
+            ((void *)((longlong)this + 8),__args_0,__args_1);
   return;
 }
 
@@ -4355,7 +4355,7 @@ uchar __thiscall
 std::
 _Func_impl_no_alloc<<lambda_25e5837a2cc2960ceb596c83cd890901>,unsigned_char,Windows::UI::Popups::IUICommand_^>
 ::_Do_call(_Func_impl_no_alloc<<lambda_25e5837a2cc2960ceb596c83cd890901>,unsigned_char,Windows::UI::Popups::IUICommand__>
-           *this,IUICommand **<_Args_0>)
+           *this,IUICommand **_Args_0)
 
 {
   IUICommand *pIVar1;
@@ -4367,7 +4367,7 @@ _Func_impl_no_alloc<<lambda_25e5837a2cc2960ceb596c83cd890901>,unsigned_char,Wind
   undefined8 uVar3;
   
   uVar3 = 0xfffffffffffffffe;
-  pIVar1 = *<_Args_0>;
+  pIVar1 = *_Args_0;
   if (pIVar1 != (IUICommand *)0x0) {
     local_res8 = pIVar1;
     (**(code **)((longlong)*pIVar1 + 8))(pIVar1);
@@ -4393,10 +4393,10 @@ void __thiscall
 std::
 _Func_impl_no_alloc<<lambda_8786b2b242fd80c14feae34ffe240821>,void,Windows::UI::Popups::IUICommand_^>
 ::_Do_call(_Func_impl_no_alloc<<lambda_8786b2b242fd80c14feae34ffe240821>,void,Windows::UI::Popups::IUICommand__>
-           *this,IUICommand **<_Args_0>)
+           *this,IUICommand **_Args_0)
 
 {
-  <lambda_8786b2b242fd80c14feae34ffe240821>::operator()(&this->_Callee,*<_Args_0>);
+  <lambda_8786b2b242fd80c14feae34ffe240821>::operator()(&this->_Callee,*_Args_0);
   return;
 }
 

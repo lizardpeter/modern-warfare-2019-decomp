@@ -6022,8 +6022,8 @@ Concurrency::create_async<<lambda_4e6e2c0eb46968b0d281fd98350b9cc0>_>
 IBuffer * __cdecl
 std::_Invoker_ret<Windows::Storage::Streams::IBuffer_^,0>::
 _Call<<lambda_4e6e2c0eb46968b0d281fd98350b9cc0>_&,Concurrency::progress_reporter<unsigned_int>_const_&>
-          (<lambda_4e6e2c0eb46968b0d281fd98350b9cc0> *<_Vals_0>,
-          progress_reporter<unsigned_int> *<_Vals_1>)
+          (<lambda_4e6e2c0eb46968b0d281fd98350b9cc0> *_Vals_0,
+          progress_reporter<unsigned_int> *_Vals_1)
 
 {
   int *piVar1;
@@ -6041,33 +6041,33 @@ _Call<<lambda_4e6e2c0eb46968b0d281fd98350b9cc0>_&,Concurrency::progress_reporter
   longlong *local_res8;
   void *local_res10;
   
-  lVar5 = *(longlong *)&(<_Vals_1>->_M_dispatcher).field_0x8;
+  lVar5 = *(longlong *)&(_Vals_1->_M_dispatcher).field_0x8;
   plVar10 = (longlong *)0x0;
   if (lVar5 != 0) {
     LOCK();
     piVar1 = (int *)(lVar5 + 8);
     *piVar1 = *piVar1 + 1;
     UNLOCK();
-    plVar10 = *(longlong **)&(<_Vals_1>->_M_dispatcher).field_0x8;
+    plVar10 = *(longlong **)&(_Vals_1->_M_dispatcher).field_0x8;
   }
   local_res8 = (longlong *)0x0;
-  pIVar6 = (<_Vals_0>->pBuffer).ptr_;
+  pIVar6 = (_Vals_0->pBuffer).ptr_;
   (**(code **)*pIVar6)
             (pIVar6,&_GUID_905a0fef_bc53_11df_8c49_001e4fc686da,&local_res8,in_R9,0xfffffffffffffffe
             );
   (**(code **)(*local_res8 + 0x18))(local_res8,&local_res10);
-  pWVar7 = <_Vals_0>->__this;
+  pWVar7 = _Vals_0->__this;
   uVar9 = pWVar7->m_bufferSize - pWVar7->m_position;
-  _Size = (ulonglong)<_Vals_0>->count;
-  if (uVar9 <= <_Vals_0>->count) {
+  _Size = (ulonglong)_Vals_0->count;
+  if (uVar9 <= _Vals_0->count) {
     _Size = uVar9;
   }
   memcpy(local_res10,pWVar7->m_buffer + pWVar7->m_position,_Size);
-  puVar2 = &<_Vals_0>->__this->m_position;
+  puVar2 = &_Vals_0->__this->m_position;
   *puVar2 = *puVar2 + _Size;
-  pIVar6 = (<_Vals_0>->pBuffer).ptr_;
+  pIVar6 = (_Vals_0->pBuffer).ptr_;
   (**(code **)((longlong)*pIVar6 + 0x40))(pIVar6,_Size & 0xffffffff);
-  pIVar8 = (IBuffer *)(<_Vals_0>->pBuffer).ptr_;
+  pIVar8 = (IBuffer *)(_Vals_0->pBuffer).ptr_;
   if (pIVar8 != (IBuffer *)0x0) {
     (**(code **)((longlong)*pIVar8 + 8))(pIVar8);
   }
@@ -8287,7 +8287,7 @@ uchar __thiscall
 std::
 _Func_impl_no_alloc<<lambda_325f48a795de792abfb2a185a90e9a19>,unsigned_char,Concurrency::task<Windows::Storage::Streams::IBuffer_^>_>
 ::_Do_call(_Func_impl_no_alloc<<lambda_325f48a795de792abfb2a185a90e9a19>,unsigned_char,Concurrency::task<Windows::Storage::Streams::IBuffer__>_>
-           *this,task<Windows::Storage::Streams::IBuffer__> *<_Args_0>)
+           *this,task<Windows::Storage::Streams::IBuffer__> *_Args_0)
 
 {
   longlong *plVar1;
@@ -8301,10 +8301,10 @@ _Func_impl_no_alloc<<lambda_325f48a795de792abfb2a185a90e9a19>,unsigned_char,Conc
   undefined8 local_20;
   longlong *plStack_18;
   
-  local_20 = *(undefined8 *)&<_Args_0>->_M_Impl;
-  plVar4 = *(longlong **)&(<_Args_0>->_M_Impl).field_0x8;
-  *(undefined8 *)&<_Args_0>->_M_Impl = 0;
-  *(undefined8 *)&(<_Args_0>->_M_Impl).field_0x8 = 0;
+  local_20 = *(undefined8 *)&_Args_0->_M_Impl;
+  plVar4 = *(longlong **)&(_Args_0->_M_Impl).field_0x8;
+  *(undefined8 *)&_Args_0->_M_Impl = 0;
+  *(undefined8 *)&(_Args_0->_M_Impl).field_0x8 = 0;
   if (plVar4 != (longlong *)0x0) {
     LOCK();
     *(int *)(plVar4 + 1) = (int)plVar4[1] + 1;
@@ -8377,14 +8377,14 @@ IBuffer * __thiscall
 std::
 _Func_impl_no_alloc<<lambda_4e6e2c0eb46968b0d281fd98350b9cc0>,Windows::Storage::Streams::IBuffer_^,Concurrency::progress_reporter<unsigned_int>_const_&>
 ::_Do_call(_Func_impl_no_alloc<<lambda_4e6e2c0eb46968b0d281fd98350b9cc0>,Windows::Storage::Streams::IBuffer__,Concurrency::progress_reporter<unsigned_int>_const_&>
-           *this,progress_reporter<unsigned_int> *<_Args_0>)
+           *this,progress_reporter<unsigned_int> *_Args_0)
 
 {
   IBuffer *pIVar1;
   
   pIVar1 = _Invoker_ret<Windows::Storage::Streams::IBuffer_^,0>::
            _Call<<lambda_4e6e2c0eb46968b0d281fd98350b9cc0>_&,Concurrency::progress_reporter<unsigned_int>_const_&>
-                     (&this->_Callee,<_Args_0>);
+                     (&this->_Callee,_Args_0);
   return pIVar1;
 }
 
@@ -8395,15 +8395,15 @@ void __thiscall
 std::
 _Func_impl_no_alloc<<lambda_a953d1bbbd21415edf8b1e031d020a05>,void,Concurrency::task<Windows::Storage::Streams::IBuffer_^>_>
 ::_Do_call(_Func_impl_no_alloc<<lambda_a953d1bbbd21415edf8b1e031d020a05>,void,Concurrency::task<Windows::Storage::Streams::IBuffer__>_>
-           *this,task<Windows::Storage::Streams::IBuffer__> *<_Args_0>)
+           *this,task<Windows::Storage::Streams::IBuffer__> *_Args_0)
 
 {
   task<Windows::Storage::Streams::IBuffer__> local_20 [2];
   
-  local_20[0]._M_Impl._0_8_ = *(undefined8 *)&<_Args_0>->_M_Impl;
-  local_20[0]._M_Impl._8_8_ = *(undefined8 *)&(<_Args_0>->_M_Impl).field_0x8;
-  *(undefined8 *)&<_Args_0>->_M_Impl = 0;
-  *(undefined8 *)&(<_Args_0>->_M_Impl).field_0x8 = 0;
+  local_20[0]._M_Impl._0_8_ = *(undefined8 *)&_Args_0->_M_Impl;
+  local_20[0]._M_Impl._8_8_ = *(undefined8 *)&(_Args_0->_M_Impl).field_0x8;
+  *(undefined8 *)&_Args_0->_M_Impl = 0;
+  *(undefined8 *)&(_Args_0->_M_Impl).field_0x8 = 0;
   <lambda_a953d1bbbd21415edf8b1e031d020a05>::operator()(&this->_Callee,local_20);
   return;
 }

@@ -1866,8 +1866,8 @@ LAB_1419d6d7e:
 
 
 // 1419D7DC0  SaveMatchRulesDataToFilesystem  (bgame/bg_matchrules.cpp:1226)
-// decompile failed: Exception while decompiling 1419d7dc0: Decompiler process died
-
+// decompile failed: 
+Low-level Error: Free varnode has multiple descendants
 
 // 1419D4FF0  MatchRules_PrintCurrentIdentifiers  (bgame/bg_matchrules.cpp:1272)
 // global scr_const 14c9b62e8 HighGlobal scr_string_t (4)

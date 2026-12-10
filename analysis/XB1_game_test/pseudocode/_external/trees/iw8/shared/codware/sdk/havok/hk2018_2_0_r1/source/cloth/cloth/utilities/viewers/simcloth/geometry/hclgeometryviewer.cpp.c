@@ -1450,12 +1450,12 @@ void __thiscall hclGeometryViewer::worldRemovedCallback(hclGeometryViewer *this,
 
 ulong64 __cdecl
 hkPack::Pack<unsigned___int64,unsigned_char,hkPack::hkPackInt<14>_>
-          (uchar *head,hkPackInt<14> *<tail_0>)
+          (uchar *head,hkPackInt<14> *tail_0)
 
 {
   ulong64 uVar1;
   
-  uVar1 = Pack<unsigned___int64,hkPack::hkPackInt<14>_>(<tail_0>);
+  uVar1 = Pack<unsigned___int64,hkPack::hkPackInt<14>_>(tail_0);
   return uVar1 + (ulonglong)*head * 0x4000;
 }
 

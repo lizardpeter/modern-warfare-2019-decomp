@@ -2668,11 +2668,11 @@ Platform::Details::
 __abi_FunctorCapture<<lambda_1acd049978c35f6a926c761ec0a5b44f>,void,Windows::Foundation::IAsyncOperation<Windows::Foundation::Collections::IVectorView<Windows::Xbox::Storage::ContainerInfo>_^>_^,enum_Windows::Foundation::AsyncStatus>
 ::Invoke(void *this,
         IAsyncOperation<Windows::Foundation::Collections::IVectorView<Windows::Xbox::Storage::ContainerInfo>__>
-        *<__args_0>,AsyncStatus <__args_1>)
+        *__args_0,AsyncStatus __args_1)
 
 {
   <lambda_1acd049978c35f6a926c761ec0a5b44f>::operator()
-            ((void *)((longlong)this + 8),<__args_0>,<__args_1>);
+            ((void *)((longlong)this + 8),__args_0,__args_1);
   return;
 }
 
@@ -7501,16 +7501,16 @@ std::
 _Func_impl_no_alloc<<lambda_59529e40b094afeae0f07d14bfe6c2f5>,void,Concurrency::task<Windows::Foundation::Collections::IVectorView<Windows::Xbox::Storage::ContainerInfo>_^>_>
 ::_Do_call(_Func_impl_no_alloc<<lambda_59529e40b094afeae0f07d14bfe6c2f5>,void,Concurrency::task<Windows::Foundation::Collections::IVectorView<Windows::Xbox::Storage::ContainerInfo>__>_>
            *this,task<Windows::Foundation::Collections::IVectorView<Windows::Xbox::Storage::ContainerInfo>__>
-                 *<_Args_0>)
+                 *_Args_0)
 
 {
   task<Windows::Foundation::Collections::IVectorView<Windows::Xbox::Storage::ContainerInfo>__>
   local_20 [2];
   
-  local_20[0]._M_Impl._0_8_ = *(undefined8 *)&<_Args_0>->_M_Impl;
-  local_20[0]._M_Impl._8_8_ = *(undefined8 *)&(<_Args_0>->_M_Impl).field_0x8;
-  *(undefined8 *)&<_Args_0>->_M_Impl = 0;
-  *(undefined8 *)&(<_Args_0>->_M_Impl).field_0x8 = 0;
+  local_20[0]._M_Impl._0_8_ = *(undefined8 *)&_Args_0->_M_Impl;
+  local_20[0]._M_Impl._8_8_ = *(undefined8 *)&(_Args_0->_M_Impl).field_0x8;
+  *(undefined8 *)&_Args_0->_M_Impl = 0;
+  *(undefined8 *)&(_Args_0->_M_Impl).field_0x8 = 0;
   <lambda_59529e40b094afeae0f07d14bfe6c2f5>::operator()(&this->_Callee,local_20);
   return;
 }
@@ -7534,16 +7534,15 @@ std::_Func_impl_no_alloc<<lambda_6bae37811781b83443256411c98c1d23>,void>::_Do_ca
 void __thiscall
 std::_Func_impl_no_alloc<<lambda_91eab71ba8f748249691201f4987d98b>,void,Concurrency::task<void>_>::
 _Do_call(_Func_impl_no_alloc<<lambda_91eab71ba8f748249691201f4987d98b>,void,Concurrency::task<void>_>
-         *this,task<void> *<_Args_0>)
+         *this,task<void> *_Args_0)
 
 {
   task<void> local_20 [2];
   
-  local_20[0]._M_unitTask._M_Impl._0_8_ = *(undefined8 *)&(<_Args_0>->_M_unitTask)._M_Impl;
-  local_20[0]._M_unitTask._M_Impl._8_8_ = *(undefined8 *)&(<_Args_0>->_M_unitTask)._M_Impl.field_0x8
-  ;
-  *(undefined8 *)&(<_Args_0>->_M_unitTask)._M_Impl = 0;
-  *(undefined8 *)&(<_Args_0>->_M_unitTask)._M_Impl.field_0x8 = 0;
+  local_20[0]._M_unitTask._M_Impl._0_8_ = *(undefined8 *)&(_Args_0->_M_unitTask)._M_Impl;
+  local_20[0]._M_unitTask._M_Impl._8_8_ = *(undefined8 *)&(_Args_0->_M_unitTask)._M_Impl.field_0x8;
+  *(undefined8 *)&(_Args_0->_M_unitTask)._M_Impl = 0;
+  *(undefined8 *)&(_Args_0->_M_unitTask)._M_Impl.field_0x8 = 0;
   <lambda_91eab71ba8f748249691201f4987d98b>::operator()(&this->_Callee,local_20);
   return;
 }
@@ -7554,16 +7553,15 @@ _Do_call(_Func_impl_no_alloc<<lambda_91eab71ba8f748249691201f4987d98b>,void,Conc
 void __thiscall
 std::_Func_impl_no_alloc<<lambda_a9ac7a0c310a8e05bbfb1c2014b4e7f9>,void,Concurrency::task<void>_>::
 _Do_call(_Func_impl_no_alloc<<lambda_a9ac7a0c310a8e05bbfb1c2014b4e7f9>,void,Concurrency::task<void>_>
-         *this,task<void> *<_Args_0>)
+         *this,task<void> *_Args_0)
 
 {
   task<void> local_20 [2];
   
-  local_20[0]._M_unitTask._M_Impl._0_8_ = *(undefined8 *)&(<_Args_0>->_M_unitTask)._M_Impl;
-  local_20[0]._M_unitTask._M_Impl._8_8_ = *(undefined8 *)&(<_Args_0>->_M_unitTask)._M_Impl.field_0x8
-  ;
-  *(undefined8 *)&(<_Args_0>->_M_unitTask)._M_Impl = 0;
-  *(undefined8 *)&(<_Args_0>->_M_unitTask)._M_Impl.field_0x8 = 0;
+  local_20[0]._M_unitTask._M_Impl._0_8_ = *(undefined8 *)&(_Args_0->_M_unitTask)._M_Impl;
+  local_20[0]._M_unitTask._M_Impl._8_8_ = *(undefined8 *)&(_Args_0->_M_unitTask)._M_Impl.field_0x8;
+  *(undefined8 *)&(_Args_0->_M_unitTask)._M_Impl = 0;
+  *(undefined8 *)&(_Args_0->_M_unitTask)._M_Impl.field_0x8 = 0;
   <lambda_a9ac7a0c310a8e05bbfb1c2014b4e7f9>::operator()(&this->_Callee,local_20);
   return;
 }
@@ -7612,7 +7610,7 @@ uchar __thiscall
 std::
 _Func_impl_no_alloc<<lambda_dfadb08385c0ecb100cd522a7df6a8ea>,unsigned_char,Concurrency::task<void>_>
 ::_Do_call(_Func_impl_no_alloc<<lambda_dfadb08385c0ecb100cd522a7df6a8ea>,unsigned_char,Concurrency::task<void>_>
-           *this,task<void> *<_Args_0>)
+           *this,task<void> *_Args_0)
 
 {
   longlong *plVar1;
@@ -7626,10 +7624,10 @@ _Func_impl_no_alloc<<lambda_dfadb08385c0ecb100cd522a7df6a8ea>,unsigned_char,Conc
   undefined8 local_20;
   longlong *plStack_18;
   
-  local_20 = *(undefined8 *)&(<_Args_0>->_M_unitTask)._M_Impl;
-  plVar4 = *(longlong **)&(<_Args_0>->_M_unitTask)._M_Impl.field_0x8;
-  *(undefined8 *)&(<_Args_0>->_M_unitTask)._M_Impl = 0;
-  *(undefined8 *)&(<_Args_0>->_M_unitTask)._M_Impl.field_0x8 = 0;
+  local_20 = *(undefined8 *)&(_Args_0->_M_unitTask)._M_Impl;
+  plVar4 = *(longlong **)&(_Args_0->_M_unitTask)._M_Impl.field_0x8;
+  *(undefined8 *)&(_Args_0->_M_unitTask)._M_Impl = 0;
+  *(undefined8 *)&(_Args_0->_M_unitTask)._M_Impl.field_0x8 = 0;
   if (plVar4 != (longlong *)0x0) {
     LOCK();
     *(int *)(plVar4 + 1) = (int)plVar4[1] + 1;
@@ -7690,7 +7688,7 @@ std::
 _Func_impl_no_alloc<<lambda_f4496dc72451af812072c4033d37a59f>,unsigned_char,Concurrency::task<Windows::Foundation::Collections::IVectorView<Windows::Xbox::Storage::ContainerInfo>_^>_>
 ::_Do_call(_Func_impl_no_alloc<<lambda_f4496dc72451af812072c4033d37a59f>,unsigned_char,Concurrency::task<Windows::Foundation::Collections::IVectorView<Windows::Xbox::Storage::ContainerInfo>__>_>
            *this,task<Windows::Foundation::Collections::IVectorView<Windows::Xbox::Storage::ContainerInfo>__>
-                 *<_Args_0>)
+                 *_Args_0)
 
 {
   longlong *plVar1;
@@ -7704,10 +7702,10 @@ _Func_impl_no_alloc<<lambda_f4496dc72451af812072c4033d37a59f>,unsigned_char,Conc
   undefined8 local_20;
   longlong *plStack_18;
   
-  local_20 = *(undefined8 *)&<_Args_0>->_M_Impl;
-  plVar4 = *(longlong **)&(<_Args_0>->_M_Impl).field_0x8;
-  *(undefined8 *)&<_Args_0>->_M_Impl = 0;
-  *(undefined8 *)&(<_Args_0>->_M_Impl).field_0x8 = 0;
+  local_20 = *(undefined8 *)&_Args_0->_M_Impl;
+  plVar4 = *(longlong **)&(_Args_0->_M_Impl).field_0x8;
+  *(undefined8 *)&_Args_0->_M_Impl = 0;
+  *(undefined8 *)&(_Args_0->_M_Impl).field_0x8 = 0;
   if (plVar4 != (longlong *)0x0) {
     LOCK();
     *(int *)(plVar4 + 1) = (int)plVar4[1] + 1;

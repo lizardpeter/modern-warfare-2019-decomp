@@ -1226,7 +1226,7 @@ _Emplace_reallocate<std::shared_ptr<Concurrency::details::_Task_impl<xbox::servi
            *this,shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::tournaments::team_request_result>_>_>
                  *_Whereptr,
           shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::tournaments::team_request_result>_>_>
-          *<_Val_0>)
+          *_Val_0)
 
 {
   ulonglong uVar1;
@@ -1296,14 +1296,14 @@ LAB_143445745:
   puVar3 = (undefined8 *)((longlong)&psVar12->field_0x0 + uVar8);
   *puVar3 = 0;
   puVar3[1] = 0;
-  if (*(longlong *)&<_Val_0>->field_0x8 != 0) {
+  if (*(longlong *)&_Val_0->field_0x8 != 0) {
     LOCK();
-    piVar2 = (int *)(*(longlong *)&<_Val_0>->field_0x8 + 8);
+    piVar2 = (int *)(*(longlong *)&_Val_0->field_0x8 + 8);
     *piVar2 = *piVar2 + 1;
     UNLOCK();
   }
-  *puVar3 = *(undefined8 *)<_Val_0>;
-  puVar3[1] = *(undefined8 *)&<_Val_0>->field_0x8;
+  *puVar3 = *(undefined8 *)_Val_0;
+  puVar3[1] = *(undefined8 *)&_Val_0->field_0x8;
   psVar10 = *(shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::tournaments::team_request_result>_>_>
               **)&this->field_0x8;
   psVar13 = *(shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::tournaments::team_request_result>_>_>
@@ -1411,7 +1411,7 @@ std::
 vector<xbox::services::tournaments::team_info,std::allocator<xbox::services::tournaments::team_info>_>
 ::_Emplace_reallocate<xbox::services::tournaments::team_info_const_&>
           (vector<xbox::services::tournaments::team_info,std::allocator<xbox::services::tournaments::team_info>_>
-           *this,team_info *_Whereptr,team_info *<_Val_0>)
+           *this,team_info *_Whereptr,team_info *_Val_0)
 
 {
   ulonglong uVar1;
@@ -1443,7 +1443,7 @@ vector<xbox::services::tournaments::team_info,std::allocator<xbox::services::tou
   ptVar3 = allocator<xbox::services::tournaments::team_info>::allocate
                      ((allocator<xbox::services::tournaments::team_info> *)this,_Count);
   lVar4 = lVar8 * 0x1c8;
-  xbox::services::tournaments::team_info::team_info(ptVar3 + lVar8,<_Val_0>);
+  xbox::services::tournaments::team_info::team_info(ptVar3 + lVar8,_Val_0);
   ptVar6 = *(team_info **)&this->field_0x8;
   if (_Whereptr == ptVar6) {
     ptVar7 = *(team_info **)this;

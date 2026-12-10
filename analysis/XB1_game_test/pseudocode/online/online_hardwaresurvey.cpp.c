@@ -408,7 +408,7 @@ void __cdecl Core_strcpy<65535>(char (*dest) [65535],char *src)
 
 bool __cdecl
 DLog_RecordEvent<4096,char_const_*,char_*,char_const_*,bool>
-          (ulong64 userId,char *name,char *<args_0>,char *<args_1>,char *<args_2>,bool <args_3>)
+          (ulong64 userId,char *name,char *args_0,char *args_1,char *args_2,bool args_3)
 
 {
   bool bVar1;
@@ -425,8 +425,8 @@ DLog_RecordEvent<4096,char_const_*,char_*,char_const_*,bool>
      (bVar1 = DLog_IsActive(), bVar1)) {
     bVar1 = DLog_BeginEvent(&local_1198,name);
     local_1198.autoEndEvent = true;
-    if (((bVar1) && (bVar1 = DLog_String(&local_1198,<args_0>,<args_1>,false), bVar1)) &&
-       ((bVar1 = DLog_Bool(&local_1198,<args_2>,<args_3>), bVar1 &&
+    if (((bVar1) && (bVar1 = DLog_String(&local_1198,args_0,args_1,false), bVar1)) &&
+       ((bVar1 = DLog_Bool(&local_1198,args_2,args_3), bVar1 &&
         (bVar1 = DLog_RecordContext(&local_1198), bVar1)))) {
       return true;
     }
@@ -443,7 +443,7 @@ DLog_RecordEvent<4096,char_const_*,char_*,char_const_*,bool>
 
 bool __cdecl
 DLog_RecordEvent<char_const_*,char_*,char_const_*,bool>
-          (ulong64 userId,char *name,char *<args_0>,char *<args_1>,char *<args_2>,bool <args_3>)
+          (ulong64 userId,char *name,char *args_0,char *args_1,char *args_2,bool args_3)
 
 {
   bool bVar1;
@@ -460,8 +460,8 @@ DLog_RecordEvent<char_const_*,char_*,char_const_*,bool>
      (bVar1 = DLog_IsActive(), bVar1)) {
     bVar1 = DLog_BeginEvent(&local_1198,name);
     local_1198.autoEndEvent = true;
-    if (((bVar1) && (bVar1 = DLog_String(&local_1198,<args_0>,<args_1>,false), bVar1)) &&
-       ((bVar1 = DLog_Bool(&local_1198,<args_2>,<args_3>), bVar1 &&
+    if (((bVar1) && (bVar1 = DLog_String(&local_1198,args_0,args_1,false), bVar1)) &&
+       ((bVar1 = DLog_Bool(&local_1198,args_2,args_3), bVar1 &&
         (bVar1 = DLog_RecordContext(&local_1198), bVar1)))) {
       return true;
     }
@@ -474,8 +474,7 @@ DLog_RecordEvent<char_const_*,char_*,char_const_*,bool>
 
 bool __cdecl
 DLog_Event<char_const_*,char_*,char_const_*,bool>
-          (DLogContext *context,char *name,char *<args_0>,char *<args_1>,char *<args_2>,
-          bool <args_3>)
+          (DLogContext *context,char *name,char *args_0,char *args_1,char *args_2,bool args_3)
 
 {
   bool bVar1;
@@ -484,8 +483,8 @@ DLog_Event<char_const_*,char_*,char_const_*,bool>
   if (bVar1) {
     bVar1 = DLog_BeginEvent(context,name);
     context->autoEndEvent = true;
-    if (((bVar1) && (bVar1 = DLog_String(context,<args_0>,<args_1>,false), bVar1)) &&
-       (bVar1 = DLog_Bool(context,<args_2>,<args_3>), bVar1)) {
+    if (((bVar1) && (bVar1 = DLog_String(context,args_0,args_1,false), bVar1)) &&
+       (bVar1 = DLog_Bool(context,args_2,args_3), bVar1)) {
       return true;
     }
   }

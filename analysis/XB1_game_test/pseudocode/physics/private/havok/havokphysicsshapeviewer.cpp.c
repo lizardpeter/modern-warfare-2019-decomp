@@ -1781,11 +1781,11 @@ ulong64 __cdecl hkPack::Pack<unsigned___int64>(void)
 ulong64 __cdecl
 hkPack::
 Pack<unsigned___int64,hkPack::hkPackInt<1>,hkPack::hkPackInt<7>,hkPack::hkPackInt<8>,hkPack::hkPackInt<18>_>
-          (hkPackInt<1> *head,hkPackInt<7> *<tail_0>,hkPackInt<8> *<tail_1>,hkPackInt<18> *<tail_2>)
+          (hkPackInt<1> *head,hkPackInt<7> *tail_0,hkPackInt<8> *tail_1,hkPackInt<18> *tail_2)
 
 {
-  return ((head->m_value * 0x80 + <tail_0>->m_value) * 0x100 + (ulonglong)<tail_1>->m_value) *
-         0x40000 + <tail_2>->m_value;
+  return ((head->m_value * 0x80 + tail_0->m_value) * 0x100 + (ulonglong)tail_1->m_value) * 0x40000 +
+         tail_2->m_value;
 }
 
 
@@ -1794,12 +1794,12 @@ Pack<unsigned___int64,hkPack::hkPackInt<1>,hkPack::hkPackInt<7>,hkPack::hkPackIn
 ulong64 __cdecl
 hkPack::
 Pack<unsigned___int64,hkPack::hkPackInt<4>,hkPack::hkPackInt<1>,hkPack::hkPackInt<7>,hkPack::hkPackInt<8>,hkPack::hkPackInt<18>_>
-          (hkPackInt<4> *head,hkPackInt<1> *<tail_0>,hkPackInt<7> *<tail_1>,hkPackInt<8> *<tail_2>,
-          hkPackInt<18> *<tail_3>)
+          (hkPackInt<4> *head,hkPackInt<1> *tail_0,hkPackInt<7> *tail_1,hkPackInt<8> *tail_2,
+          hkPackInt<18> *tail_3)
 
 {
-  return (((<tail_0>->m_value + head->m_value * 2) * 0x80 + <tail_1>->m_value) * 0x100 +
-         (ulonglong)<tail_2>->m_value) * 0x40000 + <tail_3>->m_value;
+  return (((tail_0->m_value + head->m_value * 2) * 0x80 + tail_1->m_value) * 0x100 +
+         (ulonglong)tail_2->m_value) * 0x40000 + tail_3->m_value;
 }
 
 
@@ -1807,11 +1807,11 @@ Pack<unsigned___int64,hkPack::hkPackInt<4>,hkPack::hkPackInt<1>,hkPack::hkPackIn
 
 ulong64 __cdecl
 hkPack::Pack<unsigned___int64,hkPack::hkPackInt<7>,hkPack::hkPackInt<8>,hkPack::hkPackInt<18>_>
-          (hkPackInt<7> *head,hkPackInt<8> *<tail_0>,hkPackInt<18> *<tail_1>)
+          (hkPackInt<7> *head,hkPackInt<8> *tail_0,hkPackInt<18> *tail_1)
 
 {
-  return (ulonglong)(CONCAT41(*(undefined4 *)head,<tail_0>->m_value) & 0x7fff) * 0x40000 +
-         <tail_1>->m_value;
+  return (ulonglong)(CONCAT41(*(undefined4 *)head,tail_0->m_value) & 0x7fff) * 0x40000 +
+         tail_1->m_value;
 }
 
 
@@ -1819,10 +1819,10 @@ hkPack::Pack<unsigned___int64,hkPack::hkPackInt<7>,hkPack::hkPackInt<8>,hkPack::
 
 ulong64 __cdecl
 hkPack::Pack<unsigned___int64,hkPack::hkPackInt<8>,hkPack::hkPackInt<18>_>
-          (hkPackInt<8> *head,hkPackInt<18> *<tail_0>)
+          (hkPackInt<8> *head,hkPackInt<18> *tail_0)
 
 {
-  return (ulonglong)head->m_value * 0x40000 + <tail_0>->m_value;
+  return (ulonglong)head->m_value * 0x40000 + tail_0->m_value;
 }
 
 

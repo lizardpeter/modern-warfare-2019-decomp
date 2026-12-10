@@ -5185,7 +5185,7 @@ void __thiscall
 Platform::Details::
 __abi_FunctorCapture<<lambda_d8b229df4d87155506be19efa95b38c7>,void,Platform::Object_^,Windows::Xbox::System::UserAddedEventArgs_^>
 ::Invoke(__abi_FunctorCapture<<lambda_d8b229df4d87155506be19efa95b38c7>,void,Platform::Object__,Windows::Xbox::System::UserAddedEventArgs__>
-         *this,Object *<__args_0>,UserAddedEventArgs *<__args_1>)
+         *this,Object *__args_0,UserAddedEventArgs *__args_1)
 
 {
   Com_Printf(0x19,"User::UserAdded\n");
@@ -5206,17 +5206,17 @@ void __thiscall
 Platform::Details::
 __abi_FunctorCapture<<lambda_f4481f609ef7bf6af2d8940a75e7e15a>,void,Platform::Object_^,Windows::Xbox::System::UserRemovedEventArgs_^>
 ::Invoke(__abi_FunctorCapture<<lambda_f4481f609ef7bf6af2d8940a75e7e15a>,void,Platform::Object__,Windows::Xbox::System::UserRemovedEventArgs__>
-         *this,Object *<__args_0>,UserRemovedEventArgs *<__args_1>)
+         *this,Object *__args_0,UserRemovedEventArgs *__args_1)
 
 {
   User *pUVar1;
   int iVar2;
   User *local_res10;
   
-  local_res10 = (User *)<__args_0>;
+  local_res10 = (User *)__args_0;
   Com_Printf(0x19,"User::UserRemoved\n");
   local_res10 = (User *)0x0;
-  iVar2 = (**(code **)(*(longlong *)<__args_1> + 0x30))(<__args_1>,&local_res10);
+  iVar2 = (**(code **)(*(longlong *)__args_1 + 0x30))(__args_1,&local_res10);
   pUVar1 = local_res10;
   if (iVar2 < 0) {
                     /* WARNING: Subroutine does not return */
@@ -5233,7 +5233,7 @@ __abi_FunctorCapture<<lambda_f4481f609ef7bf6af2d8940a75e7e15a>,void,Platform::Ob
     (**(code **)(*(longlong *)pUVar1 + 0x10))(pUVar1);
   }
   local_res10 = (User *)0x0;
-  iVar2 = (**(code **)(*(longlong *)<__args_1> + 0x30))(<__args_1>,&local_res10);
+  iVar2 = (**(code **)(*(longlong *)__args_1 + 0x30))(__args_1,&local_res10);
   pUVar1 = local_res10;
   if (-1 < iVar2) {
     if (local_res10 != (User *)0x0) {
@@ -5357,7 +5357,7 @@ User ** __thiscall
 std::vector<Windows::Xbox::System::User_^,std::allocator<Windows::Xbox::System::User_^>_>::
 _Emplace_reallocate<Windows::Xbox::System::User___&>
           (vector<Windows::Xbox::System::User__,std::allocator<Windows::Xbox::System::User__>_>
-           *this,User **_Whereptr,User **<_Val_0>)
+           *this,User **_Whereptr,User **_Val_0)
 
 {
   ulonglong uVar1;
@@ -5392,7 +5392,7 @@ _Emplace_reallocate<Windows::Xbox::System::User___&>
   }
   _Dest = allocator<Windows::Xbox::System::User_^>::allocate
                     ((allocator<Windows::Xbox::System::User__> *)this,_Count);
-  pUVar3 = *<_Val_0>;
+  pUVar3 = *_Val_0;
   if (pUVar3 != (User *)0x0) {
     (**(code **)(*(longlong *)pUVar3 + 8))(pUVar3);
   }
@@ -5451,7 +5451,7 @@ UserAndControllerPair ** __thiscall
 std::vector<UserAndControllerPair_^,std::allocator<UserAndControllerPair_^>_>::
 _Emplace_reallocate<UserAndControllerPair___&>
           (vector<UserAndControllerPair__,std::allocator<UserAndControllerPair__>_> *this,
-          UserAndControllerPair **_Whereptr,UserAndControllerPair **<_Val_0>)
+          UserAndControllerPair **_Whereptr,UserAndControllerPair **_Val_0)
 
 {
   ulonglong uVar1;
@@ -5486,7 +5486,7 @@ _Emplace_reallocate<UserAndControllerPair___&>
   }
   _Dest = allocator<UserAndControllerPair_^>::allocate
                     ((allocator<UserAndControllerPair__> *)this,_Count);
-  pUVar3 = *<_Val_0>;
+  pUVar3 = *_Val_0;
   if (pUVar3 != (UserAndControllerPair *)0x0) {
     (**(code **)(pUVar3->_padding_ + 8))(pUVar3);
   }

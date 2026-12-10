@@ -6944,7 +6944,7 @@ _Emplace_reallocate<std::shared_ptr<Concurrency::details::_Task_impl<xbox::servi
            *this,shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::game_server_platform::cluster_result>_>_>
                  *_Whereptr,
           shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::game_server_platform::cluster_result>_>_>
-          *<_Val_0>)
+          *_Val_0)
 
 {
   ulonglong uVar1;
@@ -7014,14 +7014,14 @@ LAB_1432ddb55:
   puVar3 = (undefined8 *)((longlong)&psVar12->field_0x0 + uVar8);
   *puVar3 = 0;
   puVar3[1] = 0;
-  if (*(longlong *)&<_Val_0>->field_0x8 != 0) {
+  if (*(longlong *)&_Val_0->field_0x8 != 0) {
     LOCK();
-    piVar2 = (int *)(*(longlong *)&<_Val_0>->field_0x8 + 8);
+    piVar2 = (int *)(*(longlong *)&_Val_0->field_0x8 + 8);
     *piVar2 = *piVar2 + 1;
     UNLOCK();
   }
-  *puVar3 = *(undefined8 *)<_Val_0>;
-  puVar3[1] = *(undefined8 *)&<_Val_0>->field_0x8;
+  *puVar3 = *(undefined8 *)_Val_0;
+  puVar3[1] = *(undefined8 *)&_Val_0->field_0x8;
   psVar10 = *(shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::game_server_platform::cluster_result>_>_>
               **)&this->field_0x8;
   psVar13 = *(shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::game_server_platform::cluster_result>_>_>
@@ -7134,7 +7134,7 @@ _Emplace_reallocate<std::shared_ptr<Concurrency::details::_Task_impl<xbox::servi
            *this,shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::game_server_platform::game_server_ticket_status>_>_>
                  *_Whereptr,
           shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::game_server_platform::game_server_ticket_status>_>_>
-          *<_Val_0>)
+          *_Val_0)
 
 {
   ulonglong uVar1;
@@ -7204,14 +7204,14 @@ LAB_1432ddeb5:
   puVar3 = (undefined8 *)((longlong)&psVar12->field_0x0 + uVar8);
   *puVar3 = 0;
   puVar3[1] = 0;
-  if (*(longlong *)&<_Val_0>->field_0x8 != 0) {
+  if (*(longlong *)&_Val_0->field_0x8 != 0) {
     LOCK();
-    piVar2 = (int *)(*(longlong *)&<_Val_0>->field_0x8 + 8);
+    piVar2 = (int *)(*(longlong *)&_Val_0->field_0x8 + 8);
     *piVar2 = *piVar2 + 1;
     UNLOCK();
   }
-  *puVar3 = *(undefined8 *)<_Val_0>;
-  puVar3[1] = *(undefined8 *)&<_Val_0>->field_0x8;
+  *puVar3 = *(undefined8 *)_Val_0;
+  puVar3[1] = *(undefined8 *)&_Val_0->field_0x8;
   psVar10 = *(shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::game_server_platform::game_server_ticket_status>_>_>
               **)&this->field_0x8;
   psVar13 = *(shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::game_server_platform::game_server_ticket_status>_>_>
@@ -7319,7 +7319,7 @@ std::
 vector<xbox::services::game_server_platform::quality_of_service_server,std::allocator<xbox::services::game_server_platform::quality_of_service_server>_>
 ::_Emplace_reallocate<xbox::services::game_server_platform::quality_of_service_server_const_&>
           (vector<xbox::services::game_server_platform::quality_of_service_server,std::allocator<xbox::services::game_server_platform::quality_of_service_server>_>
-           *this,quality_of_service_server *_Whereptr,quality_of_service_server *<_Val_0>)
+           *this,quality_of_service_server *_Whereptr,quality_of_service_server *_Val_0)
 
 {
   ulonglong uVar1;
@@ -7356,13 +7356,13 @@ vector<xbox::services::game_server_platform::quality_of_service_server,std::allo
   pqVar7 = _Dest + lVar6;
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-            (&pqVar7->m_serverFullQualifiedDomainName,&<_Val_0>->m_serverFullQualifiedDomainName);
+            (&pqVar7->m_serverFullQualifiedDomainName,&_Val_0->m_serverFullQualifiedDomainName);
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-            (&pqVar7->m_secureDeviceAddressBase64,&<_Val_0>->m_secureDeviceAddressBase64);
+            (&pqVar7->m_secureDeviceAddressBase64,&_Val_0->m_secureDeviceAddressBase64);
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-            (&pqVar7->m_targetLocation,&<_Val_0>->m_targetLocation);
+            (&pqVar7->m_targetLocation,&_Val_0->m_targetLocation);
   pqVar5 = *(quality_of_service_server **)&this->field_0x8;
   _First = *(quality_of_service_server **)this;
   _Dest_00 = _Dest;

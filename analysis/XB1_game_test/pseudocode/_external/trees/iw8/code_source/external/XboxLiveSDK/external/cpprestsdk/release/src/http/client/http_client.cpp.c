@@ -3513,7 +3513,7 @@ vector<std::shared_ptr<web::http::http_pipeline_stage>,std::allocator<std::share
 ::_Emplace_reallocate<std::shared_ptr<web::http::http_pipeline_stage>_const_&>
           (vector<std::shared_ptr<web::http::http_pipeline_stage>,std::allocator<std::shared_ptr<web::http::http_pipeline_stage>_>_>
            *this,shared_ptr<web::http::http_pipeline_stage> *_Whereptr,
-          shared_ptr<web::http::http_pipeline_stage> *<_Val_0>)
+          shared_ptr<web::http::http_pipeline_stage> *_Val_0)
 
 {
   ulonglong uVar1;
@@ -3577,14 +3577,14 @@ LAB_143a25485:
   puVar3 = (undefined8 *)((longlong)&psVar12->field_0x0 + uVar8);
   *puVar3 = 0;
   puVar3[1] = 0;
-  if (*(longlong *)&<_Val_0>->field_0x8 != 0) {
+  if (*(longlong *)&_Val_0->field_0x8 != 0) {
     LOCK();
-    piVar2 = (int *)(*(longlong *)&<_Val_0>->field_0x8 + 8);
+    piVar2 = (int *)(*(longlong *)&_Val_0->field_0x8 + 8);
     *piVar2 = *piVar2 + 1;
     UNLOCK();
   }
-  *puVar3 = *(undefined8 *)<_Val_0>;
-  puVar3[1] = *(undefined8 *)&<_Val_0>->field_0x8;
+  *puVar3 = *(undefined8 *)_Val_0;
+  puVar3[1] = *(undefined8 *)&_Val_0->field_0x8;
   psVar10 = *(shared_ptr<web::http::http_pipeline_stage> **)&this->field_0x8;
   psVar13 = *(shared_ptr<web::http::http_pipeline_stage> **)this;
   if (_Whereptr == psVar10) {

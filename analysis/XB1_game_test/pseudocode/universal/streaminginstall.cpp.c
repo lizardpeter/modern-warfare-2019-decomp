@@ -2577,12 +2577,12 @@ void __thiscall
 Platform::Details::
 __abi_FunctorCapture<void_(__cdecl*)(Windows::Xbox::Management::Deployment::PackageTransferWatcher_^,Windows::Xbox::Management::Deployment::ProgressChangedEventArgs_^),void,Windows::Xbox::Management::Deployment::PackageTransferWatcher_^,Windows::Xbox::Management::Deployment::ProgressChangedEventArgs_^>
 ::Invoke(__abi_FunctorCapture<void_(__cdecl*)(Windows::Xbox::Management::Deployment::PackageTransferWatcher__,Windows::Xbox::Management::Deployment::ProgressChangedEventArgs__),void,Windows::Xbox::Management::Deployment::PackageTransferWatcher__,Windows::Xbox::Management::Deployment::ProgressChangedEventArgs__>
-         *this,PackageTransferWatcher *<__args_0>,ProgressChangedEventArgs *<__args_1>)
+         *this,PackageTransferWatcher *__args_0,ProgressChangedEventArgs *__args_1)
 
 {
                     /* WARNING: Could not recover jumptable at 0x0001418a227c. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  (*this->functor)(<__args_0>,<__args_1>);
+  (*this->functor)(__args_0,__args_1);
   return;
 }
 
@@ -2713,7 +2713,7 @@ undefined * `SI_Fetch_XB3'::__l1::catch_9(undefined8 param_1,longlong param_2)
 
 uint * __thiscall
 std::vector<unsigned_int,std::allocator<unsigned_int>_>::_Emplace_reallocate<unsigned_int_&>
-          (vector<unsigned_int,std::allocator<unsigned_int>_> *this,uint *_Whereptr,uint *<_Val_0>)
+          (vector<unsigned_int,std::allocator<unsigned_int>_> *this,uint *_Whereptr,uint *_Val_0)
 
 {
   ulonglong uVar1;
@@ -2745,7 +2745,7 @@ std::vector<unsigned_int,std::allocator<unsigned_int>_>::_Emplace_reallocate<uns
     _Count = uVar1;
   }
   _Dest = allocator<unsigned_int>::allocate((allocator<unsigned_int> *)this,_Count);
-  _Dest[lVar7] = *<_Val_0>;
+  _Dest[lVar7] = *_Val_0;
   puVar3 = *(uint **)&this->field_0x8;
   _First = *(uint **)this;
   if (_Whereptr == puVar3) {

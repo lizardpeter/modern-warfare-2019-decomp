@@ -3002,13 +3002,12 @@ LiveParty_GetPlayerInfoForUI(UILivePartyMemberInfo *__return_storage_ptr__,int p
 void __thiscall
 Platform::Details::
 __abi_FunctorCapture<<lambda_3462a0d85888ad4a6870afd52cf292e7>,void,Windows::Foundation::IAsyncOperation<Microsoft::Xbox::Services::Presence::PresenceRecord_^>_^,enum_Windows::Foundation::AsyncStatus>
-::Invoke(void *this,
-        IAsyncOperation<Microsoft::Xbox::Services::Presence::PresenceRecord__> *<__args_0>,
-        AsyncStatus <__args_1>)
+::Invoke(void *this,IAsyncOperation<Microsoft::Xbox::Services::Presence::PresenceRecord__> *__args_0
+        ,AsyncStatus __args_1)
 
 {
   <lambda_3462a0d85888ad4a6870afd52cf292e7>::operator()
-            ((void *)((longlong)this + 8),<__args_0>,<__args_1>);
+            ((void *)((longlong)this + 8),__args_0,__args_1);
   return;
 }
 
@@ -3018,12 +3017,12 @@ __abi_FunctorCapture<<lambda_3462a0d85888ad4a6870afd52cf292e7>,void,Windows::Fou
 void __thiscall
 Platform::Details::
 __abi_FunctorCapture<<lambda_54d47689381288a20427b00b40e776f7>,void,Windows::Foundation::IAsyncOperation<Windows::Xbox::Multiplayer::PartyChatView_^>_^,enum_Windows::Foundation::AsyncStatus>
-::Invoke(void *this,IAsyncOperation<Windows::Xbox::Multiplayer::PartyChatView__> *<__args_0>,
-        AsyncStatus <__args_1>)
+::Invoke(void *this,IAsyncOperation<Windows::Xbox::Multiplayer::PartyChatView__> *__args_0,
+        AsyncStatus __args_1)
 
 {
   <lambda_54d47689381288a20427b00b40e776f7>::operator()
-            ((void *)((longlong)this + 8),<__args_0>,<__args_1>);
+            ((void *)((longlong)this + 8),__args_0,__args_1);
   return;
 }
 
@@ -3035,11 +3034,11 @@ Platform::Details::
 __abi_FunctorCapture<<lambda_c8ca5c890172b63b3f87b4fe7d449ee2>,void,Windows::Foundation::IAsyncOperation<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Social::XboxUserProfile_^>_^>_^,enum_Windows::Foundation::AsyncStatus>
 ::Invoke(void *this,
         IAsyncOperation<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Social::XboxUserProfile__>__>
-        *<__args_0>,AsyncStatus <__args_1>)
+        *__args_0,AsyncStatus __args_1)
 
 {
   <lambda_c8ca5c890172b63b3f87b4fe7d449ee2>::operator()
-            ((void *)((longlong)this + 8),<__args_0>,<__args_1>);
+            ((void *)((longlong)this + 8),__args_0,__args_1);
   return;
 }
 
@@ -10135,15 +10134,15 @@ void __thiscall
 std::
 _Func_impl_no_alloc<<lambda_258b3912ad2aa5b1b7a57bd1b4779fdb>,void,Concurrency::task<Microsoft::Xbox::Services::Presence::PresenceRecord_^>_>
 ::_Do_call(_Func_impl_no_alloc<<lambda_258b3912ad2aa5b1b7a57bd1b4779fdb>,void,Concurrency::task<Microsoft::Xbox::Services::Presence::PresenceRecord__>_>
-           *this,task<Microsoft::Xbox::Services::Presence::PresenceRecord__> *<_Args_0>)
+           *this,task<Microsoft::Xbox::Services::Presence::PresenceRecord__> *_Args_0)
 
 {
   task<Microsoft::Xbox::Services::Presence::PresenceRecord__> local_20 [2];
   
-  local_20[0]._M_Impl._0_8_ = *(undefined8 *)&<_Args_0>->_M_Impl;
-  local_20[0]._M_Impl._8_8_ = *(undefined8 *)&(<_Args_0>->_M_Impl).field_0x8;
-  *(undefined8 *)&<_Args_0>->_M_Impl = 0;
-  *(undefined8 *)&(<_Args_0>->_M_Impl).field_0x8 = 0;
+  local_20[0]._M_Impl._0_8_ = *(undefined8 *)&_Args_0->_M_Impl;
+  local_20[0]._M_Impl._8_8_ = *(undefined8 *)&(_Args_0->_M_Impl).field_0x8;
+  *(undefined8 *)&_Args_0->_M_Impl = 0;
+  *(undefined8 *)&(_Args_0->_M_Impl).field_0x8 = 0;
   <lambda_258b3912ad2aa5b1b7a57bd1b4779fdb>::operator()(&this->_Callee,local_20);
   return;
 }
@@ -10219,16 +10218,16 @@ std::
 _Func_impl_no_alloc<<lambda_87a454f9cab302ee772471c69f760747>,void,Concurrency::task<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Social::XboxUserProfile_^>_^>_>
 ::_Do_call(_Func_impl_no_alloc<<lambda_87a454f9cab302ee772471c69f760747>,void,Concurrency::task<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Social::XboxUserProfile__>__>_>
            *this,task<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Social::XboxUserProfile__>__>
-                 *<_Args_0>)
+                 *_Args_0)
 
 {
   task<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Social::XboxUserProfile__>__>
   local_20 [2];
   
-  local_20[0]._M_Impl._0_8_ = *(undefined8 *)&<_Args_0>->_M_Impl;
-  local_20[0]._M_Impl._8_8_ = *(undefined8 *)&(<_Args_0>->_M_Impl).field_0x8;
-  *(undefined8 *)&<_Args_0>->_M_Impl = 0;
-  *(undefined8 *)&(<_Args_0>->_M_Impl).field_0x8 = 0;
+  local_20[0]._M_Impl._0_8_ = *(undefined8 *)&_Args_0->_M_Impl;
+  local_20[0]._M_Impl._8_8_ = *(undefined8 *)&(_Args_0->_M_Impl).field_0x8;
+  *(undefined8 *)&_Args_0->_M_Impl = 0;
+  *(undefined8 *)&(_Args_0->_M_Impl).field_0x8 = 0;
   <lambda_87a454f9cab302ee772471c69f760747>::operator()(&this->_Callee,local_20);
   return;
 }
@@ -10242,15 +10241,15 @@ void __thiscall
 std::
 _Func_impl_no_alloc<<lambda_cd073e794748f076df5ccee25ce4ae51>,void,Concurrency::task<Windows::Xbox::Multiplayer::PartyChatView_^>_>
 ::_Do_call(_Func_impl_no_alloc<<lambda_cd073e794748f076df5ccee25ce4ae51>,void,Concurrency::task<Windows::Xbox::Multiplayer::PartyChatView__>_>
-           *this,task<Windows::Xbox::Multiplayer::PartyChatView__> *<_Args_0>)
+           *this,task<Windows::Xbox::Multiplayer::PartyChatView__> *_Args_0)
 
 {
   task<Windows::Xbox::Multiplayer::PartyChatView__> local_20 [2];
   
-  local_20[0]._M_Impl._0_8_ = *(undefined8 *)&<_Args_0>->_M_Impl;
-  local_20[0]._M_Impl._8_8_ = *(undefined8 *)&(<_Args_0>->_M_Impl).field_0x8;
-  *(undefined8 *)&<_Args_0>->_M_Impl = 0;
-  *(undefined8 *)&(<_Args_0>->_M_Impl).field_0x8 = 0;
+  local_20[0]._M_Impl._0_8_ = *(undefined8 *)&_Args_0->_M_Impl;
+  local_20[0]._M_Impl._8_8_ = *(undefined8 *)&(_Args_0->_M_Impl).field_0x8;
+  *(undefined8 *)&_Args_0->_M_Impl = 0;
+  *(undefined8 *)&(_Args_0->_M_Impl).field_0x8 = 0;
   <lambda_cd073e794748f076df5ccee25ce4ae51>::operator()(&this->_Callee,local_20);
   return;
 }
@@ -10347,7 +10346,7 @@ uchar __thiscall
 std::
 _Func_impl_no_alloc<<lambda_e50ef6bf824ce7d557165fac8ab63c12>,unsigned_char,Concurrency::task<Windows::Xbox::Multiplayer::PartyChatView_^>_>
 ::_Do_call(_Func_impl_no_alloc<<lambda_e50ef6bf824ce7d557165fac8ab63c12>,unsigned_char,Concurrency::task<Windows::Xbox::Multiplayer::PartyChatView__>_>
-           *this,task<Windows::Xbox::Multiplayer::PartyChatView__> *<_Args_0>)
+           *this,task<Windows::Xbox::Multiplayer::PartyChatView__> *_Args_0)
 
 {
   longlong *plVar1;
@@ -10361,10 +10360,10 @@ _Func_impl_no_alloc<<lambda_e50ef6bf824ce7d557165fac8ab63c12>,unsigned_char,Conc
   undefined8 local_20;
   longlong *plStack_18;
   
-  local_20 = *(undefined8 *)&<_Args_0>->_M_Impl;
-  plVar4 = *(longlong **)&(<_Args_0>->_M_Impl).field_0x8;
-  *(undefined8 *)&<_Args_0>->_M_Impl = 0;
-  *(undefined8 *)&(<_Args_0>->_M_Impl).field_0x8 = 0;
+  local_20 = *(undefined8 *)&_Args_0->_M_Impl;
+  plVar4 = *(longlong **)&(_Args_0->_M_Impl).field_0x8;
+  *(undefined8 *)&_Args_0->_M_Impl = 0;
+  *(undefined8 *)&(_Args_0->_M_Impl).field_0x8 = 0;
   if (plVar4 != (longlong *)0x0) {
     LOCK();
     *(int *)(plVar4 + 1) = (int)plVar4[1] + 1;
@@ -10425,7 +10424,7 @@ std::
 _Func_impl_no_alloc<<lambda_eadb8038de4e1b630638bfee9371bdbf>,unsigned_char,Concurrency::task<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Social::XboxUserProfile_^>_^>_>
 ::_Do_call(_Func_impl_no_alloc<<lambda_eadb8038de4e1b630638bfee9371bdbf>,unsigned_char,Concurrency::task<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Social::XboxUserProfile__>__>_>
            *this,task<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Social::XboxUserProfile__>__>
-                 *<_Args_0>)
+                 *_Args_0)
 
 {
   longlong *plVar1;
@@ -10439,10 +10438,10 @@ _Func_impl_no_alloc<<lambda_eadb8038de4e1b630638bfee9371bdbf>,unsigned_char,Conc
   undefined8 local_20;
   longlong *plStack_18;
   
-  local_20 = *(undefined8 *)&<_Args_0>->_M_Impl;
-  plVar4 = *(longlong **)&(<_Args_0>->_M_Impl).field_0x8;
-  *(undefined8 *)&<_Args_0>->_M_Impl = 0;
-  *(undefined8 *)&(<_Args_0>->_M_Impl).field_0x8 = 0;
+  local_20 = *(undefined8 *)&_Args_0->_M_Impl;
+  plVar4 = *(longlong **)&(_Args_0->_M_Impl).field_0x8;
+  *(undefined8 *)&_Args_0->_M_Impl = 0;
+  *(undefined8 *)&(_Args_0->_M_Impl).field_0x8 = 0;
   if (plVar4 != (longlong *)0x0) {
     LOCK();
     *(int *)(plVar4 + 1) = (int)plVar4[1] + 1;
@@ -10502,7 +10501,7 @@ uchar __thiscall
 std::
 _Func_impl_no_alloc<<lambda_f4533a20bd7f860c9e293d29a99e0dac>,unsigned_char,Concurrency::task<Microsoft::Xbox::Services::Presence::PresenceRecord_^>_>
 ::_Do_call(_Func_impl_no_alloc<<lambda_f4533a20bd7f860c9e293d29a99e0dac>,unsigned_char,Concurrency::task<Microsoft::Xbox::Services::Presence::PresenceRecord__>_>
-           *this,task<Microsoft::Xbox::Services::Presence::PresenceRecord__> *<_Args_0>)
+           *this,task<Microsoft::Xbox::Services::Presence::PresenceRecord__> *_Args_0)
 
 {
   longlong *plVar1;
@@ -10516,10 +10515,10 @@ _Func_impl_no_alloc<<lambda_f4533a20bd7f860c9e293d29a99e0dac>,unsigned_char,Conc
   undefined8 local_20;
   longlong *plStack_18;
   
-  local_20 = *(undefined8 *)&<_Args_0>->_M_Impl;
-  plVar4 = *(longlong **)&(<_Args_0>->_M_Impl).field_0x8;
-  *(undefined8 *)&<_Args_0>->_M_Impl = 0;
-  *(undefined8 *)&(<_Args_0>->_M_Impl).field_0x8 = 0;
+  local_20 = *(undefined8 *)&_Args_0->_M_Impl;
+  plVar4 = *(longlong **)&(_Args_0->_M_Impl).field_0x8;
+  *(undefined8 *)&_Args_0->_M_Impl = 0;
+  *(undefined8 *)&(_Args_0->_M_Impl).field_0x8 = 0;
   if (plVar4 != (longlong *)0x0) {
     LOCK();
     *(int *)(plVar4 + 1) = (int)plVar4[1] + 1;

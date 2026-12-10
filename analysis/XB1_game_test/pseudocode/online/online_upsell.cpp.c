@@ -3148,7 +3148,7 @@ std::
 vector<Microsoft::Xbox::Services::Marketplace::InventoryItem_^,std::allocator<Microsoft::Xbox::Services::Marketplace::InventoryItem_^>_>
 ::_Emplace_reallocate<Microsoft::Xbox::Services::Marketplace::InventoryItem___&>
           (vector<Microsoft::Xbox::Services::Marketplace::InventoryItem__,std::allocator<Microsoft::Xbox::Services::Marketplace::InventoryItem__>_>
-           *this,InventoryItem **_Whereptr,InventoryItem **<_Val_0>)
+           *this,InventoryItem **_Whereptr,InventoryItem **_Val_0)
 
 {
   ulonglong uVar1;
@@ -3184,7 +3184,7 @@ vector<Microsoft::Xbox::Services::Marketplace::InventoryItem_^,std::allocator<Mi
   _Dest = allocator<Microsoft::Xbox::Services::Marketplace::InventoryItem_^>::allocate
                     ((allocator<Microsoft::Xbox::Services::Marketplace::InventoryItem__> *)this,
                      _Count);
-  pIVar3 = *<_Val_0>;
+  pIVar3 = *_Val_0;
   if (pIVar3 != (InventoryItem *)0x0) {
     (**(code **)(*(longlong *)pIVar3 + 8))(pIVar3);
   }

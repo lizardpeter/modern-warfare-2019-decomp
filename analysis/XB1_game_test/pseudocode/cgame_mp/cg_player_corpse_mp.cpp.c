@@ -1202,7 +1202,7 @@ short __cdecl truncate_cast<short,unsigned_int>(uint val)
 // 140416800  CG_PlayerCorpseMP_CorpseDebugPrint_Internal<short>  (cgame_mp/cg_player_corpse_mp.cpp:404)
 // global DCONST_DVARBOOL_cg_clientCorpse_devVerbose 151506fe0 HighGlobal dvar_t * (8)
 
-void __cdecl CG_PlayerCorpseMP_CorpseDebugPrint_Internal<short>(char *fmt,short <args_0>)
+void __cdecl CG_PlayerCorpseMP_CorpseDebugPrint_Internal<short>(char *fmt,short args_0)
 
 {
   dvar_t *pdVar1;
@@ -1224,7 +1224,7 @@ void __cdecl CG_PlayerCorpseMP_CorpseDebugPrint_Internal<short>(char *fmt,short 
 // 1404168C0  CG_PlayerCorpseMP_CorpseDebugPrint_Internal<unsigned_int>  (cgame_mp/cg_player_corpse_mp.cpp:404)
 // global DCONST_DVARBOOL_cg_clientCorpse_devVerbose 151506fe0 HighGlobal dvar_t * (8)
 
-void __cdecl CG_PlayerCorpseMP_CorpseDebugPrint_Internal<unsigned_int>(char *fmt,uint <args_0>)
+void __cdecl CG_PlayerCorpseMP_CorpseDebugPrint_Internal<unsigned_int>(char *fmt,uint args_0)
 
 {
   dvar_t *pdVar1;

@@ -3486,7 +3486,7 @@ _Emplace_reallocate<std::shared_ptr<Concurrency::details::_Task_impl<xbox::servi
            *this,shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::social::xbox_user_profile,std::allocator<xbox::services::social::xbox_user_profile>_>_>_>_>
                  *_Whereptr,
           shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::social::xbox_user_profile,std::allocator<xbox::services::social::xbox_user_profile>_>_>_>_>
-          *<_Val_0>)
+          *_Val_0)
 
 {
   ulonglong uVar1;
@@ -3556,14 +3556,14 @@ LAB_143350325:
   puVar3 = (undefined8 *)((longlong)&psVar12->field_0x0 + uVar8);
   *puVar3 = 0;
   puVar3[1] = 0;
-  if (*(longlong *)&<_Val_0>->field_0x8 != 0) {
+  if (*(longlong *)&_Val_0->field_0x8 != 0) {
     LOCK();
-    piVar2 = (int *)(*(longlong *)&<_Val_0>->field_0x8 + 8);
+    piVar2 = (int *)(*(longlong *)&_Val_0->field_0x8 + 8);
     *piVar2 = *piVar2 + 1;
     UNLOCK();
   }
-  *puVar3 = *(undefined8 *)<_Val_0>;
-  puVar3[1] = *(undefined8 *)&<_Val_0>->field_0x8;
+  *puVar3 = *(undefined8 *)_Val_0;
+  puVar3[1] = *(undefined8 *)&_Val_0->field_0x8;
   psVar10 = *(shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::social::xbox_user_profile,std::allocator<xbox::services::social::xbox_user_profile>_>_>_>_>
               **)&this->field_0x8;
   psVar13 = *(shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::social::xbox_user_profile,std::allocator<xbox::services::social::xbox_user_profile>_>_>_>_>
@@ -3676,7 +3676,7 @@ _Emplace_reallocate<std::shared_ptr<Concurrency::details::_Task_impl<xbox::servi
            *this,shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::social::xbox_user_profile>_>_>
                  *_Whereptr,
           shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::social::xbox_user_profile>_>_>
-          *<_Val_0>)
+          *_Val_0)
 
 {
   ulonglong uVar1;
@@ -3746,14 +3746,14 @@ LAB_143350685:
   puVar3 = (undefined8 *)((longlong)&psVar12->field_0x0 + uVar8);
   *puVar3 = 0;
   puVar3[1] = 0;
-  if (*(longlong *)&<_Val_0>->field_0x8 != 0) {
+  if (*(longlong *)&_Val_0->field_0x8 != 0) {
     LOCK();
-    piVar2 = (int *)(*(longlong *)&<_Val_0>->field_0x8 + 8);
+    piVar2 = (int *)(*(longlong *)&_Val_0->field_0x8 + 8);
     *piVar2 = *piVar2 + 1;
     UNLOCK();
   }
-  *puVar3 = *(undefined8 *)<_Val_0>;
-  puVar3[1] = *(undefined8 *)&<_Val_0>->field_0x8;
+  *puVar3 = *(undefined8 *)_Val_0;
+  puVar3[1] = *(undefined8 *)&_Val_0->field_0x8;
   psVar10 = *(shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::social::xbox_user_profile>_>_>
               **)&this->field_0x8;
   psVar13 = *(shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::social::xbox_user_profile>_>_>
@@ -3861,7 +3861,7 @@ std::
 vector<xbox::services::social::xbox_user_profile,std::allocator<xbox::services::social::xbox_user_profile>_>
 ::_Emplace_reallocate<xbox::services::social::xbox_user_profile_const_&>
           (vector<xbox::services::social::xbox_user_profile,std::allocator<xbox::services::social::xbox_user_profile>_>
-           *this,xbox_user_profile *_Whereptr,xbox_user_profile *<_Val_0>)
+           *this,xbox_user_profile *_Whereptr,xbox_user_profile *_Val_0)
 
 {
   ulonglong uVar1;
@@ -3892,7 +3892,7 @@ vector<xbox::services::social::xbox_user_profile,std::allocator<xbox::services::
   pxVar4 = allocator<xbox::services::social::xbox_user_profile>::allocate
                      ((allocator<xbox::services::social::xbox_user_profile> *)this,_Count);
   lVar5 = lVar3 * 0x270;
-  xbox::services::social::xbox_user_profile::xbox_user_profile(pxVar4 + lVar3,<_Val_0>);
+  xbox::services::social::xbox_user_profile::xbox_user_profile(pxVar4 + lVar3,_Val_0);
   pxVar6 = *(xbox_user_profile **)&this->field_0x8;
   if (_Whereptr == pxVar6) {
     pxVar7 = *(xbox_user_profile **)this;

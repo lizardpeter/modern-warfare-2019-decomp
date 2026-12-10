@@ -317,12 +317,12 @@ ulong64 __cdecl hkPack::Pack<unsigned___int64,unsigned_int>(uint *head)
 // 142EE8130  Pack<unsigned___int64,hkPack::hkPackInt<4>,unsigned_int>  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/math/util/hkpack.h:250)
 
 ulong64 __cdecl
-hkPack::Pack<unsigned___int64,hkPack::hkPackInt<4>,unsigned_int>(hkPackInt<4> *head,uint *<tail_0>)
+hkPack::Pack<unsigned___int64,hkPack::hkPackInt<4>,unsigned_int>(hkPackInt<4> *head,uint *tail_0)
 
 {
   ulong64 uVar1;
   
-  uVar1 = Pack<unsigned___int64,unsigned_int>(<tail_0>);
+  uVar1 = Pack<unsigned___int64,unsigned_int>(tail_0);
   return uVar1 + (head->m_value << 0x20);
 }
 

@@ -42,7 +42,7 @@ void __cdecl _dynamic_initializer_for__s_cachedOfflineXuid__(void)
 
 bool __cdecl
 DLog_RecordEvent<4096,char_const_*,unsigned___int64>
-          (ulong64 userId,char *name,char *<args_0>,ulong64 <args_1>)
+          (ulong64 userId,char *name,char *args_0,ulong64 args_1)
 
 {
   bool bVar1;
@@ -59,7 +59,7 @@ DLog_RecordEvent<4096,char_const_*,unsigned___int64>
      (bVar1 = DLog_IsActive(), bVar1)) {
     bVar1 = DLog_BeginEvent(&local_1198,name);
     local_1198.autoEndEvent = true;
-    if (((bVar1) && (bVar1 = DLog_UInt64(&local_1198,<args_0>,<args_1>), bVar1)) &&
+    if (((bVar1) && (bVar1 = DLog_UInt64(&local_1198,args_0,args_1), bVar1)) &&
        (bVar1 = DLog_RecordContext(&local_1198), bVar1)) {
       return true;
     }
@@ -163,7 +163,7 @@ void __cdecl Live_ConfirmProfileChange(void)
 
 bool __cdecl
 DLog_RecordEvent<char_const_*,unsigned___int64>
-          (ulong64 userId,char *name,char *<args_0>,ulong64 <args_1>)
+          (ulong64 userId,char *name,char *args_0,ulong64 args_1)
 
 {
   bool bVar1;
@@ -180,7 +180,7 @@ DLog_RecordEvent<char_const_*,unsigned___int64>
      (bVar1 = DLog_IsActive(), bVar1)) {
     bVar1 = DLog_BeginEvent(&local_1198,name);
     local_1198.autoEndEvent = true;
-    if (((bVar1) && (bVar1 = DLog_UInt64(&local_1198,<args_0>,<args_1>), bVar1)) &&
+    if (((bVar1) && (bVar1 = DLog_UInt64(&local_1198,args_0,args_1), bVar1)) &&
        (bVar1 = DLog_RecordContext(&local_1198), bVar1)) {
       return true;
     }
@@ -461,7 +461,7 @@ void __cdecl LiveCommon_ControllerFrame(LocalClientNum_t localClientNum,int cont
 
 bool __cdecl
 DLog_Event<char_const_*,unsigned___int64>
-          (DLogContext *context,char *name,char *<args_0>,ulong64 <args_1>)
+          (DLogContext *context,char *name,char *args_0,ulong64 args_1)
 
 {
   bool bVar1;
@@ -470,7 +470,7 @@ DLog_Event<char_const_*,unsigned___int64>
   if (bVar1) {
     bVar1 = DLog_BeginEvent(context,name);
     context->autoEndEvent = true;
-    if ((bVar1) && (bVar1 = DLog_UInt64(context,<args_0>,<args_1>), bVar1)) {
+    if ((bVar1) && (bVar1 = DLog_UInt64(context,args_0,args_1), bVar1)) {
       return true;
     }
   }

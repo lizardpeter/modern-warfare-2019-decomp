@@ -1604,7 +1604,7 @@ std::
 vector<xbox::services::marketplace::catalog_item_availability,std::allocator<xbox::services::marketplace::catalog_item_availability>_>
 ::_Emplace_reallocate<xbox::services::marketplace::catalog_item_availability_const_&>
           (vector<xbox::services::marketplace::catalog_item_availability,std::allocator<xbox::services::marketplace::catalog_item_availability>_>
-           *this,catalog_item_availability *_Whereptr,catalog_item_availability *<_Val_0>)
+           *this,catalog_item_availability *_Whereptr,catalog_item_availability *_Val_0)
 
 {
   ulonglong uVar1;
@@ -1643,7 +1643,7 @@ vector<xbox::services::marketplace::catalog_item_availability,std::allocator<xbo
                       _Count);
   lVar3 = lVar8 * 0x198;
   xbox::services::marketplace::catalog_item_availability::catalog_item_availability
-            (pcVar2 + lVar8,<_Val_0>);
+            (pcVar2 + lVar8,_Val_0);
   pcVar6 = *(catalog_item_availability **)&this->field_0x8;
   if (_Whereptr == pcVar6) {
     pcVar7 = *(catalog_item_availability **)this;
@@ -1715,7 +1715,7 @@ std::
 vector<xbox::services::marketplace::catalog_item_image,std::allocator<xbox::services::marketplace::catalog_item_image>_>
 ::_Emplace_reallocate<xbox::services::marketplace::catalog_item_image_const_&>
           (vector<xbox::services::marketplace::catalog_item_image,std::allocator<xbox::services::marketplace::catalog_item_image>_>
-           *this,catalog_item_image *_Whereptr,catalog_item_image *<_Val_0>)
+           *this,catalog_item_image *_Whereptr,catalog_item_image *_Val_0)
 
 {
   ulonglong uVar1;
@@ -1746,7 +1746,7 @@ vector<xbox::services::marketplace::catalog_item_image,std::allocator<xbox::serv
   pcVar4 = allocator<xbox::services::marketplace::catalog_item_image>::allocate
                      ((allocator<xbox::services::marketplace::catalog_item_image> *)this,_Count);
   lVar5 = lVar3 * 0x148;
-  xbox::services::marketplace::catalog_item_image::catalog_item_image(pcVar4 + lVar3,<_Val_0>);
+  xbox::services::marketplace::catalog_item_image::catalog_item_image(pcVar4 + lVar3,_Val_0);
   pcVar6 = *(catalog_item_image **)&this->field_0x8;
   if (_Whereptr == pcVar6) {
     pcVar7 = *(catalog_item_image **)this;

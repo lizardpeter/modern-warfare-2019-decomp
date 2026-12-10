@@ -659,8 +659,8 @@ void __thiscall
 SD_DSP::InterleavedBufferRefType<SD_DSP::MonoFrame,960>::
 Process<SD_DSP::Functor_Gain<SD_DSP::Functor_Clip<SD_DSP::Functor_RMSFinder<SD_DSP::Functor_Terminal<SD_DSP::MonoFrame>_>_>_>,SD_DSP::GainParams<SD_DSP::MonoFrame>_*,SD_DSP::ClipParams<SD_DSP::MonoFrame>_*,SD_DSP::RMSFinderParams<SD_DSP::MonoFrame>_*>
           (InterleavedBufferRefType<SD_DSP::MonoFrame,960> *this,
-          GainParams<SD_DSP::MonoFrame> *<args_0>,ClipParams<SD_DSP::MonoFrame> *<args_1>,
-          RMSFinderParams<SD_DSP::MonoFrame> *<args_2>)
+          GainParams<SD_DSP::MonoFrame> *args_0,ClipParams<SD_DSP::MonoFrame> *args_1,
+          RMSFinderParams<SD_DSP::MonoFrame> *args_2)
 
 {
   MonoFrame *pMVar1;
@@ -701,20 +701,20 @@ Process<SD_DSP::Functor_Gain<SD_DSP::Functor_Clip<SD_DSP::Functor_RMSFinder<SD_D
   lVar8 = 0;
   local_e8._padding_ = 0;
   local_58.m128_u64[0] = (ulong64)&local_e8;
-  local_98 = (__m128)ZEXT416((uint)(<args_2>->peak).val);
-  auVar10._0_4_ = -<args_1>->clipLevel;
+  local_98 = (__m128)ZEXT416((uint)(args_2->peak).val);
+  auVar10._0_4_ = -args_1->clipLevel;
   auVar10._4_4_ = 0x80000000;
   auVar10._8_4_ = 0x80000000;
   auVar10._12_4_ = 0x80000000;
   local_88 = vshufps_avx(auVar10,auVar10,0);
-  local_78 = <args_1>->clipLevel;
-  local_68 = <args_0>->gain;
-  local_e8._padding_ = (longlong)<args_2>;
-  local_e8._padding_ = (longlong)<args_1>;
-  local_e8._Myfirst._Val = <args_0>;
-  local_b8 = <args_2>;
-  local_b0 = <args_1>;
-  local_a8 = <args_0>;
+  local_78 = args_1->clipLevel;
+  local_68 = args_0->gain;
+  local_e8._padding_ = (longlong)args_2;
+  local_e8._padding_ = (longlong)args_1;
+  local_e8._Myfirst._Val = args_0;
+  local_b8 = args_2;
+  local_b0 = args_1;
+  local_a8 = args_0;
   fStack_74 = local_78;
   fStack_70 = local_78;
   fStack_6c = local_78;

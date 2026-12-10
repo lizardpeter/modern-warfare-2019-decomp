@@ -9,7 +9,7 @@
 ulong64 __cdecl
 Co_Run<65536,bool_(__cdecl*)(int,char_const_*,enum_InGameStorePurchaseType),int,char_const_*,enum_InGameStorePurchaseType>
           (ulong64 *handle,_func___cdecl_bool_int_char_ptr_InGameStorePurchaseType *function,
-          int <args_0>,char *<args_1>,InGameStorePurchaseType <args_2>)
+          int args_0,char *args_1,InGameStorePurchaseType args_2)
 
 {
   ulong64 uVar1;
@@ -29,15 +29,15 @@ Co_Run<65536,bool_(__cdecl*)(int,char_const_*,enum_InGameStorePurchaseType),int,
   
   local_a0 = 0xfffffffffffffffe;
   local_18 = __security_cookie ^ (ulonglong)auStack_e8;
-  local_b8[0] = <args_2>;
+  local_b8[0] = args_2;
   pIStack_c0 = local_b8;
   local_58 = std::_Func_impl_no_alloc<<lambda_8ee23e7b5b4ce8b2e3e340b70fabbe9d>,unsigned___int64>::
              vftable;
   local_20 = &local_58;
   local_c8 = &local_98;
   local_98._56_8_ = 0;
-  local_b0 = <args_1>;
-  local_a8 = <args_0>;
+  local_b0 = args_1;
+  local_a8 = args_0;
   local_50 = function;
   pIStack_48 = pIStack_c0;
   local_98._56_8_ =
@@ -60,7 +60,7 @@ Co_Run<65536,bool_(__cdecl*)(int,char_const_*,enum_InGameStorePurchaseType),int,
 
 ulong64 __cdecl
 Co_Run<65536,bool_(__cdecl*)(int,bool),int,bool>
-          (ulong64 *handle,_func___cdecl_bool_int_bool *function,int <args_0>,bool <args_1>)
+          (ulong64 *handle,_func___cdecl_bool_int_bool *function,int args_0,bool args_1)
 
 {
   ulong64 uVar1;
@@ -85,8 +85,8 @@ Co_Run<65536,bool_(__cdecl*)(int,bool),int,bool>
   local_20 = &local_58;
   local_b0 = &local_98;
   local_98._56_8_ = 0;
-  local_b8[0] = <args_1>;
-  local_b4 = <args_0>;
+  local_b8[0] = args_1;
+  local_b4 = args_0;
   local_50 = function;
   puStack_48 = puStack_a8;
   local_98._56_8_ =
@@ -153,8 +153,7 @@ Co_Run<32768,unsigned___int64_(__cdecl*)(void)>(ulong64 *handle,_func___cdecl_ul
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 ulong64 __cdecl
-Co_Run<32768,bool_(__cdecl*)(int),int>
-          (ulong64 *handle,_func___cdecl_bool_int *function,int <args_0>)
+Co_Run<32768,bool_(__cdecl*)(int),int>(ulong64 *handle,_func___cdecl_bool_int *function,int args_0)
 
 {
   ulong64 uVar1;
@@ -178,7 +177,7 @@ Co_Run<32768,bool_(__cdecl*)(int),int>
   local_20 = &local_58;
   local_b0 = &local_98;
   local_98._56_8_ = 0;
-  local_b8[0] = <args_0>;
+  local_b8[0] = args_0;
   local_50 = function;
   piStack_48 = piStack_a8;
   local_98._56_8_ =
@@ -202,7 +201,7 @@ Co_Run<32768,bool_(__cdecl*)(int),int>
 ulong64 __cdecl
 Co_Run<32768,bool_(__cdecl*)(InGameStoreProduct_const_*),InGameStoreProduct_const_*>
           (ulong64 *handle,_func___cdecl_bool_InGameStoreProduct_ptr *function,
-          InGameStoreProduct *<args_0>)
+          InGameStoreProduct *args_0)
 
 {
   ulong64 uVar1;
@@ -226,7 +225,7 @@ Co_Run<32768,bool_(__cdecl*)(InGameStoreProduct_const_*),InGameStoreProduct_cons
   local_20 = &local_58;
   local_b0 = &local_98;
   local_98._56_8_ = 0;
-  local_b8 = <args_0>;
+  local_b8 = args_0;
   local_50 = function;
   ppIStack_48 = ppIStack_a8;
   local_98._56_8_ =
@@ -257,7 +256,7 @@ void __cdecl UNUSED_VAR<ServiceLabel_const_*>(ServiceLabel **__formal)
 
 bool __cdecl
 Co_AwaitAll<unsigned___int64,unsigned___int64,unsigned___int64>
-          (ulong64 <args_0>,ulong64 <args_1>,ulong64 <args_2>)
+          (ulong64 args_0,ulong64 args_1,ulong64 args_2)
 
 {
   bool bVar1;
@@ -268,9 +267,9 @@ Co_AwaitAll<unsigned___int64,unsigned___int64,unsigned___int64>
   ulonglong local_10;
   
   local_10 = __security_cookie ^ (ulonglong)auStack_48;
-  local_28[0] = Co_Await(<args_0>);
-  local_28[1] = Co_Await(<args_1>);
-  local_28[2] = Co_Await(<args_2>);
+  local_28[0] = Co_Await(args_0);
+  local_28[1] = Co_Await(args_1);
+  local_28[2] = Co_Await(args_2);
   puVar2 = local_28;
   bVar1 = true;
   lVar3 = 3;

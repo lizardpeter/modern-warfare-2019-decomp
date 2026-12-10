@@ -1897,7 +1897,7 @@ String ** __thiscall
 std::vector<Platform::String_^,std::allocator<Platform::String_^>_>::
 _Emplace_reallocate<Platform::String___&>
           (vector<Platform::String__,std::allocator<Platform::String__>_> *this,String **_Whereptr,
-          String **<_Val_0>)
+          String **_Val_0)
 
 {
   ulonglong uVar1;
@@ -1935,8 +1935,8 @@ _Emplace_reallocate<Platform::String___&>
   _Dest = allocator<Platform::String_^>::allocate((allocator<Platform::String__> *)this,_Count);
   pSVar8 = (String *)0x0;
   pSVar5 = pSVar8;
-  if ((*<_Val_0> != (String *)0x0) &&
-     (__hrArg = __Platform_WindowsDuplicateString(*<_Val_0>,&local_res8), pSVar5 = local_res8,
+  if ((*_Val_0 != (String *)0x0) &&
+     (__hrArg = __Platform_WindowsDuplicateString(*_Val_0,&local_res8), pSVar5 = local_res8,
      __hrArg < 0)) {
                     /* WARNING: Subroutine does not return */
     __abi_WinRTraiseException(__hrArg);
@@ -1993,7 +1993,7 @@ _Vector_iterator<std::_Vector_val<std::_Simple_types<Platform::String__>_>_> __t
 std::vector<Platform::String_^,std::allocator<Platform::String_^>_>::emplace<Platform::String___&>
           (vector<Platform::String__,std::allocator<Platform::String__>_> *this,
           _Vector_const_iterator<std::_Vector_val<std::_Simple_types<Platform::String__>_>_> _Where,
-          String **<_Val_0>)
+          String **_Val_0)
 
 {
   String **ppSVar1;
@@ -2007,34 +2007,34 @@ std::vector<Platform::String_^,std::allocator<Platform::String_^>_>::emplace<Pla
   
   ppSVar4 = *(String ***)&this->field_0x8;
   if (*(String ***)&this->field_0x10 == ppSVar4) {
-    pSVar3 = (String *)_Emplace_reallocate<Platform::String___&>(this,<_Val_0>,in_R9);
+    pSVar3 = (String *)_Emplace_reallocate<Platform::String___&>(this,_Val_0,in_R9);
     *_Where._Ptr = pSVar3;
   }
   else {
     pSVar3 = *in_R9;
-    if (<_Val_0> == ppSVar4) {
+    if (_Val_0 == ppSVar4) {
       if (pSVar3 == (String *)0x0) {
         *ppSVar4 = (String *)0x0;
         *(longlong *)&this->field_0x8 = *(longlong *)&this->field_0x8 + 8;
-        *_Where._Ptr = (String *)<_Val_0>;
+        *_Where._Ptr = (String *)_Val_0;
       }
       else {
         iVar2 = __Platform_WindowsDuplicateString
-                          (pSVar3,&local_res8,<_Val_0>,in_R9,0xfffffffffffffffe);
+                          (pSVar3,&local_res8,_Val_0,in_R9,0xfffffffffffffffe);
         if (iVar2 < 0) {
                     /* WARNING: Subroutine does not return */
           __abi_WinRTraiseException(iVar2);
         }
         *ppSVar4 = local_res8;
         *(longlong *)&this->field_0x8 = *(longlong *)&this->field_0x8 + 8;
-        *_Where._Ptr = (String *)<_Val_0>;
+        *_Where._Ptr = (String *)_Val_0;
       }
     }
     else {
       __pSourceArg = (String *)0x0;
       if ((pSVar3 != (String *)0x0) &&
          (iVar2 = __Platform_WindowsDuplicateString
-                            (pSVar3,&local_res8,<_Val_0>,in_R9,0xfffffffffffffffe),
+                            (pSVar3,&local_res8,_Val_0,in_R9,0xfffffffffffffffe),
          __pSourceArg = local_res8, iVar2 < 0)) {
                     /* WARNING: Subroutine does not return */
         __abi_WinRTraiseException(iVar2);
@@ -2049,7 +2049,7 @@ std::vector<Platform::String_^,std::allocator<Platform::String_^>_>::emplace<Pla
       }
       *ppSVar4 = pSVar3;
       *(longlong *)&this->field_0x8 = *(longlong *)&this->field_0x8 + 8;
-      while (<_Val_0> != ppSVar5) {
+      while (_Val_0 != ppSVar5) {
         ppSVar1 = ppSVar4 + -1;
         ppSVar5 = ppSVar4 + -2;
         pSVar3 = *ppSVar5;
@@ -2069,9 +2069,9 @@ std::vector<Platform::String_^,std::allocator<Platform::String_^>_>::emplace<Pla
           }
         }
       }
-      __abi_winrt_ptrto_string_assign(<_Val_0>,__pSourceArg);
+      __abi_winrt_ptrto_string_assign(_Val_0,__pSourceArg);
       __Platform_WindowsDeleteString(__pSourceArg);
-      *_Where._Ptr = (String *)<_Val_0>;
+      *_Where._Ptr = (String *)_Val_0;
     }
   }
   return (_Vector_iterator<std::_Vector_val<std::_Simple_types<Platform::String__>_>_>)_Where._Ptr;

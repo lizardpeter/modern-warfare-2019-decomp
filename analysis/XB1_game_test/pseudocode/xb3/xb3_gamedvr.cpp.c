@@ -675,12 +675,12 @@ void __thiscall
 Platform::Details::
 __abi_FunctorCapture<void_(__cdecl*)(Platform::Object_^,Windows::Xbox::Media::Capture::BroadcastingStateChangedArgs_^),void,Platform::Object_^,Windows::Xbox::Media::Capture::BroadcastingStateChangedArgs_^>
 ::Invoke(__abi_FunctorCapture<void_(__cdecl*)(Platform::Object__,Windows::Xbox::Media::Capture::BroadcastingStateChangedArgs__),void,Platform::Object__,Windows::Xbox::Media::Capture::BroadcastingStateChangedArgs__>
-         *this,Object *<__args_0>,BroadcastingStateChangedArgs *<__args_1>)
+         *this,Object *__args_0,BroadcastingStateChangedArgs *__args_1)
 
 {
                     /* WARNING: Could not recover jumptable at 0x00014284eccc. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  (*this->functor)(<__args_0>,<__args_1>);
+  (*this->functor)(__args_0,__args_1);
   return;
 }
 
@@ -690,11 +690,11 @@ __abi_FunctorCapture<void_(__cdecl*)(Platform::Object_^,Windows::Xbox::Media::Ca
 void __thiscall
 Platform::Details::
 __abi_FunctorCapture<<lambda_0a61de03729ff721c0ffaf2de5082cf1>,void,Windows::Foundation::IAsyncAction_^,enum_Windows::Foundation::AsyncStatus>
-::Invoke(void *this,IAsyncAction *<__args_0>,AsyncStatus <__args_1>)
+::Invoke(void *this,IAsyncAction *__args_0,AsyncStatus __args_1)
 
 {
   <lambda_0a61de03729ff721c0ffaf2de5082cf1>::operator()
-            ((void *)((longlong)this + 8),<__args_0>,<__args_1>);
+            ((void *)((longlong)this + 8),__args_0,__args_1);
   return;
 }
 
@@ -704,11 +704,11 @@ __abi_FunctorCapture<<lambda_0a61de03729ff721c0ffaf2de5082cf1>,void,Windows::Fou
 void __thiscall
 Platform::Details::
 __abi_FunctorCapture<<lambda_2dbe486307e2772ebc5032fd19d6b63a>,void,Windows::Foundation::IAsyncAction_^,enum_Windows::Foundation::AsyncStatus>
-::Invoke(void *this,IAsyncAction *<__args_0>,AsyncStatus <__args_1>)
+::Invoke(void *this,IAsyncAction *__args_0,AsyncStatus __args_1)
 
 {
   <lambda_2dbe486307e2772ebc5032fd19d6b63a>::operator()
-            ((void *)((longlong)this + 8),<__args_0>,<__args_1>);
+            ((void *)((longlong)this + 8),__args_0,__args_1);
   return;
 }
 
@@ -720,11 +720,11 @@ Platform::Details::
 __abi_FunctorCapture<<lambda_b0e9f68fbdd858758dbfa09875d5a0cd>,void,Windows::Foundation::IAsyncOperationWithProgress<Windows::Xbox::Media::Capture::ApplicationClip_^,Windows::Xbox::Media::Capture::ApplicationClip_^>_^,enum_Windows::Foundation::AsyncStatus>
 ::Invoke(void *this,
         IAsyncOperationWithProgress<Windows::Xbox::Media::Capture::ApplicationClip__,Windows::Xbox::Media::Capture::ApplicationClip__>
-        *<__args_0>,AsyncStatus <__args_1>)
+        *__args_0,AsyncStatus __args_1)
 
 {
   <lambda_b0e9f68fbdd858758dbfa09875d5a0cd>::operator()
-            ((void *)((longlong)this + 8),<__args_0>,<__args_1>);
+            ((void *)((longlong)this + 8),__args_0,__args_1);
   return;
 }
 

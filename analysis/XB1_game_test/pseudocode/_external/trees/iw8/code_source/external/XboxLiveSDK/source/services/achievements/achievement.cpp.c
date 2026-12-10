@@ -2874,7 +2874,7 @@ std::
 vector<xbox::services::achievements::achievement_media_asset,std::allocator<xbox::services::achievements::achievement_media_asset>_>
 ::_Emplace_reallocate<xbox::services::achievements::achievement_media_asset_const_&>
           (vector<xbox::services::achievements::achievement_media_asset,std::allocator<xbox::services::achievements::achievement_media_asset>_>
-           *this,achievement_media_asset *_Whereptr,achievement_media_asset *<_Val_0>)
+           *this,achievement_media_asset *_Whereptr,achievement_media_asset *_Val_0)
 
 {
   ulonglong uVar1;
@@ -2907,7 +2907,7 @@ vector<xbox::services::achievements::achievement_media_asset,std::allocator<xbox
                     ((allocator<xbox::services::achievements::achievement_media_asset> *)this,_Count
                     );
   xbox::services::achievements::achievement_media_asset::achievement_media_asset
-            (_Dest + lVar5,<_Val_0>);
+            (_Dest + lVar5,_Val_0);
   paVar7 = *(achievement_media_asset **)&this->field_0x8;
   paVar6 = *(achievement_media_asset **)this;
   _Dest_00 = _Dest;
@@ -2958,7 +2958,7 @@ std::
 vector<xbox::services::achievements::achievement_reward,std::allocator<xbox::services::achievements::achievement_reward>_>
 ::_Emplace_reallocate<xbox::services::achievements::achievement_reward_const_&>
           (vector<xbox::services::achievements::achievement_reward,std::allocator<xbox::services::achievements::achievement_reward>_>
-           *this,achievement_reward *_Whereptr,achievement_reward *<_Val_0>)
+           *this,achievement_reward *_Whereptr,achievement_reward *_Val_0)
 
 {
   ulonglong uVar1;
@@ -2995,7 +2995,7 @@ vector<xbox::services::achievements::achievement_reward,std::allocator<xbox::ser
   }
   _Dest = allocator<xbox::services::achievements::achievement_reward>::allocate
                     ((allocator<xbox::services::achievements::achievement_reward> *)this,_Count);
-  xbox::services::achievements::achievement_reward::achievement_reward(_Dest + lVar7,<_Val_0>);
+  xbox::services::achievements::achievement_reward::achievement_reward(_Dest + lVar7,_Val_0);
   paVar6 = *(achievement_reward **)&this->field_0x8;
   paVar4 = *(achievement_reward **)this;
   _Dest_00 = _Dest;
@@ -3048,7 +3048,7 @@ std::
 vector<xbox::services::achievements::achievement_title_association,std::allocator<xbox::services::achievements::achievement_title_association>_>
 ::_Emplace_reallocate<xbox::services::achievements::achievement_title_association_const_&>
           (vector<xbox::services::achievements::achievement_title_association,std::allocator<xbox::services::achievements::achievement_title_association>_>
-           *this,achievement_title_association *_Whereptr,achievement_title_association *<_Val_0>)
+           *this,achievement_title_association *_Whereptr,achievement_title_association *_Val_0)
 
 {
   ulonglong uVar1;
@@ -3086,8 +3086,8 @@ vector<xbox::services::achievements::achievement_title_association,std::allocato
   this_00 = _Dest + lVar6;
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-            (&this_00->m_name,&<_Val_0>->m_name);
-  this_00->m_id = <_Val_0>->m_id;
+            (&this_00->m_name,&_Val_0->m_name);
+  this_00->m_id = _Val_0->m_id;
   _Last = *(achievement_title_association **)&this->field_0x8;
   _First = *(achievement_title_association **)this;
   _Dest_00 = _Dest;

@@ -2588,7 +2588,7 @@ LAB_1431169bb:
 
 char * __thiscall
 std::vector<char,std::allocator<char>_>::_Emplace_reallocate<char>
-          (vector<char,std::allocator<char>_> *this,char *_Whereptr,char *<_Val_0>)
+          (vector<char,std::allocator<char>_> *this,char *_Whereptr,char *_Val_0)
 
 {
   longlong lVar1;
@@ -2638,7 +2638,7 @@ std::vector<char,std::allocator<char>_>::_Emplace_reallocate<char>
     _Newvec = (char *)((longlong)pvVar3 + 0x27U & 0xffffffffffffffe0);
     *(void **)(_Newvec + -8) = pvVar3;
   }
-  _Newvec[lVar5] = *<_Val_0>;
+  _Newvec[lVar5] = *_Val_0;
   _Src = *(char **)this;
   if (_Whereptr == *(char **)&this->field_0x8) {
     _Size = (longlong)*(char **)&this->field_0x8 - (longlong)_Src;
@@ -2667,8 +2667,8 @@ _Emplace_reallocate<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::all
           (vector<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,web::json::value>,std::allocator<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,web::json::value>_>_>
            *this,pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,web::json::value>
                  *_Whereptr,
-          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *<_Val_0>,
-          value *<_Val_1>)
+          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *_Val_0,
+          value *_Val_1)
 
 {
   ulonglong uVar1;
@@ -2714,17 +2714,17 @@ _Emplace_reallocate<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::all
   ppVar3 = _Dest + lVar6;
   *(undefined8 *)&(ppVar3->first).field_0x10 = 0;
   *(undefined8 *)&(ppVar3->first).field_0x18 = 0;
-  uVar7 = *(undefined8 *)&<_Val_0>->field_0x8;
-  uVar8 = *(undefined8 *)&<_Val_0>->field_0x10;
-  uVar9 = *(undefined8 *)&<_Val_0>->field_0x18;
-  *(undefined8 *)&ppVar3->first = *(undefined8 *)<_Val_0>;
+  uVar7 = *(undefined8 *)&_Val_0->field_0x8;
+  uVar8 = *(undefined8 *)&_Val_0->field_0x10;
+  uVar9 = *(undefined8 *)&_Val_0->field_0x18;
+  *(undefined8 *)&ppVar3->first = *(undefined8 *)_Val_0;
   *(undefined8 *)&(ppVar3->first).field_0x8 = uVar7;
   *(undefined8 *)&(ppVar3->first).field_0x10 = uVar8;
   *(undefined8 *)&(ppVar3->first).field_0x18 = uVar9;
-  *(undefined8 *)&<_Val_0>->field_0x10 = 0;
-  *(undefined8 *)&<_Val_0>->field_0x18 = 7;
-  *(undefined2 *)<_Val_0> = 0;
-  web::json::value::value(&ppVar3->second,<_Val_1>);
+  *(undefined8 *)&_Val_0->field_0x10 = 0;
+  *(undefined8 *)&_Val_0->field_0x18 = 7;
+  *(undefined2 *)_Val_0 = 0;
+  web::json::value::value(&ppVar3->second,_Val_1);
   _Last = *(pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,web::json::value>
             **)&this->field_0x8;
   _First = *(pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,web::json::value>
@@ -2799,7 +2799,7 @@ value * __thiscall
 std::vector<web::json::value,std::allocator<web::json::value>_>::
 _Emplace_reallocate<web::json::value>
           (vector<web::json::value,std::allocator<web::json::value>_> *this,value *_Whereptr,
-          value *<_Val_0>)
+          value *_Val_0)
 
 {
   ulonglong _Newsize;
@@ -2828,7 +2828,7 @@ _Emplace_reallocate<web::json::value>
   }
   _Newvec = allocator<web::json::value>::allocate((allocator<web::json::value> *)this,_Count);
   lVar1 = lVar6 * 8;
-  web::json::value::value(_Newvec + lVar6,<_Val_0>);
+  web::json::value::value(_Newvec + lVar6,_Val_0);
   pvVar5 = *(value **)&this->field_0x8;
   if (_Whereptr == pvVar5) {
     pvVar4 = *(value **)this;
@@ -2868,7 +2868,7 @@ _Emplace_reallocate<web::json::value>
 
 wchar_t * __thiscall
 std::vector<wchar_t,std::allocator<wchar_t>_>::_Emplace_reallocate<wchar_t>
-          (vector<wchar_t,std::allocator<wchar_t>_> *this,wchar_t *_Whereptr,wchar_t *<_Val_0>)
+          (vector<wchar_t,std::allocator<wchar_t>_> *this,wchar_t *_Whereptr,wchar_t *_Val_0)
 
 {
   ulonglong _Newsize;
@@ -2897,7 +2897,7 @@ std::vector<wchar_t,std::allocator<wchar_t>_>::_Emplace_reallocate<wchar_t>
     _Count = _Newsize;
   }
   _Newvec = allocator<wchar_t>::allocate((allocator<wchar_t> *)this,_Count);
-  _Newvec[lVar4] = *<_Val_0>;
+  _Newvec[lVar4] = *_Val_0;
   _Src = *(wchar_t **)this;
   if (_Whereptr == *(wchar_t **)&this->field_0x8) {
     _Size = (longlong)*(wchar_t **)&this->field_0x8 - (longlong)_Src;
@@ -3008,7 +3008,7 @@ web::json::details::JSON_Parser<char>::_ParseObject(JSON_Parser<char> *this,Toke
   void *pvVar6;
   bool bVar7;
   unique_ptr<web::json::details::_Value,std::default_delete<web::json::details::_Value>_> uVar8;
-  basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *<_Val_0>;
+  basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *_Val_0;
   longlong *plVar9;
   void *pvVar10;
   ulonglong size;
@@ -3154,10 +3154,10 @@ LAB_1431178a2:
         if (plVar2 != (longlong *)0x0) {
           (**(code **)(*plVar2 + 0xc0))(plVar2,1);
         }
-        <_Val_0> = utility::conversions::to_string_t
-                             (&local_68,
-                              (basic_string<char,std::char_traits<char>,std::allocator<char>_> *)
-                              local_88);
+        _Val_0 = utility::conversions::to_string_t
+                           (&local_68,
+                            (basic_string<char,std::char_traits<char>,std::allocator<char>_> *)
+                            local_88);
         _Whereptr = (pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,web::json::value>
                      *)plVar12[2];
         if ((pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,web::json::value>
@@ -3167,21 +3167,21 @@ LAB_1431178a2:
           ::
           _Emplace_reallocate<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,web::json::value>
                     ((vector<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,web::json::value>,std::allocator<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,web::json::value>_>_>
-                      *)(plVar12 + 1),_Whereptr,<_Val_0>,&local_b8);
+                      *)(plVar12 + 1),_Whereptr,_Val_0,&local_b8);
         }
         else {
           *(undefined8 *)&(_Whereptr->first).field_0x10 = 0;
           *(undefined8 *)&(_Whereptr->first).field_0x18 = 0;
-          uVar3 = *(undefined8 *)&<_Val_0>->field_0x8;
-          uVar4 = *(undefined8 *)&<_Val_0>->field_0x10;
-          uVar5 = *(undefined8 *)&<_Val_0>->field_0x18;
-          *(undefined8 *)&_Whereptr->first = *(undefined8 *)<_Val_0>;
+          uVar3 = *(undefined8 *)&_Val_0->field_0x8;
+          uVar4 = *(undefined8 *)&_Val_0->field_0x10;
+          uVar5 = *(undefined8 *)&_Val_0->field_0x18;
+          *(undefined8 *)&_Whereptr->first = *(undefined8 *)_Val_0;
           *(undefined8 *)&(_Whereptr->first).field_0x8 = uVar3;
           *(undefined8 *)&(_Whereptr->first).field_0x10 = uVar4;
           *(undefined8 *)&(_Whereptr->first).field_0x18 = uVar5;
-          *(undefined8 *)&<_Val_0>->field_0x10 = 0;
-          *(undefined8 *)&<_Val_0>->field_0x18 = 7;
-          *(undefined2 *)<_Val_0> = 0;
+          *(undefined8 *)&_Val_0->field_0x10 = 0;
+          *(undefined8 *)&_Val_0->field_0x18 = 7;
+          *(undefined2 *)_Val_0 = 0;
           json::value::value(&_Whereptr->second,&local_b8);
           plVar12[2] = plVar12[2] + 0x28;
         }
@@ -3333,7 +3333,7 @@ web::json::details::JSON_Parser<wchar_t>::_ParseObject(JSON_Parser<wchar_t> *thi
   void *pvVar6;
   bool bVar7;
   unique_ptr<web::json::details::_Value,std::default_delete<web::json::details::_Value>_> uVar8;
-  basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *<_Val_0>;
+  basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *_Val_0;
   longlong *plVar9;
   void *pvVar10;
   ulonglong uVar11;
@@ -3481,10 +3481,10 @@ LAB_143117fb2:
         if (plVar2 != (longlong *)0x0) {
           (**(code **)(*plVar2 + 0xc0))(plVar2,1);
         }
-        <_Val_0> = utility::conversions::to_string_t
-                             (&local_68,
-                              (basic_string<wchar_t,struct_std::char_traits<wchar_t>,class_std::allocator<wchar_t>_>
-                               *)&local_88);
+        _Val_0 = utility::conversions::to_string_t
+                           (&local_68,
+                            (basic_string<wchar_t,struct_std::char_traits<wchar_t>,class_std::allocator<wchar_t>_>
+                             *)&local_88);
         _Whereptr = (pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,web::json::value>
                      *)plVar12[2];
         if ((pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,web::json::value>
@@ -3494,21 +3494,21 @@ LAB_143117fb2:
           ::
           _Emplace_reallocate<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,web::json::value>
                     ((vector<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,web::json::value>,std::allocator<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,web::json::value>_>_>
-                      *)(plVar12 + 1),_Whereptr,<_Val_0>,&local_b8);
+                      *)(plVar12 + 1),_Whereptr,_Val_0,&local_b8);
         }
         else {
           *(undefined8 *)&(_Whereptr->first).field_0x10 = 0;
           *(undefined8 *)&(_Whereptr->first).field_0x18 = 0;
-          uVar3 = *(undefined8 *)&<_Val_0>->field_0x8;
-          uVar4 = *(undefined8 *)&<_Val_0>->field_0x10;
-          uVar5 = *(undefined8 *)&<_Val_0>->field_0x18;
-          *(undefined8 *)&_Whereptr->first = *(undefined8 *)<_Val_0>;
+          uVar3 = *(undefined8 *)&_Val_0->field_0x8;
+          uVar4 = *(undefined8 *)&_Val_0->field_0x10;
+          uVar5 = *(undefined8 *)&_Val_0->field_0x18;
+          *(undefined8 *)&_Whereptr->first = *(undefined8 *)_Val_0;
           *(undefined8 *)&(_Whereptr->first).field_0x8 = uVar3;
           *(undefined8 *)&(_Whereptr->first).field_0x10 = uVar4;
           *(undefined8 *)&(_Whereptr->first).field_0x18 = uVar5;
-          *(undefined8 *)&<_Val_0>->field_0x10 = 0;
-          *(undefined8 *)&<_Val_0>->field_0x18 = 7;
-          *(undefined2 *)<_Val_0> = 0;
+          *(undefined8 *)&_Val_0->field_0x10 = 0;
+          *(undefined8 *)&_Val_0->field_0x18 = 7;
+          *(undefined2 *)_Val_0 = 0;
           json::value::value(&_Whereptr->second,&local_b8);
           plVar12[2] = plVar12[2] + 0x28;
         }
@@ -5614,8 +5614,8 @@ basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> * __thi
 std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
 _Reallocate_grow_by<<lambda_07b002202a580d07f308bf60d51244b2>,unsigned___int64,unsigned___int64,wchar_t_const_*,unsigned___int64>
           (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *this,
-          ulong64 _Size_increase,<lambda_07b002202a580d07f308bf60d51244b2> _Fn,ulong64 <_Args_0>,
-          ulong64 <_Args_1>,wchar_t *<_Args_2>,ulong64 <_Args_3>)
+          ulong64 _Size_increase,<lambda_07b002202a580d07f308bf60d51244b2> _Fn,ulong64 _Args_0,
+          ulong64 _Args_1,wchar_t *_Args_2,ulong64 _Args_3)
 
 {
   ulonglong uVar1;
@@ -5644,18 +5644,18 @@ _Reallocate_grow_by<<lambda_07b002202a580d07f308bf60d51244b2>,unsigned___int64,u
   _Dst = allocator<wchar_t>::allocate((allocator<wchar_t> *)this,uVar6 + 1);
   *(ulonglong *)&this->field_0x18 = uVar6;
   *(ulong64 *)&this->field_0x10 = lVar2 + _Size_increase;
-  lVar4 = (<_Args_1> + <_Args_0>) * 2;
-  _Size = ((lVar2 - <_Args_0>) - <_Args_1>) * 2 + 2;
+  lVar4 = (_Args_1 + _Args_0) * 2;
+  _Size = ((lVar2 - _Args_0) - _Args_1) * 2 + 2;
   if (uVar3 < 8) {
-    memcpy(_Dst,this,<_Args_0> * 2);
-    memcpy(_Dst + <_Args_0>,<_Args_2>,<_Args_3> * 2);
-    memcpy(_Dst + <_Args_0> + <_Args_3>,&this->field_0x0 + lVar4,_Size);
+    memcpy(_Dst,this,_Args_0 * 2);
+    memcpy(_Dst + _Args_0,_Args_2,_Args_3 * 2);
+    memcpy(_Dst + _Args_0 + _Args_3,&this->field_0x0 + lVar4,_Size);
   }
   else {
     _Src = *(void **)this;
-    memcpy(_Dst,_Src,<_Args_0> * 2);
-    memcpy(_Dst + <_Args_0>,<_Args_2>,<_Args_3> * 2);
-    memcpy(_Dst + <_Args_0> + <_Args_3>,(void *)(lVar4 + (longlong)_Src),_Size);
+    memcpy(_Dst,_Src,_Args_0 * 2);
+    memcpy(_Dst + _Args_0,_Args_2,_Args_3 * 2);
+    memcpy(_Dst + _Args_0 + _Args_3,(void *)(lVar4 + (longlong)_Src),_Size);
     uVar6 = uVar3 * 2 + 2;
     ptr = _Src;
     if (0xfff < uVar6) {

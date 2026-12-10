@@ -1257,7 +1257,7 @@ std::
 vector<xbox::services::game_server_platform::game_server_port_mapping,std::allocator<xbox::services::game_server_platform::game_server_port_mapping>_>
 ::_Emplace_reallocate<xbox::services::game_server_platform::game_server_port_mapping_const_&>
           (vector<xbox::services::game_server_platform::game_server_port_mapping,std::allocator<xbox::services::game_server_platform::game_server_port_mapping>_>
-           *this,game_server_port_mapping *_Whereptr,game_server_port_mapping *<_Val_0>)
+           *this,game_server_port_mapping *_Whereptr,game_server_port_mapping *_Val_0)
 
 {
   ulonglong uVar1;
@@ -1295,9 +1295,9 @@ vector<xbox::services::game_server_platform::game_server_port_mapping,std::alloc
   this_00 = _Dest + lVar6;
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-            (&this_00->m_portName,&<_Val_0>->m_portName);
-  this_00->m_internalPortNumber = <_Val_0>->m_internalPortNumber;
-  this_00->m_externalPortNumber = <_Val_0>->m_externalPortNumber;
+            (&this_00->m_portName,&_Val_0->m_portName);
+  this_00->m_internalPortNumber = _Val_0->m_internalPortNumber;
+  this_00->m_externalPortNumber = _Val_0->m_externalPortNumber;
   _Last = *(game_server_port_mapping **)&this->field_0x8;
   _First = *(game_server_port_mapping **)this;
   _Dest_00 = _Dest;

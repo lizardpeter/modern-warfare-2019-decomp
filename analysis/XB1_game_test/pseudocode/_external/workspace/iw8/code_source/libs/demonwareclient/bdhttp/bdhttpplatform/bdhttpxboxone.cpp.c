@@ -2213,12 +2213,12 @@ switchD_14356b9e9_caseD_87dd001f:
 void __thiscall
 Platform::Details::
 __abi_FunctorCapture<<lambda_ccc4df131b6ebb958b4d541ae580dfdc>,void,Windows::Foundation::IAsyncOperation<Windows::Xbox::System::GetTokenAndSignatureResult_^>_^,enum_Windows::Foundation::AsyncStatus>
-::Invoke(void *this,IAsyncOperation<Windows::Xbox::System::GetTokenAndSignatureResult__> *<__args_0>
-        ,AsyncStatus <__args_1>)
+::Invoke(void *this,IAsyncOperation<Windows::Xbox::System::GetTokenAndSignatureResult__> *__args_0,
+        AsyncStatus __args_1)
 
 {
   <lambda_ccc4df131b6ebb958b4d541ae580dfdc>::operator()
-            ((void *)((longlong)this + 8),<__args_0>,<__args_1>);
+            ((void *)((longlong)this + 8),__args_0,__args_1);
   return;
 }
 

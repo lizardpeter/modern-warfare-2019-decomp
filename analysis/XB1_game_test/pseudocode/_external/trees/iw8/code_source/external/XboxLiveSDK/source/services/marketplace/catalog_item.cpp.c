@@ -1009,51 +1009,51 @@ std::
 _Default_allocator_traits<std::allocator<xbox::services::marketplace::catalog_item_availability>_>::
 construct<xbox::services::marketplace::catalog_item_availability,xbox::services::marketplace::catalog_item_availability_const_&>
           (allocator<xbox::services::marketplace::catalog_item_availability> *__formal,
-          catalog_item_availability *_Ptr,catalog_item_availability *<_Args_0>)
+          catalog_item_availability *_Ptr,catalog_item_availability *_Args_0)
 
 {
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-            (&_Ptr->m_contentId,&<_Args_0>->m_contentId);
+            (&_Ptr->m_contentId,&_Args_0->m_contentId);
   vector<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::allocator<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>
   ::
   vector<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::allocator<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>
-            (&_Ptr->m_acceptablePaymentInstrumentTypes,
-             &<_Args_0>->m_acceptablePaymentInstrumentTypes);
+            (&_Ptr->m_acceptablePaymentInstrumentTypes,&_Args_0->m_acceptablePaymentInstrumentTypes)
+  ;
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-            (&_Ptr->m_availabilityTitle,&<_Args_0>->m_availabilityTitle);
+            (&_Ptr->m_availabilityTitle,&_Args_0->m_availabilityTitle);
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-            (&_Ptr->m_availabilityDescription,&<_Args_0>->m_availabilityDescription);
+            (&_Ptr->m_availabilityDescription,&_Args_0->m_availabilityDescription);
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-            (&_Ptr->m_currencyCode,&<_Args_0>->m_currencyCode);
+            (&_Ptr->m_currencyCode,&_Args_0->m_currencyCode);
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-            (&_Ptr->m_displayPrice,&<_Args_0>->m_displayPrice);
+            (&_Ptr->m_displayPrice,&_Args_0->m_displayPrice);
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-            (&_Ptr->m_displayListPrice,&<_Args_0>->m_displayListPrice);
+            (&_Ptr->m_displayListPrice,&_Args_0->m_displayListPrice);
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-            (&_Ptr->m_distributionType,&<_Args_0>->m_distributionType);
-  _Ptr->m_isPurchasable = <_Args_0>->m_isPurchasable;
-  _Ptr->m_listPrice = <_Args_0>->m_listPrice;
-  _Ptr->m_price = <_Args_0>->m_price;
-  _Ptr->m_consumableQuantity = <_Args_0>->m_consumableQuantity;
+            (&_Ptr->m_distributionType,&_Args_0->m_distributionType);
+  _Ptr->m_isPurchasable = _Args_0->m_isPurchasable;
+  _Ptr->m_listPrice = _Args_0->m_listPrice;
+  _Ptr->m_price = _Args_0->m_price;
+  _Ptr->m_consumableQuantity = _Args_0->m_consumableQuantity;
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-            (&_Ptr->m_promotionalText,&<_Args_0>->m_promotionalText);
+            (&_Ptr->m_promotionalText,&_Args_0->m_promotionalText);
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-            (&_Ptr->m_signedOffer,&<_Args_0>->m_signedOffer);
+            (&_Ptr->m_signedOffer,&_Args_0->m_signedOffer);
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-            (&_Ptr->m_offerId,&<_Args_0>->m_offerId);
+            (&_Ptr->m_offerId,&_Args_0->m_offerId);
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-            (&_Ptr->m_offerDisplayDataJson,&<_Args_0>->m_offerDisplayDataJson);
+            (&_Ptr->m_offerDisplayDataJson,&_Args_0->m_offerDisplayDataJson);
   return;
 }
 

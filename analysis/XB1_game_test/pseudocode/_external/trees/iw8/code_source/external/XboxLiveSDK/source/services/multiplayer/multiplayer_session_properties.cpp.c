@@ -1014,7 +1014,7 @@ xbox::services::multiplayer::multiplayer_session_properties::_Initialize
   uint uVar11;
   ulong64 size;
   ulonglong uVar12;
-  shared_ptr<xbox::services::multiplayer::multiplayer_session_member> *<_Val_0>;
+  shared_ptr<xbox::services::multiplayer::multiplayer_session_member> *_Val_0;
   undefined1 ptr [8];
   shared_ptr<xbox::services::multiplayer::multiplayer_session_member> *psVar13;
   shared_ptr<xbox::services::multiplayer::multiplayer_session_member> *_Whereptr;
@@ -1066,9 +1066,9 @@ xbox::services::multiplayer::multiplayer_session_properties::_Initialize
         uVar4 = *puVar14;
         psVar13 = *(shared_ptr<xbox::services::multiplayer::multiplayer_session_member> **)
                    &members->field_0x8;
-        for (<_Val_0> = *(shared_ptr<xbox::services::multiplayer::multiplayer_session_member> **)
-                         members; <_Val_0> != psVar13; <_Val_0> = <_Val_0> + 1) {
-          uVar11 = multiplayer_session_member::member_id(*(multiplayer_session_member **)<_Val_0>);
+        for (_Val_0 = *(shared_ptr<xbox::services::multiplayer::multiplayer_session_member> **)
+                       members; _Val_0 != psVar13; _Val_0 = _Val_0 + 1) {
+          uVar11 = multiplayer_session_member::member_id(*(multiplayer_session_member **)_Val_0);
           if (uVar11 == uVar4) {
             if ((shared_ptr<xbox::services::multiplayer::multiplayer_session_member> *)
                 local_60._8_8_ == _Whereptr) {
@@ -1077,7 +1077,7 @@ xbox::services::multiplayer::multiplayer_session_properties::_Initialize
               ::
               _Emplace_reallocate<std::shared_ptr<xbox::services::multiplayer::multiplayer_session_member>_const_&>
                         ((vector<std::shared_ptr<xbox::services::multiplayer::multiplayer_session_member>,std::allocator<std::shared_ptr<xbox::services::multiplayer::multiplayer_session_member>_>_>
-                          *)local_68,_Whereptr,<_Val_0>);
+                          *)local_68,_Whereptr,_Val_0);
               _Whereptr = (shared_ptr<xbox::services::multiplayer::multiplayer_session_member> *)
                           local_60._0_8_;
             }
@@ -1085,16 +1085,16 @@ xbox::services::multiplayer::multiplayer_session_properties::_Initialize
               *(undefined8 *)_Whereptr = 0;
               *(undefined8 *)&_Whereptr->field_0x8 = 0;
               psVar13 = _Whereptr;
-              if (*(longlong *)&<_Val_0>->field_0x8 != 0) {
+              if (*(longlong *)&_Val_0->field_0x8 != 0) {
                 LOCK();
-                piVar2 = (int *)(*(longlong *)&<_Val_0>->field_0x8 + 8);
+                piVar2 = (int *)(*(longlong *)&_Val_0->field_0x8 + 8);
                 *piVar2 = *piVar2 + 1;
                 UNLOCK();
                 psVar13 = (shared_ptr<xbox::services::multiplayer::multiplayer_session_member> *)
                           local_60._0_8_;
               }
-              *(undefined8 *)psVar13 = *(undefined8 *)<_Val_0>;
-              *(undefined8 *)&_Whereptr->field_0x8 = *(undefined8 *)&<_Val_0>->field_0x8;
+              *(undefined8 *)psVar13 = *(undefined8 *)_Val_0;
+              *(undefined8 *)&_Whereptr->field_0x8 = *(undefined8 *)&_Val_0->field_0x8;
               local_60._0_8_ = psVar13 + 1;
               _Whereptr = psVar13 + 1;
             }
@@ -2902,7 +2902,7 @@ vector<std::shared_ptr<xbox::services::multiplayer::multiplayer_session_member>,
 
 uint * __thiscall
 std::vector<unsigned_int,std::allocator<unsigned_int>_>::_Emplace_reallocate<unsigned_int_const_&>
-          (vector<unsigned_int,std::allocator<unsigned_int>_> *this,uint *_Whereptr,uint *<_Val_0>)
+          (vector<unsigned_int,std::allocator<unsigned_int>_> *this,uint *_Whereptr,uint *_Val_0)
 
 {
   ulonglong _Newsize;
@@ -2931,7 +2931,7 @@ std::vector<unsigned_int,std::allocator<unsigned_int>_>::_Emplace_reallocate<uns
     _Count = _Newsize;
   }
   _Newvec = allocator<unsigned_int>::allocate((allocator<unsigned_int> *)this,_Count);
-  _Newvec[lVar4] = *<_Val_0>;
+  _Newvec[lVar4] = *_Val_0;
   _Src = *(uint **)this;
   if (_Whereptr == *(uint **)&this->field_0x8) {
     _Size = (longlong)*(uint **)&this->field_0x8 - (longlong)_Src;
@@ -2958,7 +2958,7 @@ vector<std::shared_ptr<xbox::services::multiplayer::multiplayer_session_member>,
 _Emplace_reallocate<std::shared_ptr<xbox::services::multiplayer::multiplayer_session_member>_const_&>
           (vector<std::shared_ptr<xbox::services::multiplayer::multiplayer_session_member>,std::allocator<std::shared_ptr<xbox::services::multiplayer::multiplayer_session_member>_>_>
            *this,shared_ptr<xbox::services::multiplayer::multiplayer_session_member> *_Whereptr,
-          shared_ptr<xbox::services::multiplayer::multiplayer_session_member> *<_Val_0>)
+          shared_ptr<xbox::services::multiplayer::multiplayer_session_member> *_Val_0)
 
 {
   ulonglong uVar1;
@@ -2998,14 +2998,14 @@ _Emplace_reallocate<std::shared_ptr<xbox::services::multiplayer::multiplayer_ses
   psVar9 = (shared_ptr<xbox::services::multiplayer::multiplayer_session_member> *)(puVar3 + 2);
   *puVar3 = 0;
   puVar3[1] = 0;
-  if (*(longlong *)&<_Val_0>->field_0x8 != 0) {
+  if (*(longlong *)&_Val_0->field_0x8 != 0) {
     LOCK();
-    piVar2 = (int *)(*(longlong *)&<_Val_0>->field_0x8 + 8);
+    piVar2 = (int *)(*(longlong *)&_Val_0->field_0x8 + 8);
     *piVar2 = *piVar2 + 1;
     UNLOCK();
   }
-  *puVar3 = *(undefined8 *)<_Val_0>;
-  puVar3[1] = *(undefined8 *)&<_Val_0>->field_0x8;
+  *puVar3 = *(undefined8 *)_Val_0;
+  puVar3[1] = *(undefined8 *)&_Val_0->field_0x8;
   psVar10 = *(shared_ptr<xbox::services::multiplayer::multiplayer_session_member> **)
              &this->field_0x8;
   psVar12 = *(shared_ptr<xbox::services::multiplayer::multiplayer_session_member> **)this;
@@ -3106,7 +3106,7 @@ _Emplace_reallocate<std::shared_ptr<xbox::services::multiplayer::multiplayer_ses
 
 uint * __thiscall
 std::vector<unsigned_int,std::allocator<unsigned_int>_>::_Emplace_reallocate<unsigned_int>
-          (vector<unsigned_int,std::allocator<unsigned_int>_> *this,uint *_Whereptr,uint *<_Val_0>)
+          (vector<unsigned_int,std::allocator<unsigned_int>_> *this,uint *_Whereptr,uint *_Val_0)
 
 {
   ulonglong _Newsize;
@@ -3135,7 +3135,7 @@ std::vector<unsigned_int,std::allocator<unsigned_int>_>::_Emplace_reallocate<uns
     _Count = _Newsize;
   }
   _Newvec = allocator<unsigned_int>::allocate((allocator<unsigned_int> *)this,_Count);
-  _Newvec[lVar4] = *<_Val_0>;
+  _Newvec[lVar4] = *_Val_0;
   _Src = *(uint **)this;
   if (_Whereptr == *(uint **)&this->field_0x8) {
     _Size = (longlong)*(uint **)&this->field_0x8 - (longlong)_Src;

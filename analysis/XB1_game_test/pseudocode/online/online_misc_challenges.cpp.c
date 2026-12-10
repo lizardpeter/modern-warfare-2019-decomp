@@ -667,8 +667,7 @@ OnlineMiscChallenges::RegisterLuaFunctions(OnlineMiscChallenges *this,lua_State 
 
 bool __cdecl
 DLog_RecordEvent<4096,char_const_*,unsigned___int64,char_const_*,unsigned___int64>
-          (ulong64 userId,char *name,char *<args_0>,ulong64 <args_1>,char *<args_2>,ulong64 <args_3>
-          )
+          (ulong64 userId,char *name,char *args_0,ulong64 args_1,char *args_2,ulong64 args_3)
 
 {
   bool bVar1;
@@ -685,8 +684,8 @@ DLog_RecordEvent<4096,char_const_*,unsigned___int64,char_const_*,unsigned___int6
      (bVar1 = DLog_IsActive(), bVar1)) {
     bVar1 = DLog_BeginEvent(&local_1198,name);
     local_1198.autoEndEvent = true;
-    if (((bVar1) && (bVar1 = DLog_UInt64(&local_1198,<args_0>,<args_1>), bVar1)) &&
-       ((bVar1 = DLog_UInt64(&local_1198,<args_2>,<args_3>), bVar1 &&
+    if (((bVar1) && (bVar1 = DLog_UInt64(&local_1198,args_0,args_1), bVar1)) &&
+       ((bVar1 = DLog_UInt64(&local_1198,args_2,args_3), bVar1 &&
         (bVar1 = DLog_RecordContext(&local_1198), bVar1)))) {
       return true;
     }
@@ -703,8 +702,7 @@ DLog_RecordEvent<4096,char_const_*,unsigned___int64,char_const_*,unsigned___int6
 
 bool __cdecl
 DLog_RecordEvent<char_const_*,unsigned___int64,char_const_*,unsigned___int64>
-          (ulong64 userId,char *name,char *<args_0>,ulong64 <args_1>,char *<args_2>,ulong64 <args_3>
-          )
+          (ulong64 userId,char *name,char *args_0,ulong64 args_1,char *args_2,ulong64 args_3)
 
 {
   bool bVar1;
@@ -721,8 +719,8 @@ DLog_RecordEvent<char_const_*,unsigned___int64,char_const_*,unsigned___int64>
      (bVar1 = DLog_IsActive(), bVar1)) {
     bVar1 = DLog_BeginEvent(&local_1198,name);
     local_1198.autoEndEvent = true;
-    if (((bVar1) && (bVar1 = DLog_UInt64(&local_1198,<args_0>,<args_1>), bVar1)) &&
-       ((bVar1 = DLog_UInt64(&local_1198,<args_2>,<args_3>), bVar1 &&
+    if (((bVar1) && (bVar1 = DLog_UInt64(&local_1198,args_0,args_1), bVar1)) &&
+       ((bVar1 = DLog_UInt64(&local_1198,args_2,args_3), bVar1 &&
         (bVar1 = DLog_RecordContext(&local_1198), bVar1)))) {
       return true;
     }
@@ -735,8 +733,7 @@ DLog_RecordEvent<char_const_*,unsigned___int64,char_const_*,unsigned___int64>
 
 bool __cdecl
 DLog_Event<char_const_*,unsigned___int64,char_const_*,unsigned___int64>
-          (DLogContext *context,char *name,char *<args_0>,ulong64 <args_1>,char *<args_2>,
-          ulong64 <args_3>)
+          (DLogContext *context,char *name,char *args_0,ulong64 args_1,char *args_2,ulong64 args_3)
 
 {
   bool bVar1;
@@ -745,8 +742,8 @@ DLog_Event<char_const_*,unsigned___int64,char_const_*,unsigned___int64>
   if (bVar1) {
     bVar1 = DLog_BeginEvent(context,name);
     context->autoEndEvent = true;
-    if (((bVar1) && (bVar1 = DLog_UInt64(context,<args_0>,<args_1>), bVar1)) &&
-       (bVar1 = DLog_UInt64(context,<args_2>,<args_3>), bVar1)) {
+    if (((bVar1) && (bVar1 = DLog_UInt64(context,args_0,args_1), bVar1)) &&
+       (bVar1 = DLog_UInt64(context,args_2,args_3), bVar1)) {
       return true;
     }
   }

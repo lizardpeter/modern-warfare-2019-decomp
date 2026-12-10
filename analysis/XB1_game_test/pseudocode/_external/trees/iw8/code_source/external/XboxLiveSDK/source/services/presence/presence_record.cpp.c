@@ -907,7 +907,7 @@ std::
 vector<xbox::services::presence::presence_device_record,std::allocator<xbox::services::presence::presence_device_record>_>
 ::_Emplace_reallocate<xbox::services::presence::presence_device_record_const_&>
           (vector<xbox::services::presence::presence_device_record,std::allocator<xbox::services::presence::presence_device_record>_>
-           *this,presence_device_record *_Whereptr,presence_device_record *<_Val_0>)
+           *this,presence_device_record *_Whereptr,presence_device_record *_Val_0)
 
 {
   presence_device_record *ppVar1;
@@ -946,8 +946,8 @@ vector<xbox::services::presence::presence_device_record,std::allocator<xbox::ser
   vector<xbox::services::presence::presence_title_record,std::allocator<xbox::services::presence::presence_title_record>_>
   ::
   vector<xbox::services::presence::presence_title_record,std::allocator<xbox::services::presence::presence_title_record>_>
-            (pvVar5,&<_Val_0>->m_presenceTitleRecords);
-  *(presence_device_type *)(pvVar5 + 1) = <_Val_0>->m_deviceType;
+            (pvVar5,&_Val_0->m_presenceTitleRecords);
+  *(presence_device_type *)(pvVar5 + 1) = _Val_0->m_deviceType;
   ppVar1 = *(presence_device_record **)&this->field_0x8;
   _First = *(presence_device_record **)this;
   if (_Whereptr == ppVar1) {

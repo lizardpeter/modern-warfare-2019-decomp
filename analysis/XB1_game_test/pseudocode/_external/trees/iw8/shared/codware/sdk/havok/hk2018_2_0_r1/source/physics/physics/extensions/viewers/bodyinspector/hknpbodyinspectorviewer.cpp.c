@@ -1578,13 +1578,12 @@ LAB_142ff8929:
 // 142FF66C0  Pack<unsigned___int64,hkPack::hkPackInt<4>,unsigned_char>  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/math/util/hkpack.h:250)
 
 ulong64 __cdecl
-hkPack::Pack<unsigned___int64,hkPack::hkPackInt<4>,unsigned_char>
-          (hkPackInt<4> *head,uchar *<tail_0>)
+hkPack::Pack<unsigned___int64,hkPack::hkPackInt<4>,unsigned_char>(hkPackInt<4> *head,uchar *tail_0)
 
 {
   ulong64 uVar1;
   
-  uVar1 = Pack<unsigned___int64,unsigned_char>(<tail_0>);
+  uVar1 = Pack<unsigned___int64,unsigned_char>(tail_0);
   return uVar1 + head->m_value * 0x100;
 }
 
@@ -1593,12 +1592,12 @@ hkPack::Pack<unsigned___int64,hkPack::hkPackInt<4>,unsigned_char>
 
 ulong64 __cdecl
 hkPack::Pack<unsigned___int64,hkPack::hkPackInt<4>,unsigned_short>
-          (hkPackInt<4> *head,ushort *<tail_0>)
+          (hkPackInt<4> *head,ushort *tail_0)
 
 {
   ulong64 uVar1;
   
-  uVar1 = Pack<unsigned___int64,unsigned_short>(<tail_0>);
+  uVar1 = Pack<unsigned___int64,unsigned_short>(tail_0);
   return uVar1 + head->m_value * 0x10000;
 }
 

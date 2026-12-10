@@ -767,7 +767,7 @@ _Func_impl_no_alloc<std::function<void___cdecl(xbox::services::xbox_service_call
 * __cdecl std::
           _Global_new<std::_Func_impl_no_alloc<std::function<void___cdecl(xbox::services::xbox_service_call_routed_event_args_const_&)>,void,xbox::services::xbox_service_call_routed_event_args>,std::function<void___cdecl(xbox::services::xbox_service_call_routed_event_args_const_&)>_const_&>
                     (function<void___cdecl(xbox::services::xbox_service_call_routed_event_args_const_&)>
-                     *<_Args_0>)
+                     *_Args_0)
 
 {
   undefined8 *puVar1;
@@ -784,7 +784,7 @@ _Func_impl_no_alloc<std::function<void___cdecl(xbox::services::xbox_service_call
        _Func_impl_no_alloc<std::function<void___cdecl(xbox::services::xbox_service_call_routed_event_args_const&___ptr64)>,void,xbox::services::xbox_service_call_routed_event_args>
        ::vftable;
   *(undefined8 *)&(p_Var2->_Callee).field_0x38 = 0;
-  puVar1 = *(undefined8 **)&<_Args_0>->field_0x38;
+  puVar1 = *(undefined8 **)&_Args_0->field_0x38;
   if (puVar1 != (undefined8 *)0x0) {
     uVar3 = (**(code **)*puVar1)(puVar1,&p_Var2->_Callee,in_R8,in_R9,uVar3);
     *(undefined8 *)&(p_Var2->_Callee).field_0x38 = uVar3;
@@ -799,7 +799,7 @@ _Func_impl_no_alloc<std::function<void___cdecl(xbox::services::xbox_service_call
 * __cdecl std::
           _Global_new<std::_Func_impl_no_alloc<std::function<void___cdecl(xbox::services::xbox_service_call_routed_event_args_const_&)>,void,xbox::services::xbox_service_call_routed_event_args>,std::function<void___cdecl(xbox::services::xbox_service_call_routed_event_args_const_&)>_>
                     (function<void___cdecl(xbox::services::xbox_service_call_routed_event_args_const_&)>
-                     *<_Args_0>)
+                     *_Args_0)
 
 {
   _Func_impl_no_alloc<std::function<void___cdecl(xbox::services::xbox_service_call_routed_event_args_const_&)>,void,xbox::services::xbox_service_call_routed_event_args>
@@ -812,7 +812,7 @@ _Func_impl_no_alloc<std::function<void___cdecl(xbox::services::xbox_service_call
        ::vftable;
   function<void___cdecl(xbox::services::xbox_service_call_routed_event_args_const_&)>::
   function<void___cdecl(xbox::services::xbox_service_call_routed_event_args_const_&)>
-            (&p_Var1->_Callee,<_Args_0>);
+            (&p_Var1->_Callee,_Args_0);
   return p_Var1;
 }
 
@@ -1092,7 +1092,7 @@ _List_buy<std::pair<int_const_,std::function<void___cdecl(xbox::services::xbox_s
            *this,_List_node<std::pair<int_const_,std::function<void___cdecl(xbox::services::xbox_service_call_routed_event_args)>_>,void_*>
                  *_Next,
           _List_node<std::pair<int_const_,std::function<void___cdecl(xbox::services::xbox_service_call_routed_event_args)>_>,void_*>
-          *_Prev,piecewise_construct_t *<_Val_0>,tuple<int_const_&> *<_Val_1>,tuple<> *<_Val_2>)
+          *_Prev,piecewise_construct_t *_Val_0,tuple<int_const_&> *_Val_1,tuple<> *_Val_2)
 
 {
   _List_node<std::pair<int_const_,std::function<void___cdecl(xbox::services::xbox_service_call_routed_event_args)>_>,void_*>
@@ -1101,7 +1101,7 @@ _List_buy<std::pair<int_const_,std::function<void___cdecl(xbox::services::xbox_s
   p_Var1 = _List_alloc<std::_List_base_types<std::pair<int_const_,std::function<void___cdecl(xbox::services::xbox_service_call_routed_event_args)>_>,std::allocator<std::pair<int_const_,std::function<void___cdecl(xbox::services::xbox_service_call_routed_event_args)>_>_>_>_>
            ::_Buynode0((_List_alloc<std::_List_base_types<std::pair<int_const_,std::function<void___cdecl(xbox::services::xbox_service_call_routed_event_args)>_>,std::allocator<std::pair<int_const_,std::function<void___cdecl(xbox::services::xbox_service_call_routed_event_args)>_>_>_>_>
                         *)this,_Next,_Prev);
-  (p_Var1->_Myval).first = *(<_Val_1>->_Myfirst)._Val;
+  (p_Var1->_Myval).first = *(_Val_1->_Myfirst)._Val;
   *(undefined8 *)&(p_Var1->_Myval).second.field_0x38 = 0;
   return p_Var1;
 }
@@ -2344,7 +2344,7 @@ void __thiscall
 std::
 _Func_impl_no_alloc<std::function<void___cdecl(xbox::services::xbox_service_call_routed_event_args_const_&)>,void,xbox::services::xbox_service_call_routed_event_args>
 ::_Do_call(_Func_impl_no_alloc<std::function<void___cdecl(xbox::services::xbox_service_call_routed_event_args_const_&)>,void,xbox::services::xbox_service_call_routed_event_args>
-           *this,xbox_service_call_routed_event_args *<_Args_0>)
+           *this,xbox_service_call_routed_event_args *_Args_0)
 
 {
   longlong *plVar1;

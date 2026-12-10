@@ -941,7 +941,7 @@ std::
 vector<xbox::services::contextual_search::contextual_search_game_clip,std::allocator<xbox::services::contextual_search::contextual_search_game_clip>_>
 ::_Emplace_reallocate<xbox::services::contextual_search::contextual_search_game_clip_const_&>
           (vector<xbox::services::contextual_search::contextual_search_game_clip,std::allocator<xbox::services::contextual_search::contextual_search_game_clip>_>
-           *this,contextual_search_game_clip *_Whereptr,contextual_search_game_clip *<_Val_0>)
+           *this,contextual_search_game_clip *_Whereptr,contextual_search_game_clip *_Val_0)
 
 {
   ulonglong uVar1;
@@ -974,7 +974,7 @@ vector<xbox::services::contextual_search::contextual_search_game_clip,std::alloc
                     ((allocator<xbox::services::contextual_search::contextual_search_game_clip> *)
                      this,_Count);
   xbox::services::contextual_search::contextual_search_game_clip::contextual_search_game_clip
-            (_Dest + lVar5,<_Val_0>);
+            (_Dest + lVar5,_Val_0);
   pcVar7 = *(contextual_search_game_clip **)&this->field_0x8;
   pcVar6 = *(contextual_search_game_clip **)this;
   _Dest_00 = _Dest;

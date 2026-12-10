@@ -1290,7 +1290,7 @@ vector<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_
   value_type vVar3;
   object *this;
   array *paVar4;
-  basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *<_Val_0>;
+  basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *_Val_0;
   value *this_00;
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *_Whereptr;
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *pbVar5;
@@ -1348,14 +1348,14 @@ LAB_143155e91:
          &__return_storage_ptr__->field_0x10 = pbVar5;
         goto LAB_143155f99;
       }
-      <_Val_0> = web::json::value::as_string(this_00);
+      _Val_0 = web::json::value::as_string(this_00);
       if (pbVar5 == _Whereptr) {
         std::
         vector<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::allocator<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>
         ::
         _Emplace_reallocate<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_&>
                   ((vector<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::allocator<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>
-                    *)local_48,_Whereptr,<_Val_0>);
+                    *)local_48,_Whereptr,_Val_0);
         _Whereptr = (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
                     local_40._0_8_;
         pbVar5 = (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
@@ -1363,8 +1363,7 @@ LAB_143155e91:
       }
       else {
         std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
-        basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>(_Whereptr,<_Val_0>)
-        ;
+        basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>(_Whereptr,_Val_0);
         local_40._0_8_ = _Whereptr + 1;
         _Whereptr = _Whereptr + 1;
       }
@@ -1442,7 +1441,7 @@ vector<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_
   value_type vVar3;
   value this;
   array *paVar4;
-  basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *<_Val_0>;
+  basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *_Val_0;
   value *this_00;
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *pbVar5;
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *_Whereptr;
@@ -1473,14 +1472,14 @@ vector<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_
         *(undefined1 (*) [8])__return_storage_ptr__ = local_48;
         goto LAB_143156140;
       }
-      <_Val_0> = web::json::value::as_string(this_00);
+      _Val_0 = web::json::value::as_string(this_00);
       if (pbVar5 == _Whereptr) {
         std::
         vector<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::allocator<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>
         ::
         _Emplace_reallocate<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_&>
                   ((vector<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::allocator<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>
-                    *)local_48,_Whereptr,<_Val_0>);
+                    *)local_48,_Whereptr,_Val_0);
         pbVar5 = (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
                  local_40._8_8_;
         _Whereptr = (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
@@ -1488,8 +1487,7 @@ vector<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_
       }
       else {
         std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
-        basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>(_Whereptr,<_Val_0>)
-        ;
+        basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>(_Whereptr,_Val_0);
         local_40._0_8_ = _Whereptr + 1;
         _Whereptr = _Whereptr + 1;
       }
@@ -1720,7 +1718,7 @@ vector<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_
   undefined1 auVar2 [8];
   value_type vVar3;
   array *paVar4;
-  basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *<_Val_0>;
+  basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *_Val_0;
   error_category *peVar5;
   value *this;
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *pbVar6;
@@ -1756,14 +1754,14 @@ vector<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_
          &__return_storage_ptr__->field_0x10 = pbVar6;
         return __return_storage_ptr__;
       }
-      <_Val_0> = web::json::value::as_string(this);
+      _Val_0 = web::json::value::as_string(this);
       if (pbVar6 == _Whereptr) {
         std::
         vector<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::allocator<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>
         ::
         _Emplace_reallocate<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_&>
                   ((vector<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::allocator<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>
-                    *)local_40,_Whereptr,<_Val_0>);
+                    *)local_40,_Whereptr,_Val_0);
         pbVar6 = (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
                  local_38._8_8_;
         _Whereptr = (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
@@ -1771,8 +1769,7 @@ vector<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_
       }
       else {
         std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
-        basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>(_Whereptr,<_Val_0>)
-        ;
+        basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>(_Whereptr,_Val_0);
         local_38._0_8_ = _Whereptr + 1;
         _Whereptr = _Whereptr + 1;
       }
@@ -1810,7 +1807,7 @@ vector<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_
   undefined1 auVar2 [8];
   value_type vVar3;
   array *paVar4;
-  basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *<_Val_0>;
+  basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *_Val_0;
   value *this;
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *pbVar5;
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *_Whereptr;
@@ -1835,14 +1832,14 @@ vector<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_
         *(undefined1 (*) [8])__return_storage_ptr__ = local_40;
         goto LAB_1431562c1;
       }
-      <_Val_0> = web::json::value::as_string(this);
+      _Val_0 = web::json::value::as_string(this);
       if (pbVar5 == _Whereptr) {
         std::
         vector<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::allocator<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>
         ::
         _Emplace_reallocate<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_&>
                   ((vector<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::allocator<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>
-                    *)local_40,_Whereptr,<_Val_0>);
+                    *)local_40,_Whereptr,_Val_0);
         pbVar5 = (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
                  local_38._8_8_;
         _Whereptr = (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
@@ -1850,8 +1847,7 @@ vector<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_
       }
       else {
         std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
-        basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>(_Whereptr,<_Val_0>)
-        ;
+        basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>(_Whereptr,_Val_0);
         local_38._0_8_ = _Whereptr + 1;
         _Whereptr = _Whereptr + 1;
       }
@@ -7789,7 +7785,7 @@ vector<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_
 _Emplace_reallocate<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>
           (vector<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::allocator<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>
            *this,basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *_Whereptr
-          ,basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *<_Val_0>)
+          ,basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *_Val_0)
 
 {
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *pbVar1;
@@ -7830,16 +7826,16 @@ _Emplace_reallocate<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::all
   puVar10 = (undefined8 *)(&_Dest->field_0x0 + uVar9);
   puVar10[2] = 0;
   puVar10[3] = 0;
-  uVar6 = *(undefined8 *)&<_Val_0>->field_0x8;
-  uVar7 = *(undefined8 *)&<_Val_0>->field_0x10;
-  uVar8 = *(undefined8 *)&<_Val_0>->field_0x18;
-  *puVar10 = *(undefined8 *)<_Val_0>;
+  uVar6 = *(undefined8 *)&_Val_0->field_0x8;
+  uVar7 = *(undefined8 *)&_Val_0->field_0x10;
+  uVar8 = *(undefined8 *)&_Val_0->field_0x18;
+  *puVar10 = *(undefined8 *)_Val_0;
   puVar10[1] = uVar6;
   puVar10[2] = uVar7;
   puVar10[3] = uVar8;
-  *(undefined8 *)&<_Val_0>->field_0x10 = 0;
-  *(undefined8 *)&<_Val_0>->field_0x18 = 7;
-  *(undefined2 *)<_Val_0> = 0;
+  *(undefined8 *)&_Val_0->field_0x10 = 0;
+  *(undefined8 *)&_Val_0->field_0x18 = 7;
+  *(undefined2 *)_Val_0 = 0;
   pbVar3 = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)
             &this->field_0x8;
   if (_Whereptr == pbVar3) {
@@ -8001,9 +7997,9 @@ _Tree_comp_alloc<std::_Tmap_traits<std::basic_string<wchar_t,std::char_traits<wc
 ::
 _Buynode<std::piecewise_construct_t_const_&,std::tuple<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_&>,std::tuple<>_>
           (_Tree_comp_alloc<std::_Tmap_traits<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,web::http::http_headers::_case_insensitive_cmp,std::allocator<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>,0>_>
-           *this,piecewise_construct_t *<_Val_0>,
+           *this,piecewise_construct_t *_Val_0,
           tuple<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_&>
-          *<_Val_1>,tuple<> *<_Val_2>)
+          *_Val_1,tuple<> *_Val_2)
 
 {
   _Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>,void_*>
@@ -8014,7 +8010,7 @@ _Buynode<std::piecewise_construct_t_const_&,std::tuple<std::basic_string<wchar_t
   p_Var1->_Isnil = '\0';
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-            (&(p_Var1->_Myval).first,(<_Val_1>->_Myfirst)._Val);
+            (&(p_Var1->_Myval).first,(_Val_1->_Myfirst)._Val);
   *(undefined8 *)&(p_Var1->_Myval).second.field_0x10 = 0;
   *(undefined8 *)&(p_Var1->_Myval).second.field_0x18 = 7;
   *(undefined2 *)&(p_Var1->_Myval).second = 0;
@@ -14899,8 +14895,8 @@ basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> * __thi
 std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
 _Reallocate_grow_by<<lambda_51c4cb9729979bd953fe6d1bff5c73b0>,unsigned___int64,unsigned___int64,wchar_t>
           (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *this,
-          ulong64 _Size_increase,<lambda_51c4cb9729979bd953fe6d1bff5c73b0> _Fn,ulong64 <_Args_0>,
-          ulong64 <_Args_1>,wchar_t <_Args_2>)
+          ulong64 _Size_increase,<lambda_51c4cb9729979bd953fe6d1bff5c73b0> _Fn,ulong64 _Args_0,
+          ulong64 _Args_1,wchar_t _Args_2)
 
 {
   ulonglong uVar1;
@@ -14929,32 +14925,31 @@ _Reallocate_grow_by<<lambda_51c4cb9729979bd953fe6d1bff5c73b0>,unsigned___int64,u
   }
   _Dst = allocator<wchar_t>::allocate((allocator<wchar_t> *)this,uVar6 + 1);
   *(ulonglong *)&this->field_0x18 = uVar6;
-  _Size = <_Args_0> * 2;
+  _Size = _Args_0 * 2;
   *(ulong64 *)&this->field_0x10 = lVar2 + _Size_increase;
-  pwVar7 = _Dst + <_Args_0>;
+  pwVar7 = _Dst + _Args_0;
   if (uVar3 < 8) {
     memcpy(_Dst,this,_Size);
-    uVar5 = <_Args_1>;
-    if (<_Args_1> != 0) {
+    uVar5 = _Args_1;
+    if (_Args_1 != 0) {
       for (; uVar5 != 0; uVar5 = uVar5 - 1) {
-        *pwVar7 = <_Args_2>;
+        *pwVar7 = _Args_2;
         pwVar7 = pwVar7 + 1;
       }
     }
-    memcpy(_Dst + <_Args_1> + <_Args_0>,&this->field_0x0 + _Size,(lVar2 - <_Args_0>) * 2 + 2);
+    memcpy(_Dst + _Args_1 + _Args_0,&this->field_0x0 + _Size,(lVar2 - _Args_0) * 2 + 2);
   }
   else {
     _Src = *(void **)this;
     memcpy(_Dst,_Src,_Size);
-    uVar5 = <_Args_1>;
-    if (<_Args_1> != 0) {
+    uVar5 = _Args_1;
+    if (_Args_1 != 0) {
       for (; uVar5 != 0; uVar5 = uVar5 - 1) {
-        *pwVar7 = <_Args_2>;
+        *pwVar7 = _Args_2;
         pwVar7 = pwVar7 + 1;
       }
     }
-    memcpy(_Dst + <_Args_1> + <_Args_0>,(void *)(_Size + (longlong)_Src),(lVar2 - <_Args_0>) * 2 + 2
-          );
+    memcpy(_Dst + _Args_1 + _Args_0,(void *)(_Size + (longlong)_Src),(lVar2 - _Args_0) * 2 + 2);
     uVar6 = uVar3 * 2 + 2;
     ptr = _Src;
     if (0xfff < uVar6) {
@@ -18957,13 +18952,13 @@ void * __thiscall std::logic_error::_scalar_deleting_destructor_(logic_error *th
 bool __thiscall
 std::_Func_impl_no_alloc<<lambda_7ff5b5cc6afec1a66e5ce29ffcd677f9>,bool,int>::_Do_call
           (_Func_impl_no_alloc<<lambda_7ff5b5cc6afec1a66e5ce29ffcd677f9>,bool,int> *this,
-          int *<_Args_0>)
+          int *_Args_0)
 
 {
   uint c;
   bool bVar1;
   
-  c = *<_Args_0>;
+  c = *_Args_0;
   if ((c < 0x3e) && ((0x2800086000000000U >> ((longlong)(int)c & 0x3fU) & 1) != 0)) {
     return true;
   }
@@ -18977,13 +18972,13 @@ std::_Func_impl_no_alloc<<lambda_7ff5b5cc6afec1a66e5ce29ffcd677f9>,bool,int>::_D
 bool __thiscall
 std::_Func_impl_no_alloc<<lambda_8ce841d3983d98376b5ea1435f3e11be>,bool,int>::_Do_call
           (_Func_impl_no_alloc<<lambda_8ce841d3983d98376b5ea1435f3e11be>,bool,int> *this,
-          int *<_Args_0>)
+          int *_Args_0)
 
 {
   uint c;
   bool bVar1;
   
-  c = *<_Args_0>;
+  c = *_Args_0;
   if ((c < 0x3e) && ((0x2800086000000000U >> ((longlong)(int)c & 0x3fU) & 1) != 0)) {
     return true;
   }

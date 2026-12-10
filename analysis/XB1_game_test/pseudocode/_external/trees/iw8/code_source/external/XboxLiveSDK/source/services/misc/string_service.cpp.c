@@ -1737,7 +1737,7 @@ _Emplace_reallocate<std::shared_ptr<Concurrency::details::_Task_impl<xbox::servi
            *this,shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>_>_>
                  *_Whereptr,
           shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>_>_>
-          *<_Val_0>)
+          *_Val_0)
 
 {
   ulonglong uVar1;
@@ -1807,14 +1807,14 @@ LAB_1432c23d5:
   puVar3 = (undefined8 *)((longlong)&psVar12->field_0x0 + uVar8);
   *puVar3 = 0;
   puVar3[1] = 0;
-  if (*(longlong *)&<_Val_0>->field_0x8 != 0) {
+  if (*(longlong *)&_Val_0->field_0x8 != 0) {
     LOCK();
-    piVar2 = (int *)(*(longlong *)&<_Val_0>->field_0x8 + 8);
+    piVar2 = (int *)(*(longlong *)&_Val_0->field_0x8 + 8);
     *piVar2 = *piVar2 + 1;
     UNLOCK();
   }
-  *puVar3 = *(undefined8 *)<_Val_0>;
-  puVar3[1] = *(undefined8 *)&<_Val_0>->field_0x8;
+  *puVar3 = *(undefined8 *)_Val_0;
+  puVar3[1] = *(undefined8 *)&_Val_0->field_0x8;
   psVar10 = *(shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>_>_>
               **)&this->field_0x8;
   psVar13 = *(shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>_>_>_>
@@ -1927,7 +1927,7 @@ _Emplace_reallocate<std::shared_ptr<Concurrency::details::_Task_impl<xbox::servi
            *this,shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::system::verify_string_result>_>_>
                  *_Whereptr,
           shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::system::verify_string_result>_>_>
-          *<_Val_0>)
+          *_Val_0)
 
 {
   ulonglong uVar1;
@@ -1997,14 +1997,14 @@ LAB_1432c2735:
   puVar3 = (undefined8 *)((longlong)&psVar12->field_0x0 + uVar8);
   *puVar3 = 0;
   puVar3[1] = 0;
-  if (*(longlong *)&<_Val_0>->field_0x8 != 0) {
+  if (*(longlong *)&_Val_0->field_0x8 != 0) {
     LOCK();
-    piVar2 = (int *)(*(longlong *)&<_Val_0>->field_0x8 + 8);
+    piVar2 = (int *)(*(longlong *)&_Val_0->field_0x8 + 8);
     *piVar2 = *piVar2 + 1;
     UNLOCK();
   }
-  *puVar3 = *(undefined8 *)<_Val_0>;
-  puVar3[1] = *(undefined8 *)&<_Val_0>->field_0x8;
+  *puVar3 = *(undefined8 *)_Val_0;
+  puVar3[1] = *(undefined8 *)&_Val_0->field_0x8;
   psVar10 = *(shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::system::verify_string_result>_>_>
               **)&this->field_0x8;
   psVar13 = *(shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::system::verify_string_result>_>_>
@@ -2112,7 +2112,7 @@ std::
 vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>
 ::_Emplace_reallocate<xbox::services::system::verify_string_result_const_&>
           (vector<xbox::services::system::verify_string_result,std::allocator<xbox::services::system::verify_string_result>_>
-           *this,verify_string_result *_Whereptr,verify_string_result *<_Val_0>)
+           *this,verify_string_result *_Whereptr,verify_string_result *_Val_0)
 
 {
   ulonglong uVar1;
@@ -2149,10 +2149,10 @@ vector<xbox::services::system::verify_string_result,std::allocator<xbox::service
   pvVar9 = allocator<xbox::services::system::verify_string_result>::allocate
                      ((allocator<xbox::services::system::verify_string_result> *)this,_Count);
   pvVar11 = pvVar9 + lVar5;
-  pvVar11->m_resultCode = <_Val_0>->m_resultCode;
+  pvVar11->m_resultCode = _Val_0->m_resultCode;
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-            (&pvVar11->m_firstOffendingSubstring,&<_Val_0>->m_firstOffendingSubstring);
+            (&pvVar11->m_firstOffendingSubstring,&_Val_0->m_firstOffendingSubstring);
   pvVar13 = *(verify_string_result **)&this->field_0x8;
   pvVar12 = *(verify_string_result **)this;
   if (_Whereptr == pvVar13) {

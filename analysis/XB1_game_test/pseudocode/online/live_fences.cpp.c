@@ -306,8 +306,8 @@ void __cdecl Live_OnlineServicesFence_Request(int controllerIndex)
 
 bool __cdecl
 DLog_RecordEvent<4096,char_const_*,char_const_*,char_const_*,unsigned_int,char_const_*,unsigned_int>
-          (ulong64 userId,char *name,char *<args_0>,char *<args_1>,char *<args_2>,uint <args_3>,
-          char *<args_4>,uint <args_5>)
+          (ulong64 userId,char *name,char *args_0,char *args_1,char *args_2,uint args_3,char *args_4
+          ,uint args_5)
 
 {
   bool bVar1;
@@ -324,9 +324,9 @@ DLog_RecordEvent<4096,char_const_*,char_const_*,char_const_*,unsigned_int,char_c
      (bVar1 = DLog_IsActive(), bVar1)) {
     bVar1 = DLog_BeginEvent(&local_11a8,name);
     local_11a8.autoEndEvent = true;
-    if (((bVar1) && (bVar1 = DLog_String(&local_11a8,<args_0>,<args_1>,false), bVar1)) &&
-       ((bVar1 = DLog_UInt32(&local_11a8,<args_2>,<args_3>), bVar1 &&
-        ((bVar1 = DLog_UInt32(&local_11a8,<args_4>,<args_5>), bVar1 &&
+    if (((bVar1) && (bVar1 = DLog_String(&local_11a8,args_0,args_1,false), bVar1)) &&
+       ((bVar1 = DLog_UInt32(&local_11a8,args_2,args_3), bVar1 &&
+        ((bVar1 = DLog_UInt32(&local_11a8,args_4,args_5), bVar1 &&
          (bVar1 = DLog_RecordContext(&local_11a8), bVar1)))))) {
       return true;
     }
@@ -380,8 +380,8 @@ OnlinePlayFailureReason __cdecl Live_OnlineServicesFence_GetErrorCode(int contro
 
 bool __cdecl
 DLog_RecordEvent<char_const_*,char_const_*,char_const_*,unsigned_int,char_const_*,unsigned_int>
-          (ulong64 userId,char *name,char *<args_0>,char *<args_1>,char *<args_2>,uint <args_3>,
-          char *<args_4>,uint <args_5>)
+          (ulong64 userId,char *name,char *args_0,char *args_1,char *args_2,uint args_3,char *args_4
+          ,uint args_5)
 
 {
   bool bVar1;
@@ -398,9 +398,9 @@ DLog_RecordEvent<char_const_*,char_const_*,char_const_*,unsigned_int,char_const_
      (bVar1 = DLog_IsActive(), bVar1)) {
     bVar1 = DLog_BeginEvent(&local_11a8,name);
     local_11a8.autoEndEvent = true;
-    if (((bVar1) && (bVar1 = DLog_String(&local_11a8,<args_0>,<args_1>,false), bVar1)) &&
-       ((bVar1 = DLog_UInt32(&local_11a8,<args_2>,<args_3>), bVar1 &&
-        ((bVar1 = DLog_UInt32(&local_11a8,<args_4>,<args_5>), bVar1 &&
+    if (((bVar1) && (bVar1 = DLog_String(&local_11a8,args_0,args_1,false), bVar1)) &&
+       ((bVar1 = DLog_UInt32(&local_11a8,args_2,args_3), bVar1 &&
+        ((bVar1 = DLog_UInt32(&local_11a8,args_4,args_5), bVar1 &&
          (bVar1 = DLog_RecordContext(&local_11a8), bVar1)))))) {
       return true;
     }
@@ -657,8 +657,8 @@ char * __cdecl GetSyncFlagString(uint value)
 
 bool __cdecl
 DLog_Event<char_const_*,char_const_*,char_const_*,unsigned_int,char_const_*,unsigned_int>
-          (DLogContext *context,char *name,char *<args_0>,char *<args_1>,char *<args_2>,
-          uint <args_3>,char *<args_4>,uint <args_5>)
+          (DLogContext *context,char *name,char *args_0,char *args_1,char *args_2,uint args_3,
+          char *args_4,uint args_5)
 
 {
   bool bVar1;
@@ -667,9 +667,9 @@ DLog_Event<char_const_*,char_const_*,char_const_*,unsigned_int,char_const_*,unsi
   if (bVar1) {
     bVar1 = DLog_BeginEvent(context,name);
     context->autoEndEvent = true;
-    if ((((bVar1) && (bVar1 = DLog_String(context,<args_0>,<args_1>,false), bVar1)) &&
-        (bVar1 = DLog_UInt32(context,<args_2>,<args_3>), bVar1)) &&
-       (bVar1 = DLog_UInt32(context,<args_4>,<args_5>), bVar1)) {
+    if ((((bVar1) && (bVar1 = DLog_String(context,args_0,args_1,false), bVar1)) &&
+        (bVar1 = DLog_UInt32(context,args_2,args_3), bVar1)) &&
+       (bVar1 = DLog_UInt32(context,args_4,args_5), bVar1)) {
       return true;
     }
   }

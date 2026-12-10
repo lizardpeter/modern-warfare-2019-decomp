@@ -2794,7 +2794,7 @@ Xb3MultiplayerManager::Update(Xb3MultiplayerManager *this,bool bUpdateFromSessio
   ulonglong uVar26;
   ulong64 uVar27;
   overlappedTask *(*papoVar28) [23];
-  multiplayer_event *<_Val_0>;
+  multiplayer_event *_Val_0;
   ulonglong uVar29;
   uint uVar30;
   multiplayer_event *pmVar31;
@@ -2908,7 +2908,7 @@ Xb3MultiplayerManager::Update(Xb3MultiplayerManager *this,bool bUpdateFromSessio
                "Xb3MultiplayerManager::Update : still has eventQueue with %u events to process from previous frame.\n"
               );
   }
-  <_Val_0> = local_210;
+  _Val_0 = local_210;
   local_1d0 = local_208;
   pmVar6 = local_210;
   pmVar31 = local_208;
@@ -2921,17 +2921,17 @@ Xb3MultiplayerManager::Update(Xb3MultiplayerManager *this,bool bUpdateFromSessio
         std::
         vector<xbox::services::multiplayer::manager::multiplayer_event,std::allocator<xbox::services::multiplayer::manager::multiplayer_event>_>
         ::_Emplace_reallocate<xbox::services::multiplayer::manager::multiplayer_event_const_&>
-                  (g_mpManagerEventQueue,pmVar6,<_Val_0>);
+                  (g_mpManagerEventQueue,pmVar6,_Val_0);
       }
       else {
-        xbox::services::multiplayer::manager::multiplayer_event::multiplayer_event(pmVar6,<_Val_0>);
+        xbox::services::multiplayer::manager::multiplayer_event::multiplayer_event(pmVar6,_Val_0);
         *(longlong *)&pvVar14->field_0x8 = *(longlong *)&pvVar14->field_0x8 + 0x50;
       }
-      <_Val_0> = <_Val_0> + 1;
+      _Val_0 = _Val_0 + 1;
       local_1d0 = local_208;
       pmVar6 = local_210;
       pmVar31 = local_208;
-    } while (<_Val_0> != local_208);
+    } while (_Val_0 != local_208);
   }
   for (; pmVar6 != pmVar31; pmVar6 = pmVar6 + 1) {
     xbox::services::multiplayer::manager::multiplayer_event::~multiplayer_event(pmVar6);
@@ -3468,7 +3468,7 @@ std::
 vector<xbox::services::multiplayer::manager::multiplayer_event,std::allocator<xbox::services::multiplayer::manager::multiplayer_event>_>
 ::_Emplace_reallocate<xbox::services::multiplayer::manager::multiplayer_event_const_&>
           (vector<xbox::services::multiplayer::manager::multiplayer_event,std::allocator<xbox::services::multiplayer::manager::multiplayer_event>_>
-           *this,multiplayer_event *_Whereptr,multiplayer_event *<_Val_0>)
+           *this,multiplayer_event *_Whereptr,multiplayer_event *_Val_0)
 
 {
   ulonglong uVar1;
@@ -3521,8 +3521,7 @@ LAB_1428a1f74:
     _Dest = (multiplayer_event *)((longlong)pvVar6 + 0x27U & 0xffffffffffffffe0);
     *(void **)&_Dest[-1].m_eventArgs.field_0x8 = pvVar6;
   }
-  xbox::services::multiplayer::manager::multiplayer_event::multiplayer_event(_Dest + lVar4,<_Val_0>)
-  ;
+  xbox::services::multiplayer::manager::multiplayer_event::multiplayer_event(_Dest + lVar4,_Val_0);
   pmVar7 = *(multiplayer_event **)&this->field_0x8;
   _First = *(multiplayer_event **)this;
   pmVar8 = _Dest;
@@ -13399,7 +13398,7 @@ basic_string<char,std::char_traits<char>,std::allocator<char>_> * __thiscall
 std::basic_string<char,std::char_traits<char>,std::allocator<char>_>::
 _Reallocate_grow_by<<lambda_319d5e083f45f90dcdce5dce53cbb275>,char>
           (basic_string<char,std::char_traits<char>,std::allocator<char>_> *this,
-          ulong64 _Size_increase,<lambda_319d5e083f45f90dcdce5dce53cbb275> _Fn,char <_Args_0>)
+          ulong64 _Size_increase,<lambda_319d5e083f45f90dcdce5dce53cbb275> _Fn,char _Args_0)
 
 {
   size_t _Size;
@@ -13446,14 +13445,14 @@ _Reallocate_grow_by<<lambda_319d5e083f45f90dcdce5dce53cbb275>,char>
   *(ulonglong *)&this->field_0x18 = uVar5;
   if (uVar1 < 0x10) {
     memcpy(_Dst,this,_Size);
-    *(char *)((longlong)_Dst + _Size) = <_Args_0>;
+    *(char *)((longlong)_Dst + _Size) = _Args_0;
     *(undefined1 *)((longlong)_Dst + _Size + 1) = 0;
   }
   else {
     pvVar2 = *(void **)this;
     memcpy(_Dst,pvVar2,_Size);
     uVar5 = uVar1 + 1;
-    *(char *)((longlong)_Dst + _Size) = <_Args_0>;
+    *(char *)((longlong)_Dst + _Size) = _Args_0;
     *(undefined1 *)((longlong)_Dst + _Size + 1) = 0;
     ptr = pvVar2;
     if (0xfff < uVar5) {
@@ -13478,8 +13477,8 @@ basic_string<char,std::char_traits<char>,std::allocator<char>_> * __thiscall
 std::basic_string<char,std::char_traits<char>,std::allocator<char>_>::
 _Reallocate_grow_by<<lambda_e1befb086ad3257e3f042a63030725f7>,unsigned___int64,char>
           (basic_string<char,std::char_traits<char>,std::allocator<char>_> *this,
-          ulong64 _Size_increase,<lambda_e1befb086ad3257e3f042a63030725f7> _Fn,ulong64 <_Args_0>,
-          char <_Args_1>)
+          ulong64 _Size_increase,<lambda_e1befb086ad3257e3f042a63030725f7> _Fn,ulong64 _Args_0,
+          char _Args_1)
 
 {
   size_t _Size;
@@ -13527,15 +13526,15 @@ _Reallocate_grow_by<<lambda_e1befb086ad3257e3f042a63030725f7>,unsigned___int64,c
   *(ulonglong *)&this->field_0x18 = uVar5;
   if (uVar1 < 0x10) {
     memcpy(_Dst,this,_Size);
-    memset(pvVar2,(int)<_Args_1>,<_Args_0>);
-    *(undefined1 *)((longlong)pvVar2 + <_Args_0>) = 0;
+    memset(pvVar2,(int)_Args_1,_Args_0);
+    *(undefined1 *)((longlong)pvVar2 + _Args_0) = 0;
   }
   else {
     _Src = *(void **)this;
     memcpy(_Dst,_Src,_Size);
-    memset(pvVar2,(int)<_Args_1>,<_Args_0>);
+    memset(pvVar2,(int)_Args_1,_Args_0);
     uVar5 = uVar1 + 1;
-    *(undefined1 *)((longlong)pvVar2 + <_Args_0>) = 0;
+    *(undefined1 *)((longlong)pvVar2 + _Args_0) = 0;
     pvVar2 = _Src;
     if (0xfff < uVar5) {
       pvVar2 = *(void **)((longlong)_Src + -8);

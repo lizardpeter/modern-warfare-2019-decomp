@@ -2807,7 +2807,7 @@ _Emplace_reallocate<std::shared_ptr<Concurrency::details::_Task_impl<xbox::servi
            *this,shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::entertainment_profile::entertainment_profile_list_contains_item_result>_>_>
                  *_Whereptr,
           shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::entertainment_profile::entertainment_profile_list_contains_item_result>_>_>
-          *<_Val_0>)
+          *_Val_0)
 
 {
   ulonglong uVar1;
@@ -2877,14 +2877,14 @@ LAB_14346c9c5:
   puVar3 = (undefined8 *)((longlong)&psVar12->field_0x0 + uVar8);
   *puVar3 = 0;
   puVar3[1] = 0;
-  if (*(longlong *)&<_Val_0>->field_0x8 != 0) {
+  if (*(longlong *)&_Val_0->field_0x8 != 0) {
     LOCK();
-    piVar2 = (int *)(*(longlong *)&<_Val_0>->field_0x8 + 8);
+    piVar2 = (int *)(*(longlong *)&_Val_0->field_0x8 + 8);
     *piVar2 = *piVar2 + 1;
     UNLOCK();
   }
-  *puVar3 = *(undefined8 *)<_Val_0>;
-  puVar3[1] = *(undefined8 *)&<_Val_0>->field_0x8;
+  *puVar3 = *(undefined8 *)_Val_0;
+  puVar3[1] = *(undefined8 *)&_Val_0->field_0x8;
   psVar10 = *(shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::entertainment_profile::entertainment_profile_list_contains_item_result>_>_>
               **)&this->field_0x8;
   psVar13 = *(shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::entertainment_profile::entertainment_profile_list_contains_item_result>_>_>
@@ -2991,7 +2991,7 @@ value * __thiscall
 std::vector<web::json::value,std::allocator<web::json::value>_>::
 _Emplace_reallocate<web::json::value_const_&>
           (vector<web::json::value,std::allocator<web::json::value>_> *this,value *_Whereptr,
-          value *<_Val_0>)
+          value *_Val_0)
 
 {
   ulonglong uVar1;
@@ -3024,7 +3024,7 @@ _Emplace_reallocate<web::json::value_const_&>
   }
   pvVar6 = allocator<web::json::value>::allocate((allocator<web::json::value> *)this,_Count);
   lVar2 = lVar11 * 8;
-  web::json::value::value(pvVar6 + lVar11,<_Val_0>);
+  web::json::value::value(pvVar6 + lVar11,_Val_0);
   pvVar10 = *(value **)&this->field_0x8;
   if (_Whereptr == pvVar10) {
     pvVar7 = *(value **)this;

@@ -223,7 +223,7 @@ LAB_14275d78d:
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 bool __cdecl
-DLog_RecordEvent<4096,char_const_*,char_*>(ulong64 userId,char *name,char *<args_0>,char *<args_1>)
+DLog_RecordEvent<4096,char_const_*,char_*>(ulong64 userId,char *name,char *args_0,char *args_1)
 
 {
   bool bVar1;
@@ -240,7 +240,7 @@ DLog_RecordEvent<4096,char_const_*,char_*>(ulong64 userId,char *name,char *<args
      (bVar1 = DLog_IsActive(), bVar1)) {
     bVar1 = DLog_BeginEvent(&local_1198,name);
     local_1198.autoEndEvent = true;
-    if (((bVar1) && (bVar1 = DLog_String(&local_1198,<args_0>,<args_1>,false), bVar1)) &&
+    if (((bVar1) && (bVar1 = DLog_String(&local_1198,args_0,args_1,false), bVar1)) &&
        (bVar1 = DLog_RecordContext(&local_1198), bVar1)) {
       return true;
     }
@@ -256,7 +256,7 @@ DLog_RecordEvent<4096,char_const_*,char_*>(ulong64 userId,char *name,char *<args
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 bool __cdecl
-DLog_RecordEvent<char_const_*,char_*>(ulong64 userId,char *name,char *<args_0>,char *<args_1>)
+DLog_RecordEvent<char_const_*,char_*>(ulong64 userId,char *name,char *args_0,char *args_1)
 
 {
   bool bVar1;
@@ -273,7 +273,7 @@ DLog_RecordEvent<char_const_*,char_*>(ulong64 userId,char *name,char *<args_0>,c
      (bVar1 = DLog_IsActive(), bVar1)) {
     bVar1 = DLog_BeginEvent(&local_1198,name);
     local_1198.autoEndEvent = true;
-    if (((bVar1) && (bVar1 = DLog_String(&local_1198,<args_0>,<args_1>,false), bVar1)) &&
+    if (((bVar1) && (bVar1 = DLog_String(&local_1198,args_0,args_1,false), bVar1)) &&
        (bVar1 = DLog_RecordContext(&local_1198), bVar1)) {
       return true;
     }
@@ -285,7 +285,7 @@ DLog_RecordEvent<char_const_*,char_*>(ulong64 userId,char *name,char *<args_0>,c
 // 14275D290  DLog_Event<char_const_*,char_*>  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/dlog_context.h:553)
 
 bool __cdecl
-DLog_Event<char_const_*,char_*>(DLogContext *context,char *name,char *<args_0>,char *<args_1>)
+DLog_Event<char_const_*,char_*>(DLogContext *context,char *name,char *args_0,char *args_1)
 
 {
   bool bVar1;
@@ -294,7 +294,7 @@ DLog_Event<char_const_*,char_*>(DLogContext *context,char *name,char *<args_0>,c
   if (bVar1) {
     bVar1 = DLog_BeginEvent(context,name);
     context->autoEndEvent = true;
-    if ((bVar1) && (bVar1 = DLog_String(context,<args_0>,<args_1>,false), bVar1)) {
+    if ((bVar1) && (bVar1 = DLog_String(context,args_0,args_1,false), bVar1)) {
       return true;
     }
   }

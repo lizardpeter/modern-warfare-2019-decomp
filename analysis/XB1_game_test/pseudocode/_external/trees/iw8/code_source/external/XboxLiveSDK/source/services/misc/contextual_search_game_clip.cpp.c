@@ -2040,7 +2040,7 @@ vector<xbox::services::contextual_search::contextual_search_game_clip_stat,std::
 ::_Emplace_reallocate<xbox::services::contextual_search::contextual_search_game_clip_stat_const_&>
           (vector<xbox::services::contextual_search::contextual_search_game_clip_stat,std::allocator<xbox::services::contextual_search::contextual_search_game_clip_stat>_>
            *this,contextual_search_game_clip_stat *_Whereptr,
-          contextual_search_game_clip_stat *<_Val_0>)
+          contextual_search_game_clip_stat *_Val_0)
 
 {
   ulonglong uVar1;
@@ -2073,7 +2073,7 @@ vector<xbox::services::contextual_search::contextual_search_game_clip_stat,std::
                     ((allocator<xbox::services::contextual_search::contextual_search_game_clip_stat>
                       *)this,_Count);
   xbox::services::contextual_search::contextual_search_game_clip_stat::
-  contextual_search_game_clip_stat(_Dest + lVar5,<_Val_0>);
+  contextual_search_game_clip_stat(_Dest + lVar5,_Val_0);
   pcVar7 = *(contextual_search_game_clip_stat **)&this->field_0x8;
   pcVar6 = *(contextual_search_game_clip_stat **)this;
   _Dest_00 = _Dest;
@@ -2129,7 +2129,7 @@ vector<xbox::services::contextual_search::contextual_search_game_clip_thumbnail,
 _Emplace_reallocate<xbox::services::contextual_search::contextual_search_game_clip_thumbnail_const_&>
           (vector<xbox::services::contextual_search::contextual_search_game_clip_thumbnail,std::allocator<xbox::services::contextual_search::contextual_search_game_clip_thumbnail>_>
            *this,contextual_search_game_clip_thumbnail *_Whereptr,
-          contextual_search_game_clip_thumbnail *<_Val_0>)
+          contextual_search_game_clip_thumbnail *_Val_0)
 
 {
   ulonglong uVar1;
@@ -2171,9 +2171,9 @@ _Emplace_reallocate<xbox::services::contextual_search::contextual_search_game_cl
           allocate((allocator<xbox::services::contextual_search::contextual_search_game_clip_thumbnail>
                     *)this,_Count);
   this_00 = _Dest + lVar5;
-  web::uri::uri(&this_00->m_url,&<_Val_0>->m_url);
-  this_00->m_fileSize = <_Val_0>->m_fileSize;
-  this_00->m_thumbnailType = <_Val_0>->m_thumbnailType;
+  web::uri::uri(&this_00->m_url,&_Val_0->m_url);
+  this_00->m_fileSize = _Val_0->m_fileSize;
+  this_00->m_thumbnailType = _Val_0->m_thumbnailType;
   _Last = *(contextual_search_game_clip_thumbnail **)&this->field_0x8;
   _First = *(contextual_search_game_clip_thumbnail **)this;
   _Dest_00 = _Dest;
@@ -2230,7 +2230,7 @@ vector<xbox::services::contextual_search::contextual_search_game_clip_uri_info,s
 _Emplace_reallocate<xbox::services::contextual_search::contextual_search_game_clip_uri_info_const_&>
           (vector<xbox::services::contextual_search::contextual_search_game_clip_uri_info,std::allocator<xbox::services::contextual_search::contextual_search_game_clip_uri_info>_>
            *this,contextual_search_game_clip_uri_info *_Whereptr,
-          contextual_search_game_clip_uri_info *<_Val_0>)
+          contextual_search_game_clip_uri_info *_Val_0)
 
 {
   longlong lVar1;
@@ -2264,10 +2264,10 @@ _Emplace_reallocate<xbox::services::contextual_search::contextual_search_game_cl
                     *)this,_Count);
   uVar2 = (longlong)_Whereptr - lVar1 & 0xffffffffffffff00;
   puVar3 = (uri *)(&(_Dest->m_url).m_uri.field_0x0 + uVar2);
-  web::uri::uri(puVar3,&<_Val_0>->m_url);
-  *(ulong64 *)&puVar3[1].m_uri = <_Val_0>->m_fileSize;
-  *(contextual_search_game_clip_uri_type *)&puVar3[1].m_uri.field_0x8 = <_Val_0>->m_uriType;
-  *(ulong64 *)&puVar3[1].m_uri.field_0x10 = (<_Val_0>->m_expiration).m_interval;
+  web::uri::uri(puVar3,&_Val_0->m_url);
+  *(ulong64 *)&puVar3[1].m_uri = _Val_0->m_fileSize;
+  *(contextual_search_game_clip_uri_type *)&puVar3[1].m_uri.field_0x8 = _Val_0->m_uriType;
+  *(ulong64 *)&puVar3[1].m_uri.field_0x10 = (_Val_0->m_expiration).m_interval;
   _Last = *(contextual_search_game_clip_uri_info **)&this->field_0x8;
   _First = *(contextual_search_game_clip_uri_info **)this;
   _Dest_00 = _Dest;

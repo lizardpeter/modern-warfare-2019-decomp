@@ -1573,7 +1573,7 @@ std::
 vector<xbox::services::title_storage::title_storage_blob_metadata,std::allocator<xbox::services::title_storage::title_storage_blob_metadata>_>
 ::_Emplace_reallocate<xbox::services::title_storage::title_storage_blob_metadata_const_&>
           (vector<xbox::services::title_storage::title_storage_blob_metadata,std::allocator<xbox::services::title_storage::title_storage_blob_metadata>_>
-           *this,title_storage_blob_metadata *_Whereptr,title_storage_blob_metadata *<_Val_0>)
+           *this,title_storage_blob_metadata *_Whereptr,title_storage_blob_metadata *_Val_0)
 
 {
   longlong lVar1;
@@ -1607,7 +1607,7 @@ vector<xbox::services::title_storage::title_storage_blob_metadata,std::allocator
   uVar2 = (longlong)_Whereptr - lVar1 & 0xffffffffffffff00;
   ptVar4 = (title_storage_blob_metadata *)(&(_Dest->m_serviceConfigurationId).field_0x0 + uVar2);
   xbox::services::title_storage::title_storage_blob_metadata::title_storage_blob_metadata
-            (ptVar4,<_Val_0>);
+            (ptVar4,_Val_0);
   _Last = *(title_storage_blob_metadata **)&this->field_0x8;
   _First = *(title_storage_blob_metadata **)this;
   ptVar3 = _Dest;

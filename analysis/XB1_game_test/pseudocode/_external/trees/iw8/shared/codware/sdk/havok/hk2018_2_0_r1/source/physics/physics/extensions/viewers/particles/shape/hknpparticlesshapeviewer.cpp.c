@@ -1025,12 +1025,12 @@ LAB_14300b754:
 
 ulong64 __cdecl
 hkPack::Pack<unsigned___int64,hkPack::hkPackInt<4>,hkPack::hkPackInt<25>,hkPack::hkPackInt<8>_>
-          (hkPackInt<4> *head,hkPackInt<25> *<tail_0>,hkPackInt<8> *<tail_1>)
+          (hkPackInt<4> *head,hkPackInt<25> *tail_0,hkPackInt<8> *tail_1)
 
 {
   ulong64 uVar1;
   
-  uVar1 = Pack<unsigned___int64,hkPack::hkPackInt<25>,hkPack::hkPackInt<8>_>(<tail_0>,<tail_1>);
+  uVar1 = Pack<unsigned___int64,hkPack::hkPackInt<25>,hkPack::hkPackInt<8>_>(tail_0,tail_1);
   return uVar1 + (head->m_value << 0x21);
 }
 
@@ -1039,12 +1039,12 @@ hkPack::Pack<unsigned___int64,hkPack::hkPackInt<4>,hkPack::hkPackInt<25>,hkPack:
 
 ulong64 __cdecl
 hkPack::Pack<unsigned___int64,hkPack::hkPackInt<25>,hkPack::hkPackInt<8>_>
-          (hkPackInt<25> *head,hkPackInt<8> *<tail_0>)
+          (hkPackInt<25> *head,hkPackInt<8> *tail_0)
 
 {
   ulong64 uVar1;
   
-  uVar1 = Pack<unsigned___int64,hkPack::hkPackInt<8>_>(<tail_0>);
+  uVar1 = Pack<unsigned___int64,hkPack::hkPackInt<8>_>(tail_0);
   return uVar1 + head->m_value * 0x100;
 }
 
@@ -1054,13 +1054,13 @@ hkPack::Pack<unsigned___int64,hkPack::hkPackInt<25>,hkPack::hkPackInt<8>_>
 void __cdecl
 hkPack::
 Unpack<unsigned___int64,unsigned_char,hkPack::hkPackInt<4>,hkPack::hkPackInt<25>,hkPack::hkPackInt<8>_>
-          (ulong64 *pack,uchar *head,hkPackInt<4> *<tail_0>,hkPackInt<25> *<tail_1>,
-          hkPackInt<8> *<tail_2>)
+          (ulong64 *pack,uchar *head,hkPackInt<4> *tail_0,hkPackInt<25> *tail_1,hkPackInt<8> *tail_2
+          )
 
 {
   *head = (uchar)(*pack >> 0x25);
   Unpack<unsigned___int64,hkPack::hkPackInt<4>,hkPack::hkPackInt<25>,hkPack::hkPackInt<8>_>
-            (pack,<tail_0>,<tail_1>,<tail_2>);
+            (pack,tail_0,tail_1,tail_2);
   return;
 }
 
@@ -1069,13 +1069,13 @@ Unpack<unsigned___int64,unsigned_char,hkPack::hkPackInt<4>,hkPack::hkPackInt<25>
 
 void __cdecl
 hkPack::Unpack<unsigned___int64,hkPack::hkPackInt<4>,hkPack::hkPackInt<25>,hkPack::hkPackInt<8>_>
-          (ulong64 *pack,hkPackInt<4> *head,hkPackInt<25> *<tail_0>,hkPackInt<8> *<tail_1>)
+          (ulong64 *pack,hkPackInt<4> *head,hkPackInt<25> *tail_0,hkPackInt<8> *tail_1)
 
 {
   undefined8 local_res8;
   
   *head = (hkPackInt<4>)(((uint)(*pack >> 0x21) ^ (uint)local_res8) & 0xf ^ local_res8);
-  Unpack<unsigned___int64,hkPack::hkPackInt<25>,hkPack::hkPackInt<8>_>(pack,<tail_0>,<tail_1>);
+  Unpack<unsigned___int64,hkPack::hkPackInt<25>,hkPack::hkPackInt<8>_>(pack,tail_0,tail_1);
   return;
 }
 
@@ -1097,13 +1097,13 @@ hkPack::Unpack<unsigned___int64,hkPack::hkPackInt<8>_>(ulong64 *pack,hkPackInt<8
 
 void __cdecl
 hkPack::Unpack<unsigned___int64,hkPack::hkPackInt<25>,hkPack::hkPackInt<8>_>
-          (ulong64 *pack,hkPackInt<25> *head,hkPackInt<8> *<tail_0>)
+          (ulong64 *pack,hkPackInt<25> *head,hkPackInt<8> *tail_0)
 
 {
   undefined8 local_res8;
   
   *head = (hkPackInt<25>)(((uint)(*pack >> 8) ^ (uint)local_res8) & 0x1ffffff ^ local_res8);
-  Unpack<unsigned___int64,hkPack::hkPackInt<8>_>(pack,<tail_0>);
+  Unpack<unsigned___int64,hkPack::hkPackInt<8>_>(pack,tail_0);
   return;
 }
 

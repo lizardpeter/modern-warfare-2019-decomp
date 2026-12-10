@@ -1781,15 +1781,15 @@ bool __cdecl DLog_Columns<unsigned_char_*>(DLogContext *context,char *name,uchar
 
 bool __cdecl
 DLog_Columns<unsigned_char_*,char_const_*,unsigned_char_*,int>
-          (DLogContext *context,char *name,uchar *value,int count,char *<args_0>,uchar *<args_1>,
-          int <args_2>)
+          (DLogContext *context,char *name,uchar *value,int count,char *args_0,uchar *args_1,
+          int args_2)
 
 {
   bool bVar1;
   
   bVar1 = DLog_UInt8Array(context,name,value,count);
   if (bVar1) {
-    bVar1 = DLog_UInt8Array(context,<args_0>,<args_1>,<args_2>);
+    bVar1 = DLog_UInt8Array(context,args_0,args_1,args_2);
     if (bVar1) {
       return true;
     }
@@ -1802,17 +1802,17 @@ DLog_Columns<unsigned_char_*,char_const_*,unsigned_char_*,int>
 
 bool __cdecl
 DLog_Columns<unsigned_char_*,char_const_*,unsigned_char_*,int,char_const_*,unsigned_char_*,int>
-          (DLogContext *context,char *name,uchar *value,int count,char *<args_0>,uchar *<args_1>,
-          int <args_2>,char *<args_3>,uchar *<args_4>,int <args_5>)
+          (DLogContext *context,char *name,uchar *value,int count,char *args_0,uchar *args_1,
+          int args_2,char *args_3,uchar *args_4,int args_5)
 
 {
   bool bVar1;
   
   bVar1 = DLog_UInt8Array(context,name,value,count);
   if (bVar1) {
-    bVar1 = DLog_UInt8Array(context,<args_0>,<args_1>,<args_2>);
+    bVar1 = DLog_UInt8Array(context,args_0,args_1,args_2);
     if (bVar1) {
-      bVar1 = DLog_UInt8Array(context,<args_3>,<args_4>,<args_5>);
+      bVar1 = DLog_UInt8Array(context,args_3,args_4,args_5);
       if (bVar1) {
         return true;
       }
@@ -1826,20 +1826,19 @@ DLog_Columns<unsigned_char_*,char_const_*,unsigned_char_*,int,char_const_*,unsig
 
 bool __cdecl
 DLog_Columns<unsigned_char_*,char_const_*,unsigned_char_*,int,char_const_*,unsigned_char_*,int,char_const_*,unsigned_char_*,int>
-          (DLogContext *context,char *name,uchar *value,int count,char *<args_0>,uchar *<args_1>,
-          int <args_2>,char *<args_3>,uchar *<args_4>,int <args_5>,char *<args_6>,uchar *<args_7>,
-          int <args_8>)
+          (DLogContext *context,char *name,uchar *value,int count,char *args_0,uchar *args_1,
+          int args_2,char *args_3,uchar *args_4,int args_5,char *args_6,uchar *args_7,int args_8)
 
 {
   bool bVar1;
   
   bVar1 = DLog_UInt8Array(context,name,value,count);
   if (bVar1) {
-    bVar1 = DLog_UInt8Array(context,<args_0>,<args_1>,<args_2>);
+    bVar1 = DLog_UInt8Array(context,args_0,args_1,args_2);
     if (bVar1) {
-      bVar1 = DLog_UInt8Array(context,<args_3>,<args_4>,<args_5>);
+      bVar1 = DLog_UInt8Array(context,args_3,args_4,args_5);
       if (bVar1) {
-        bVar1 = DLog_UInt8Array(context,<args_6>,<args_7>,<args_8>);
+        bVar1 = DLog_UInt8Array(context,args_6,args_7,args_8);
         if (bVar1) {
           return true;
         }
@@ -1947,22 +1946,22 @@ SV_ClientAntiCheatMP_LogPlayerKill
 
 bool __cdecl
 DLog_Columns<int,char_const_*,unsigned_char_*,int,char_const_*,unsigned_char_*,int,char_const_*,unsigned_char_*,int,char_const_*,unsigned_char_*,int>
-          (DLogContext *context,char *name,int value,char *<args_0>,uchar *<args_1>,int <args_2>,
-          char *<args_3>,uchar *<args_4>,int <args_5>,char *<args_6>,uchar *<args_7>,int <args_8>,
-          char *<args_9>,uchar *<args_10>,int <args_11>)
+          (DLogContext *context,char *name,int value,char *args_0,uchar *args_1,int args_2,
+          char *args_3,uchar *args_4,int args_5,char *args_6,uchar *args_7,int args_8,char *args_9,
+          uchar *args_10,int args_11)
 
 {
   bool bVar1;
   
   bVar1 = DLog_Int32(context,name,value);
   if (bVar1) {
-    bVar1 = DLog_UInt8Array(context,<args_0>,<args_1>,<args_2>);
+    bVar1 = DLog_UInt8Array(context,args_0,args_1,args_2);
     if (bVar1) {
-      bVar1 = DLog_UInt8Array(context,<args_3>,<args_4>,<args_5>);
+      bVar1 = DLog_UInt8Array(context,args_3,args_4,args_5);
       if (bVar1) {
-        bVar1 = DLog_UInt8Array(context,<args_6>,<args_7>,<args_8>);
+        bVar1 = DLog_UInt8Array(context,args_6,args_7,args_8);
         if (bVar1) {
-          bVar1 = DLog_UInt8Array(context,<args_9>,<args_10>,<args_11>);
+          bVar1 = DLog_UInt8Array(context,args_9,args_10,args_11);
           if (bVar1) {
             return true;
           }

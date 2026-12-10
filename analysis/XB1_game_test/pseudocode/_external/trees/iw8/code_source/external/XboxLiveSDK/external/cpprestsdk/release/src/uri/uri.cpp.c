@@ -1914,7 +1914,7 @@ web::uri::decode(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<w
   int iVar6;
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *pbVar7;
   basic_string<char,std::char_traits<char>,std::allocator<char>_> *pbVar8;
-  char <_Args_0>;
+  char _Args_0;
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *pbVar9;
   void *ptr;
   ulong64 size;
@@ -2001,7 +2001,7 @@ web::uri::decode(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<w
       }
       iVar6 = hex_char_digit_to_decimal_char((uint)*(ushort *)pbVar7);
       uVar4 = local_78._16_8_;
-      <_Args_0> = (char)iVar6 + (char)(iVar5 << 4);
+      _Args_0 = (char)iVar6 + (char)(iVar5 << 4);
       if ((ulonglong)local_78._16_8_ < (ulonglong)local_78._24_8_) {
         pbVar8 = &local_78;
         if (0xf < (ulonglong)local_78._24_8_) {
@@ -2010,7 +2010,7 @@ web::uri::decode(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<w
         }
         pcVar1 = &pbVar8->field_0x0 + local_78._16_8_;
         local_78._16_8_ = local_78._16_8_ + 1;
-        *pcVar1 = <_Args_0>;
+        *pcVar1 = _Args_0;
         (&pbVar8->field_0x1)[uVar4] = 0;
         pbVar10 = (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
                   &pbVar10->field_0x6;
@@ -2019,12 +2019,12 @@ web::uri::decode(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<w
 LAB_143a20c0c:
         std::basic_string<char,std::char_traits<char>,std::allocator<char>_>::
         _Reallocate_grow_by<<lambda_319d5e083f45f90dcdce5dce53cbb275>,char>
-                  (&local_78,1,(<lambda_319d5e083f45f90dcdce5dce53cbb275>)0x0,<_Args_0>);
+                  (&local_78,1,(<lambda_319d5e083f45f90dcdce5dce53cbb275>)0x0,_Args_0);
         pbVar10 = (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
                   &pbVar7->field_0x2;
       }
     }
-    <_Args_0> = (char)*(short *)pbVar10;
+    _Args_0 = (char)*(short *)pbVar10;
     pbVar7 = pbVar10;
     if ((ulonglong)local_78._24_8_ <= (ulonglong)local_78._16_8_) goto LAB_143a20c0c;
     pbVar8 = &local_78;
@@ -2034,7 +2034,7 @@ LAB_143a20c0c:
     }
     pcVar1 = &pbVar8->field_0x0 + local_78._16_8_;
     local_78._16_8_ = local_78._16_8_ + 1;
-    *pcVar1 = <_Args_0>;
+    *pcVar1 = _Args_0;
     (&pbVar8->field_0x1)[uVar4] = 0;
     pbVar10 = (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
               &pbVar10->field_0x2;
@@ -3179,9 +3179,9 @@ _Tree_comp_alloc<std::_Tmap_traits<std::basic_string<wchar_t,std::char_traits<wc
 ::
 _Buynode<std::piecewise_construct_t_const_&,std::tuple<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_&&>,std::tuple<>_>
           (_Tree_comp_alloc<std::_Tmap_traits<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::less<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>,std::allocator<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>,0>_>
-           *this,piecewise_construct_t *<_Val_0>,
+           *this,piecewise_construct_t *_Val_0,
           tuple<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_&&>
-          *<_Val_1>,tuple<> *<_Val_2>)
+          *_Val_1,tuple<> *_Val_2)
 
 {
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *pbVar1;
@@ -3194,7 +3194,7 @@ _Buynode<std::piecewise_construct_t_const_&,std::tuple<std::basic_string<wchar_t
   p_Var5 = _Buynode0(this);
   p_Var5->_Color = '\0';
   p_Var5->_Isnil = '\0';
-  pbVar1 = (<_Val_1>->_Myfirst)._Val;
+  pbVar1 = (_Val_1->_Myfirst)._Val;
   *(undefined8 *)&(p_Var5->_Myval).first.field_0x10 = 0;
   *(undefined8 *)&(p_Var5->_Myval).first.field_0x18 = 0;
   uVar2 = *(undefined8 *)&pbVar1->field_0x8;
@@ -3688,8 +3688,8 @@ basic_string<char,std::char_traits<char>,std::allocator<char>_> * __thiscall
 std::basic_string<char,std::char_traits<char>,std::allocator<char>_>::
 _Reallocate_grow_by<<lambda_f3a66ab6a0570788f31503db83886f49>,unsigned___int64,char_const_*,unsigned___int64>
           (basic_string<char,std::char_traits<char>,std::allocator<char>_> *this,
-          ulong64 _Size_increase,<lambda_f3a66ab6a0570788f31503db83886f49> _Fn,ulong64 <_Args_0>,
-          char *<_Args_1>,ulong64 <_Args_2>)
+          ulong64 _Size_increase,<lambda_f3a66ab6a0570788f31503db83886f49> _Fn,ulong64 _Args_0,
+          char *_Args_1,ulong64 _Args_2)
 
 {
   size_t _Size;
@@ -3735,18 +3735,18 @@ _Reallocate_grow_by<<lambda_f3a66ab6a0570788f31503db83886f49>,unsigned___int64,c
   }
   *(ulong64 *)&this->field_0x10 = lVar1 + _Size_increase;
   *(ulonglong *)&this->field_0x18 = uVar6;
-  pvVar3 = (void *)((longlong)_Dst + <_Args_0>);
-  _Size = (lVar1 - <_Args_0>) + 1;
+  pvVar3 = (void *)((longlong)_Dst + _Args_0);
+  _Size = (lVar1 - _Args_0) + 1;
   if (uVar2 < 0x10) {
-    memcpy(_Dst,this,<_Args_0>);
-    memcpy(pvVar3,<_Args_1>,<_Args_2>);
-    memcpy((void *)((longlong)pvVar3 + <_Args_2>),&this->field_0x0 + <_Args_0>,_Size);
+    memcpy(_Dst,this,_Args_0);
+    memcpy(pvVar3,_Args_1,_Args_2);
+    memcpy((void *)((longlong)pvVar3 + _Args_2),&this->field_0x0 + _Args_0,_Size);
   }
   else {
     _Src = *(void **)this;
-    memcpy(_Dst,_Src,<_Args_0>);
-    memcpy(pvVar3,<_Args_1>,<_Args_2>);
-    memcpy((void *)((longlong)pvVar3 + <_Args_2>),(void *)((longlong)_Src + <_Args_0>),_Size);
+    memcpy(_Dst,_Src,_Args_0);
+    memcpy(pvVar3,_Args_1,_Args_2);
+    memcpy((void *)((longlong)pvVar3 + _Args_2),(void *)((longlong)_Src + _Args_0),_Size);
     uVar6 = uVar2 + 1;
     pvVar3 = _Src;
     if (0xfff < uVar6) {
@@ -3894,12 +3894,12 @@ void * __thiscall web::uri_exception::_scalar_deleting_destructor_(uri_exception
 bool __thiscall
 std::_Func_impl_no_alloc<<lambda_3096af445b69466db26fa633b7c232db>,bool,int>::_Do_call
           (_Func_impl_no_alloc<<lambda_3096af445b69466db26fa633b7c232db>,bool,int> *this,
-          int *<_Args_0>)
+          int *_Args_0)
 
 {
   bool bVar1;
   
-  bVar1 = <lambda_3096af445b69466db26fa633b7c232db>::operator()(&this->_Callee,*<_Args_0>);
+  bVar1 = <lambda_3096af445b69466db26fa633b7c232db>::operator()(&this->_Callee,*_Args_0);
   return bVar1;
 }
 
@@ -3909,13 +3909,13 @@ std::_Func_impl_no_alloc<<lambda_3096af445b69466db26fa633b7c232db>,bool,int>::_D
 bool __thiscall
 std::_Func_impl_no_alloc<<lambda_385a756e8dbd53c4594f7e3a0e5fcdff>,bool,int>::_Do_call
           (_Func_impl_no_alloc<<lambda_385a756e8dbd53c4594f7e3a0e5fcdff>,bool,int> *this,
-          int *<_Args_0>)
+          int *_Args_0)
 
 {
   int c;
   bool bVar1;
   
-  c = *<_Args_0>;
+  c = *_Args_0;
   bVar1 = web::details::uri_parser::is_path_character(c);
   if ((((bVar1) || (c == 0x3f)) && (c != 0x25)) && (c != 0x2b)) {
     return false;
@@ -3929,10 +3929,10 @@ std::_Func_impl_no_alloc<<lambda_385a756e8dbd53c4594f7e3a0e5fcdff>,bool,int>::_D
 bool __thiscall
 std::_Func_impl_no_alloc<<lambda_45d52ea94d6de26d91948db947f2b532>,bool,int>::_Do_call
           (_Func_impl_no_alloc<<lambda_45d52ea94d6de26d91948db947f2b532>,bool,int> *this,
-          int *<_Args_0>)
+          int *_Args_0)
 
 {
-  return 0x7f < *<_Args_0>;
+  return 0x7f < *_Args_0;
 }
 
 
@@ -3941,12 +3941,12 @@ std::_Func_impl_no_alloc<<lambda_45d52ea94d6de26d91948db947f2b532>,bool,int>::_D
 bool __thiscall
 std::_Func_impl_no_alloc<<lambda_729c40745ae8874f675382f13ca795c8>,bool,int>::_Do_call
           (_Func_impl_no_alloc<<lambda_729c40745ae8874f675382f13ca795c8>,bool,int> *this,
-          int *<_Args_0>)
+          int *_Args_0)
 
 {
   bool bVar1;
   
-  bVar1 = <lambda_729c40745ae8874f675382f13ca795c8>::operator()(&this->_Callee,*<_Args_0>);
+  bVar1 = <lambda_729c40745ae8874f675382f13ca795c8>::operator()(&this->_Callee,*_Args_0);
   return bVar1;
 }
 
@@ -3956,13 +3956,13 @@ std::_Func_impl_no_alloc<<lambda_729c40745ae8874f675382f13ca795c8>,bool,int>::_D
 bool __thiscall
 std::_Func_impl_no_alloc<<lambda_97408229acd6ff669f01dd29967bb303>,bool,int>::_Do_call
           (_Func_impl_no_alloc<<lambda_97408229acd6ff669f01dd29967bb303>,bool,int> *this,
-          int *<_Args_0>)
+          int *_Args_0)
 
 {
   int iVar1;
   char cVar2;
   
-  iVar1 = *<_Args_0>;
+  iVar1 = *_Args_0;
   cVar2 = (char)iVar1;
   if ((((9 < (byte)(cVar2 - 0x30U)) && (0x19 < (byte)(cVar2 + 0xbfU))) &&
       (0x19 < (byte)(cVar2 + 0x9fU))) &&
@@ -3978,13 +3978,13 @@ std::_Func_impl_no_alloc<<lambda_97408229acd6ff669f01dd29967bb303>,bool,int>::_D
 bool __thiscall
 std::_Func_impl_no_alloc<<lambda_9c04ff0b755f034b048969257edd8807>,bool,int>::_Do_call
           (_Func_impl_no_alloc<<lambda_9c04ff0b755f034b048969257edd8807>,bool,int> *this,
-          int *<_Args_0>)
+          int *_Args_0)
 
 {
   int c;
   bool bVar1;
   
-  c = *<_Args_0>;
+  c = *_Args_0;
   bVar1 = web::details::uri_parser::is_path_character(c);
   if (((bVar1) && (c != 0x25)) && (c != 0x2b)) {
     return false;
@@ -3998,13 +3998,13 @@ std::_Func_impl_no_alloc<<lambda_9c04ff0b755f034b048969257edd8807>,bool,int>::_D
 bool __thiscall
 std::_Func_impl_no_alloc<<lambda_c8907098937d9dce6c5f5ce7f4994ae6>,bool,int>::_Do_call
           (_Func_impl_no_alloc<<lambda_c8907098937d9dce6c5f5ce7f4994ae6>,bool,int> *this,
-          int *<_Args_0>)
+          int *_Args_0)
 
 {
   int c;
   bool bVar1;
   
-  c = *<_Args_0>;
+  c = *_Args_0;
   bVar1 = web::details::uri_parser::is_path_character(c);
   if ((((bVar1) || (c == 0x3f)) && (c != 0x25)) && (c != 0x2b)) {
     return false;

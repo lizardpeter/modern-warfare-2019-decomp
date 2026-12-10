@@ -222,8 +222,8 @@ hknpDeflectedLinearCast::CheckStartCollector::addHit
 
 
 // 1430412A0  linearCast  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/physics/collide/query/continuous/hknpdeflectedlinearcast.cpp:304)
-// decompile failed: Exception while decompiling 1430412a0: Decompiler process died
-
+// decompile failed: 
+Low-level Error: Free varnode has multiple descendants
 
 // 143040D00  `scalar_deleting_destructor'  (line unknown)
 // global s_memoryRouter 1564a5728 HighGlobal hkThreadLocalData<hkMemoryRouter_*> (4)

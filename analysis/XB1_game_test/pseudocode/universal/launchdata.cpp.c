@@ -1075,7 +1075,7 @@ vector<flatbuffers::FlatBufferBuilder::FieldLoc,std::allocator<flatbuffers::Flat
 
 uint * __thiscall
 std::vector<unsigned_int,std::allocator<unsigned_int>_>::emplace_back<unsigned_int_const_&>
-          (vector<unsigned_int,std::allocator<unsigned_int>_> *this,uint *<_Val_0>)
+          (vector<unsigned_int,std::allocator<unsigned_int>_> *this,uint *_Val_0)
 
 {
   ulonglong uVar1;
@@ -1090,7 +1090,7 @@ std::vector<unsigned_int,std::allocator<unsigned_int>_>::emplace_back<unsigned_i
   
   puVar2 = *(uint **)&this->field_0x8;
   if (*(uint **)&this->field_0x10 != puVar2) {
-    *puVar2 = *<_Val_0>;
+    *puVar2 = *_Val_0;
     puVar2 = *(uint **)&this->field_0x8;
     *(uint **)&this->field_0x8 = puVar2 + 1;
     return puVar2;
@@ -1108,7 +1108,7 @@ std::vector<unsigned_int,std::allocator<unsigned_int>_>::emplace_back<unsigned_i
     _Count = uVar1;
   }
   _Dest = allocator<unsigned_int>::allocate((allocator<unsigned_int> *)this,_Count);
-  _Dest[lVar5] = *<_Val_0>;
+  _Dest[lVar5] = *_Val_0;
   if (puVar2 == *(uint **)&this->field_0x8) {
     _Umove_if_noexcept(this,*(uint **)this,*(uint **)&this->field_0x8,_Dest);
   }
@@ -1144,7 +1144,7 @@ std::
 vector<flatbuffers::FlatBufferBuilder::FieldLoc,std::allocator<flatbuffers::FlatBufferBuilder::FieldLoc>_>
 ::emplace_back<flatbuffers::FlatBufferBuilder::FieldLoc_const_&>
           (vector<flatbuffers::FlatBufferBuilder::FieldLoc,std::allocator<flatbuffers::FlatBufferBuilder::FieldLoc>_>
-           *this,FieldLoc *<_Val_0>)
+           *this,FieldLoc *_Val_0)
 
 {
   ulonglong uVar1;
@@ -1159,7 +1159,7 @@ vector<flatbuffers::FlatBufferBuilder::FieldLoc,std::allocator<flatbuffers::Flat
   
   pFVar2 = *(FieldLoc **)&this->field_0x8;
   if (*(FieldLoc **)&this->field_0x10 != pFVar2) {
-    *pFVar2 = *<_Val_0>;
+    *pFVar2 = *_Val_0;
     pFVar2 = *(FieldLoc **)&this->field_0x8;
     *(FieldLoc **)&this->field_0x8 = pFVar2 + 1;
     return pFVar2;
@@ -1178,7 +1178,7 @@ vector<flatbuffers::FlatBufferBuilder::FieldLoc,std::allocator<flatbuffers::Flat
   }
   _Dest = allocator<flatbuffers::FlatBufferBuilder::FieldLoc>::allocate
                     ((allocator<flatbuffers::FlatBufferBuilder::FieldLoc> *)this,_Count);
-  _Dest[lVar5] = *<_Val_0>;
+  _Dest[lVar5] = *_Val_0;
   if (pFVar2 == *(FieldLoc **)&this->field_0x8) {
     _Umove_if_noexcept(this,*(FieldLoc **)this,*(FieldLoc **)&this->field_0x8,_Dest);
   }

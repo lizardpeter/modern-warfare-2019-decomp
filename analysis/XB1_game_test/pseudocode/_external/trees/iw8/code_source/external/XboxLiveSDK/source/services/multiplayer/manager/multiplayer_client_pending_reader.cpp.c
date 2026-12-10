@@ -1788,27 +1788,27 @@ add_to_multiplayer_event_queue
   longlong lVar3;
   int iVar4;
   longlong lVar5;
-  multiplayer_event *<_Val_0>;
+  multiplayer_event *_Val_0;
   
   iVar4 = _Mtx_lock(&this->m_clientRequestLock);
   if (iVar4 != 0) {
     std::_Throw_C_error(iVar4);
   }
   pmVar2 = *(multiplayer_event **)&multiplayerEventQueue->field_0x8;
-  <_Val_0> = *(multiplayer_event **)multiplayerEventQueue;
-  lVar5 = (longlong)pmVar2 - (longlong)<_Val_0>;
+  _Val_0 = *(multiplayer_event **)multiplayerEventQueue;
+  lVar5 = (longlong)pmVar2 - (longlong)_Val_0;
   lVar3 = lVar5 >> 0x3f;
   if (lVar5 / 0x50 + lVar3 != lVar3) {
-    for (; <_Val_0> != pmVar2; <_Val_0> = <_Val_0> + 1) {
+    for (; _Val_0 != pmVar2; _Val_0 = _Val_0 + 1) {
       _Whereptr = *(multiplayer_event **)&(this->m_multiplayerEventQueue).field_0x8;
       if (*(multiplayer_event **)&(this->m_multiplayerEventQueue).field_0x10 == _Whereptr) {
         std::
         vector<xbox::services::multiplayer::manager::multiplayer_event,std::allocator<xbox::services::multiplayer::manager::multiplayer_event>_>
         ::_Emplace_reallocate<xbox::services::multiplayer::manager::multiplayer_event_const_&>
-                  (&this->m_multiplayerEventQueue,_Whereptr,<_Val_0>);
+                  (&this->m_multiplayerEventQueue,_Whereptr,_Val_0);
       }
       else {
-        multiplayer_event::multiplayer_event(_Whereptr,<_Val_0>);
+        multiplayer_event::multiplayer_event(_Whereptr,_Val_0);
         puVar1 = &(this->m_multiplayerEventQueue).field_0x8;
         *(longlong *)puVar1 = *(longlong *)puVar1 + 0x50;
       }

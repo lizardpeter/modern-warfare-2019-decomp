@@ -993,7 +993,7 @@ LAB_1417946e4:
 
 bool __cdecl
 DLog_RecordEvent<16384,char_const_*,unsigned_char_*,int>
-          (ulong64 userId,char *name,char *<args_0>,uchar *<args_1>,int <args_2>)
+          (ulong64 userId,char *name,char *args_0,uchar *args_1,int args_2)
 
 {
   bool bVar1;
@@ -1010,7 +1010,7 @@ DLog_RecordEvent<16384,char_const_*,unsigned_char_*,int>
      (bVar1 = DLog_IsActive(), bVar1)) {
     bVar1 = DLog_BeginEvent(&local_4198,name);
     local_4198.autoEndEvent = true;
-    if (((bVar1) && (bVar1 = DLog_UInt8Array(&local_4198,<args_0>,<args_1>,<args_2>), bVar1)) &&
+    if (((bVar1) && (bVar1 = DLog_UInt8Array(&local_4198,args_0,args_1,args_2), bVar1)) &&
        (bVar1 = DLog_RecordContext(&local_4198), bVar1)) {
       return true;
     }
@@ -1023,12 +1023,12 @@ DLog_RecordEvent<16384,char_const_*,unsigned_char_*,int>
 
 bool __cdecl
 stdext::inplace_function<bool___cdecl(StreamLoadCmd_&),32,16>::
-invoke<<lambda_d97d3b24f3bea2a7142c38c91b2d926e>_>(StreamLoadCmd *<args_0>,void *dataPtr)
+invoke<<lambda_d97d3b24f3bea2a7142c38c91b2d926e>_>(StreamLoadCmd *args_0,void *dataPtr)
 
 {
   bool bVar1;
   
-  bVar1 = Stream_Primer::IssueNext(*(Stream_Primer **)dataPtr,<args_0>);
+  bVar1 = Stream_Primer::IssueNext(*(Stream_Primer **)dataPtr,args_0);
   return bVar1;
 }
 
@@ -1040,7 +1040,7 @@ invoke<<lambda_d97d3b24f3bea2a7142c38c91b2d926e>_>(StreamLoadCmd *<args_0>,void 
 
 void __cdecl
 stdext::inplace_function<void___cdecl(bool),32,16>::
-invoke<<lambda_f0b3c22242f961c688baf40bfd3d831f>_>(bool <args_0>,void *dataPtr)
+invoke<<lambda_f0b3c22242f961c688baf40bfd3d831f>_>(bool args_0,void *dataPtr)
 
 {
   bool bVar1;
@@ -1056,7 +1056,7 @@ invoke<<lambda_f0b3c22242f961c688baf40bfd3d831f>_>(bool <args_0>,void *dataPtr)
   if (bVar1) {
     Stream_Primer::OnLoadFinished
               (*(Stream_Primer **)dataPtr,*(Stream_Primer_AssetInfo **)((longlong)dataPtr + 8),
-               *(uint *)((longlong)dataPtr + 0x10),<args_0>);
+               *(uint *)((longlong)dataPtr + 0x10),args_0);
     Sys_LeaveCriticalSection(CRITSECT_STREAM_ALLOC);
     return;
   }
@@ -1069,7 +1069,7 @@ invoke<<lambda_f0b3c22242f961c688baf40bfd3d831f>_>(bool <args_0>,void *dataPtr)
     local_28 = *(undefined8 *)((longlong)dataPtr + 8);
     local_20 = *(undefined4 *)((longlong)dataPtr + 0x10);
     local_1c = truncate_cast<unsigned_int,unsigned___int64>(*(ulong64 *)((longlong)dataPtr + 0x18));
-    local_18 = <args_0>;
+    local_18 = args_0;
     Sys_AddWorkerCmd(WRKCMD_STREAM_UPDATE_PRIMER,&local_28);
   }
   return;
@@ -1336,7 +1336,7 @@ void __thiscall Stream_Primer::UpdateLoadingState(Stream_Primer *this)
 
 bool __cdecl
 DLog_Event<char_const_*,unsigned_char_*,int>
-          (DLogContext *context,char *name,char *<args_0>,uchar *<args_1>,int <args_2>)
+          (DLogContext *context,char *name,char *args_0,uchar *args_1,int args_2)
 
 {
   bool bVar1;
@@ -1345,7 +1345,7 @@ DLog_Event<char_const_*,unsigned_char_*,int>
   if (bVar1) {
     bVar1 = DLog_BeginEvent(context,name);
     context->autoEndEvent = true;
-    if ((bVar1) && (bVar1 = DLog_UInt8Array(context,<args_0>,<args_1>,<args_2>), bVar1)) {
+    if ((bVar1) && (bVar1 = DLog_UInt8Array(context,args_0,args_1,args_2), bVar1)) {
       return true;
     }
   }
@@ -2032,7 +2032,7 @@ uint __thiscall
           (void *this,StreamLoadItem *item,Stream_Primer_AssetInfo *asset,ulong64 batchSize)
 
 {
-  int <args_2>;
+  int args_2;
   dvar_t *pdVar1;
   bool bVar2;
   uint uVar3;
@@ -2080,12 +2080,12 @@ uint __thiscall
     if (0x6ff < s_XPakKeyPrimerLoggingCurrentIndex) {
       bVar2 = CL_Mgr_IsClientActive(LOCAL_CLIENT_0);
       if (bVar2) {
-        <args_2> = s_XPakKeyPrimerLoggingCurrentIndex * 8;
+        args_2 = s_XPakKeyPrimerLoggingCurrentIndex * 8;
         controllerIndex = CL_Mgr_GetControllerFromClient(LOCAL_CLIENT_0);
         userId = DLog_GetUserId(controllerIndex);
         DLog_RecordEvent<16384,char_const_*,unsigned_char_*,int>
                   (userId,"dlog_event_xpak_primer_analytics","xpak_keys",
-                   (uchar *)s_XPakKeyPrimerLoggingBuffer,<args_2>);
+                   (uchar *)s_XPakKeyPrimerLoggingBuffer,args_2);
       }
       s_XPakKeyPrimerLoggingCurrentIndex = 0;
     }

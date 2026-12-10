@@ -2410,7 +2410,7 @@ _Buynode<std::pair<int_const_,std::function<void___cdecl(xbox::services::tournam
                  *_Next,
           _List_node<std::pair<int_const_,std::function<void___cdecl(xbox::services::tournaments::team_change_event_args_const_&)>_>,void_*>
           *_Prev,pair<int_const_,std::function<void___cdecl(xbox::services::tournaments::team_change_event_args_const_&)>_>
-                 *<_Val_0>)
+                 *_Val_0)
 
 {
   undefined8 *puVar1;
@@ -2421,9 +2421,9 @@ _Buynode<std::pair<int_const_,std::function<void___cdecl(xbox::services::tournam
   p_Var2 = _List_alloc<std::_List_base_types<std::pair<int_const_,std::function<void___cdecl(xbox::services::tournaments::team_change_event_args_const_&)>_>,std::allocator<std::pair<int_const_,std::function<void___cdecl(xbox::services::tournaments::team_change_event_args_const_&)>_>_>_>_>
            ::_Buynode0((_List_alloc<std::_List_base_types<std::pair<int_const_,std::function<void___cdecl(xbox::services::tournaments::team_change_event_args_const_&)>_>,std::allocator<std::pair<int_const_,std::function<void___cdecl(xbox::services::tournaments::team_change_event_args_const_&)>_>_>_>_>
                         *)this,_Next,_Prev);
-  (p_Var2->_Myval).first = <_Val_0>->first;
+  (p_Var2->_Myval).first = _Val_0->first;
   *(undefined8 *)&(p_Var2->_Myval).second.field_0x38 = 0;
-  puVar1 = *(undefined8 **)&(<_Val_0>->second).field_0x38;
+  puVar1 = *(undefined8 **)&(_Val_0->second).field_0x38;
   if (puVar1 != (undefined8 *)0x0) {
     uVar3 = (**(code **)*puVar1)(puVar1,&(p_Var2->_Myval).second);
     *(undefined8 *)&(p_Var2->_Myval).second.field_0x38 = uVar3;
@@ -2445,7 +2445,7 @@ _Buynode<std::pair<int_const_,std::function<void___cdecl(xbox::services::tournam
                  *_Next,
           _List_node<std::pair<int_const_,std::function<void___cdecl(xbox::services::tournaments::tournament_change_event_args_const_&)>_>,void_*>
           *_Prev,pair<int_const_,std::function<void___cdecl(xbox::services::tournaments::tournament_change_event_args_const_&)>_>
-                 *<_Val_0>)
+                 *_Val_0)
 
 {
   undefined8 *puVar1;
@@ -2456,9 +2456,9 @@ _Buynode<std::pair<int_const_,std::function<void___cdecl(xbox::services::tournam
   p_Var2 = _List_alloc<std::_List_base_types<std::pair<int_const_,std::function<void___cdecl(xbox::services::tournaments::tournament_change_event_args_const_&)>_>,std::allocator<std::pair<int_const_,std::function<void___cdecl(xbox::services::tournaments::tournament_change_event_args_const_&)>_>_>_>_>
            ::_Buynode0((_List_alloc<std::_List_base_types<std::pair<int_const_,std::function<void___cdecl(xbox::services::tournaments::tournament_change_event_args_const_&)>_>,std::allocator<std::pair<int_const_,std::function<void___cdecl(xbox::services::tournaments::tournament_change_event_args_const_&)>_>_>_>_>
                         *)this,_Next,_Prev);
-  (p_Var2->_Myval).first = <_Val_0>->first;
+  (p_Var2->_Myval).first = _Val_0->first;
   *(undefined8 *)&(p_Var2->_Myval).second.field_0x38 = 0;
-  puVar1 = *(undefined8 **)&(<_Val_0>->second).field_0x38;
+  puVar1 = *(undefined8 **)&(_Val_0->second).field_0x38;
   if (puVar1 != (undefined8 *)0x0) {
     uVar3 = (**(code **)*puVar1)(puVar1,&(p_Var2->_Myval).second);
     *(undefined8 *)&(p_Var2->_Myval).second.field_0x38 = uVar3;
@@ -2478,7 +2478,7 @@ _List_buy<std::pair<int_const_,std::function<void___cdecl(xbox::services::tourna
            *this,_List_node<std::pair<int_const_,std::function<void___cdecl(xbox::services::tournaments::team_change_event_args_const_&)>_>,void_*>
                  *_Next,
           _List_node<std::pair<int_const_,std::function<void___cdecl(xbox::services::tournaments::team_change_event_args_const_&)>_>,void_*>
-          *_Prev,piecewise_construct_t *<_Val_0>,tuple<int_const_&> *<_Val_1>,tuple<> *<_Val_2>)
+          *_Prev,piecewise_construct_t *_Val_0,tuple<int_const_&> *_Val_1,tuple<> *_Val_2)
 
 {
   _List_node<std::pair<int_const_,std::function<void___cdecl(xbox::services::tournaments::team_change_event_args_const_&)>_>,void_*>
@@ -2487,7 +2487,7 @@ _List_buy<std::pair<int_const_,std::function<void___cdecl(xbox::services::tourna
   p_Var1 = _List_alloc<std::_List_base_types<std::pair<int_const_,std::function<void___cdecl(xbox::services::tournaments::team_change_event_args_const_&)>_>,std::allocator<std::pair<int_const_,std::function<void___cdecl(xbox::services::tournaments::team_change_event_args_const_&)>_>_>_>_>
            ::_Buynode0((_List_alloc<std::_List_base_types<std::pair<int_const_,std::function<void___cdecl(xbox::services::tournaments::team_change_event_args_const_&)>_>,std::allocator<std::pair<int_const_,std::function<void___cdecl(xbox::services::tournaments::team_change_event_args_const_&)>_>_>_>_>
                         *)this,_Next,_Prev);
-  (p_Var1->_Myval).first = *(<_Val_1>->_Myfirst)._Val;
+  (p_Var1->_Myval).first = *(_Val_1->_Myfirst)._Val;
   *(undefined8 *)&(p_Var1->_Myval).second.field_0x38 = 0;
   return p_Var1;
 }
@@ -2504,7 +2504,7 @@ _List_buy<std::pair<int_const_,std::function<void___cdecl(xbox::services::tourna
            *this,_List_node<std::pair<int_const_,std::function<void___cdecl(xbox::services::tournaments::tournament_change_event_args_const_&)>_>,void_*>
                  *_Next,
           _List_node<std::pair<int_const_,std::function<void___cdecl(xbox::services::tournaments::tournament_change_event_args_const_&)>_>,void_*>
-          *_Prev,piecewise_construct_t *<_Val_0>,tuple<int_const_&> *<_Val_1>,tuple<> *<_Val_2>)
+          *_Prev,piecewise_construct_t *_Val_0,tuple<int_const_&> *_Val_1,tuple<> *_Val_2)
 
 {
   _List_node<std::pair<int_const_,std::function<void___cdecl(xbox::services::tournaments::tournament_change_event_args_const_&)>_>,void_*>
@@ -2513,7 +2513,7 @@ _List_buy<std::pair<int_const_,std::function<void___cdecl(xbox::services::tourna
   p_Var1 = _List_alloc<std::_List_base_types<std::pair<int_const_,std::function<void___cdecl(xbox::services::tournaments::tournament_change_event_args_const_&)>_>,std::allocator<std::pair<int_const_,std::function<void___cdecl(xbox::services::tournaments::tournament_change_event_args_const_&)>_>_>_>_>
            ::_Buynode0((_List_alloc<std::_List_base_types<std::pair<int_const_,std::function<void___cdecl(xbox::services::tournaments::tournament_change_event_args_const_&)>_>,std::allocator<std::pair<int_const_,std::function<void___cdecl(xbox::services::tournaments::tournament_change_event_args_const_&)>_>_>_>_>
                         *)this,_Next,_Prev);
-  (p_Var1->_Myval).first = *(<_Val_1>->_Myfirst)._Val;
+  (p_Var1->_Myval).first = *(_Val_1->_Myfirst)._Val;
   *(undefined8 *)&(p_Var1->_Myval).second.field_0x38 = 0;
   return p_Var1;
 }
@@ -6036,7 +6036,7 @@ void __thiscall
 std::
 _Func_impl_no_alloc<<lambda_679a6cb24caeb88638361abb7d76a25b>,void,xbox::services::tournaments::team_change_event_args_const_&>
 ::_Do_call(_Func_impl_no_alloc<<lambda_679a6cb24caeb88638361abb7d76a25b>,void,xbox::services::tournaments::team_change_event_args_const_&>
-           *this,team_change_event_args *<_Args_0>)
+           *this,team_change_event_args *_Args_0)
 
 {
   longlong *plVar1;
@@ -6069,7 +6069,7 @@ _Func_impl_no_alloc<<lambda_679a6cb24caeb88638361abb7d76a25b>,void,xbox::service
   local_20 = (tournament_service_impl *)0x0;
 LAB_14345071d:
   if (local_20 != (tournament_service_impl *)0x0) {
-    xbox::services::tournaments::tournament_service_impl::team_changed(local_20,<_Args_0>);
+    xbox::services::tournaments::tournament_service_impl::team_changed(local_20,_Args_0);
   }
   if (plStack_18 != (longlong *)0x0) {
     LOCK();
@@ -6099,7 +6099,7 @@ void __thiscall
 std::
 _Func_impl_no_alloc<<lambda_a3e88be7cc0ab9fb24f457639640e84e>,void,xbox::services::tournaments::tournament_change_event_args_const_&>
 ::_Do_call(_Func_impl_no_alloc<<lambda_a3e88be7cc0ab9fb24f457639640e84e>,void,xbox::services::tournaments::tournament_change_event_args_const_&>
-           *this,tournament_change_event_args *<_Args_0>)
+           *this,tournament_change_event_args *_Args_0)
 
 {
   longlong *plVar1;
@@ -6132,7 +6132,7 @@ _Func_impl_no_alloc<<lambda_a3e88be7cc0ab9fb24f457639640e84e>,void,xbox::service
   local_20 = (tournament_service_impl *)0x0;
 LAB_14345081d:
   if (local_20 != (tournament_service_impl *)0x0) {
-    xbox::services::tournaments::tournament_service_impl::tournament_changed(local_20,<_Args_0>);
+    xbox::services::tournaments::tournament_service_impl::tournament_changed(local_20,_Args_0);
   }
   if (plStack_18 != (longlong *)0x0) {
     LOCK();
@@ -6162,7 +6162,7 @@ void __thiscall
 std::
 _Func_impl_no_alloc<<lambda_da2ed3246cb731512bfd393885a68e53>,void,xbox::services::real_time_activity::real_time_activity_subscription_error_event_args_const_&>
 ::_Do_call(_Func_impl_no_alloc<<lambda_da2ed3246cb731512bfd393885a68e53>,void,xbox::services::real_time_activity::real_time_activity_subscription_error_event_args_const_&>
-           *this,real_time_activity_subscription_error_event_args *<_Args_0>)
+           *this,real_time_activity_subscription_error_event_args *_Args_0)
 
 {
   longlong *plVar1;
@@ -6198,7 +6198,7 @@ _Func_impl_no_alloc<<lambda_da2ed3246cb731512bfd393885a68e53>,void,xbox::service
 LAB_14345091d:
   if (local_e8 != 0) {
     args = xbox::services::real_time_activity::real_time_activity_subscription_error_event_args::
-           real_time_activity_subscription_error_event_args(&local_d0,<_Args_0>);
+           real_time_activity_subscription_error_event_args(&local_d0,_Args_0);
     xbox::services::real_time_activity::real_time_activity_service::_Trigger_subscription_error
               (*(real_time_activity_service **)(local_e8 + 0x140),args);
   }
@@ -6230,7 +6230,7 @@ void __thiscall
 std::
 _Func_impl_no_alloc<<lambda_ee62b21e3dbf7a70052c597bd696f5ec>,void,xbox::services::real_time_activity::real_time_activity_subscription_error_event_args_const_&>
 ::_Do_call(_Func_impl_no_alloc<<lambda_ee62b21e3dbf7a70052c597bd696f5ec>,void,xbox::services::real_time_activity::real_time_activity_subscription_error_event_args_const_&>
-           *this,real_time_activity_subscription_error_event_args *<_Args_0>)
+           *this,real_time_activity_subscription_error_event_args *_Args_0)
 
 {
   longlong *plVar1;
@@ -6266,7 +6266,7 @@ _Func_impl_no_alloc<<lambda_ee62b21e3dbf7a70052c597bd696f5ec>,void,xbox::service
 LAB_143450a3d:
   if (local_e8 != 0) {
     args = xbox::services::real_time_activity::real_time_activity_subscription_error_event_args::
-           real_time_activity_subscription_error_event_args(&local_d0,<_Args_0>);
+           real_time_activity_subscription_error_event_args(&local_d0,_Args_0);
     xbox::services::real_time_activity::real_time_activity_service::_Trigger_subscription_error
               (*(real_time_activity_service **)(local_e8 + 0x140),args);
   }

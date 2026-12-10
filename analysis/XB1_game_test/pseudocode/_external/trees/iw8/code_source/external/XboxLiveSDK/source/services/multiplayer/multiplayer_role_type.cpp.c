@@ -829,9 +829,9 @@ _Buynode<std::piecewise_construct_t_const_&,std::tuple<std::basic_string<wchar_t
            *this,_List_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::multiplayer::multiplayer_role_info>,void_*>
                  *_Next,
           _List_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::multiplayer::multiplayer_role_info>,void_*>
-          *_Prev,piecewise_construct_t *<_Val_0>,
+          *_Prev,piecewise_construct_t *_Val_0,
           tuple<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_&>
-          *<_Val_1>,tuple<> *<_Val_2>)
+          *_Val_1,tuple<> *_Val_2)
 
 {
   _List_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,xbox::services::multiplayer::multiplayer_role_info>,void_*>
@@ -842,7 +842,7 @@ _Buynode<std::piecewise_construct_t_const_&,std::tuple<std::basic_string<wchar_t
                         *)this,_Next,_Prev);
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-            (&(p_Var1->_Myval).first,(<_Val_1>->_Myfirst)._Val);
+            (&(p_Var1->_Myval).first,(_Val_1->_Myfirst)._Val);
   xbox::services::multiplayer::multiplayer_role_info::multiplayer_role_info
             (&(p_Var1->_Myval).second);
   return p_Var1;
@@ -875,7 +875,7 @@ mutable_role_setting * __thiscall
 std::
 vector<enum_xbox::services::multiplayer::mutable_role_setting,std::allocator<enum_xbox::services::multiplayer::mutable_role_setting>_>
 ::_Emplace_reallocate<enum_xbox::services::multiplayer::mutable_role_setting>
-          (void *this,mutable_role_setting *_Whereptr,mutable_role_setting *<_Val_0>)
+          (void *this,mutable_role_setting *_Whereptr,mutable_role_setting *_Val_0)
 
 {
   ulonglong uVar1;
@@ -907,7 +907,7 @@ vector<enum_xbox::services::multiplayer::mutable_role_setting,std::allocator<enu
     _Count = uVar1;
   }
   _Dst = allocator<enum_xbox::services::multiplayer::mutable_role_setting>::allocate(this,_Count);
-  _Dst[lVar6] = *<_Val_0>;
+  _Dst[lVar6] = *_Val_0;
   _Src = *(mutable_role_setting **)this;
   if (_Whereptr == *(mutable_role_setting **)((longlong)this + 8)) {
     _Size = (longlong)*(mutable_role_setting **)((longlong)this + 8) - (longlong)_Src;
