@@ -1991,8 +1991,8 @@ Low-level Error: Free varnode has multiple descendants
 Low-level Error: Free varnode has multiple descendants
 
 // 142B2D490  readStringsRbvNonEmpty<120>  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/serialize/format/tagfile/hktagfilereadformat.cpp:1053)
-// decompile failed: Exception while decompiling 142b2d490: Decompiler process died
-
+// decompile failed: 
+Low-level Error: Free varnode has multiple descendants
 
 // 142B2D820  readStringsRbvAllowEmpty<136>  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/serialize/format/tagfile/hktagfilereadformat.cpp:1058)
 // decompile failed: Exception while decompiling 142b2d820: Decompiler process died

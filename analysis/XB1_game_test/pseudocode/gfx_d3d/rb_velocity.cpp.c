@@ -709,13 +709,13 @@ LAB_1420b0e1e:
   local_128.m_tracking.m_location._0_4_ = *(undefined4 *)&(pRVar7->m_tracking).m_location;
   local_128.m_tracking.m_location._4_4_ =
        *(undefined4 *)((longlong)&(pRVar7->m_tracking).m_location + 4);
-  uStack_c0 = local_128.m_tracking.m_location._0_4_;
-  uStack_cc = local_128.m_tracking._4_4_;
-  uStack_bc = local_128.m_tracking.m_location._4_4_;
-  uStack_c4 = local_128.m_tracking.m_name._4_4_;
-  local_d8 = local_128._0_4_;
   uStack_d4 = local_128._4_4_;
   uStack_c8 = local_128.m_tracking.m_name._0_4_;
+  uStack_c0 = local_128.m_tracking.m_location._0_4_;
+  local_d8 = local_128._0_4_;
+  uStack_c4 = local_128.m_tracking.m_name._4_4_;
+  uStack_bc = local_128.m_tracking.m_location._4_4_;
+  uStack_cc = local_128.m_tracking._4_4_;
   local_128 = *pRVar7;
   if ((local_128._0_4_ & 0xffff) == 0) {
     local_128.m_tracking.m_allocCounter = 0;

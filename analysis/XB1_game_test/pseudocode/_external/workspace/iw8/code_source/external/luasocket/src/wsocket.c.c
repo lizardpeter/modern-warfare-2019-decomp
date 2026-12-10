@@ -454,7 +454,7 @@ socket_sendto(ulong64 *ps,char *data,ulong64 count,ulong64 *sent,sockaddr *addr,
   else {
     local_4b0 = len;
     local_4b8 = addr;
-    iVar1 = Ordinal_20(*ps,data,count,0);
+    iVar1 = Ordinal_20();
     if (iVar1 < 1) {
       dVar5 = 1000000.0;
       dVar4 = 0.0;
