@@ -182,7 +182,17 @@ quaternion x, y, z, w, translation x, y, z, transWeight.
    offsets, once without and once with a tenth of the worldControl bits set): **all 230 poses identical bit for
    bit**. Zones with the older surface layouts (most character and attachment zones) cannot be loaded by TU67's
    own loaders, so they are not in the emulator check.
-3. **Skinning** is the renderer's (R_SkinXModel and the dual-quaternion blends, as Ghosts); not yet read for TU67.
+3. **Skinning is dual-quaternion blending, up to 8 bones per vertex** (from the Xbox PDB's names; TU67's own code for
+   it is not yet read). gfx_d3d/r_model_skin.cpp has one CPU skinner per influence count,
+   R_SkinXSurfaceWeight0DQB … Weight7DQB (1 to 8 bones, matching the 8 influence groups of a surface, models.md),
+   dispatched by R_SkinXSurfaceWeightDQB, each taking `DObjSkelDQ *boneDQ` (0x20 bytes per bone: a real and a dual
+   quaternion, `tmat22_t<vec4_t>`) and transforming GfxPackedVertex position and tangent frame. The renderer receives
+   each object's posed DObjAnimMat array and each model's bind pose (XModel.baseMat, +0xC0) as modelBasePoseMat
+   (R_SkinSceneDObjModels), and skinning runs as compute work (R_AddSkinningComputeCmds, R_ExecuteSkinningComputeCmds,
+   R_GenerateGPArgsForSkinnedBatch): on PC the bone dual quaternions are built and blended in a compute shader, which
+   is not yet decoded. The expected construction is the usual one, skin = posed × bind⁻¹ (q = q_pose · q̄_base,
+   t = t_pose − q t_base, dual = ½ (t, 0) q), *unverified*. Linear blending of matrices, which Forge's engine does
+   today, differs visibly from this at twisting joints (wrists, forearms, neck).
 
 The no-parent root step (Xbox CalcSkelRootBonesNoParentOrDuplicate, 1418C7DE0; inlined in TU67) normalises each
 root's rotation the same exact way, sets transWeight 2 and keeps the translation (skin.py `calc_root_bones`).
